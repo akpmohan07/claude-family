@@ -1,0 +1,51 @@
+ARCHITECTURE.md
+  s_aea5366d221ed6::t_42168718547591 59-60,62-67
+docs/schema/README.md
+  s_aea5366d221ed6::t_fa3101ede63831 92-93
+docs/superpowers/specs/2026-12-08-family-data-design.md
+  s_aea5366d221ed6::t_203a5419531938 55-56
+src/content.js
+  s_aea5366d221ed6::t_87722954b71c87 12,60,69,78
+src/lib/cache.js
+  s_aea5366d221ed6::t_545d7d5fdf6e55 3-5,12
+src/lib/family-sync.js
+  s_aea5366d221ed6::t_582038ab7e45a3 4,41-42,46-47
+src/lib/gate.js
+  s_aea5366d221ed6::t_48a431b463567a 1-17
+src/lib/storage.js
+  s_aea5366d221ed6::t_f91ebda409df1e 35,65-72
+src/page/member.js
+  s_aea5366d221ed6::t_3821a7fe3b691d 9,29,105-118,200-205,211-212
+src/page/owner.js
+  s_aea5366d221ed6::t_d899a6e6698cab 9,12-13,15,18-19,119-136,145,148,151,156
+test/cache.test.js
+  s_aea5366d221ed6::t_20104904a1f739 20-27
+test/family-sync.test.js
+  s_aea5366d221ed6::t_98c435934deb74 8,63,88,130,137
+test/gate.test.js
+  s_aea5366d221ed6::t_988fa9c46e7ba0 1-18
+test/member.test.js
+  s_aea5366d221ed6::t_34cb4b21aff9ef 33
+test/owner.test.js
+  s_aea5366d221ed6::t_e91cc7c49c7c65 72,205-244
+test/storage.test.js
+  s_aea5366d221ed6::t_d141995f3cbf8c 132-141
+vitest.config.js
+  s_aea5366d221ed6::t_4fb8b945e17d28 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c7dda4dc4497556bb55619cf61d9a77986eecb13",
+  "prompts": {},
+  "sessions": {
+    "s_aea5366d221ed6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "664a3fc9-3fee-49af-9ff9-8fde4ab58b54",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
