@@ -17,6 +17,7 @@ export default defineConfig({
         'src/lib/family-store.js',
         'src/lib/flow.js',
         'src/lib/gate.js',
+        'src/lib/instructions.js',
         'src/lib/invite.js',
         'src/lib/members.js',
         'src/lib/paths.js',

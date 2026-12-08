@@ -23,7 +23,8 @@ export function memberCss({ projectIds, chatIds }) {
   const leftBar = block(['[data-testid="sidebar"]', 'nav[aria-label="Sidebar"]', 'aside[aria-label="Sidebar"]']) + NO_LEFT_BAR;
   // Chats can be pinned; the Project can't, and chats can't leave the Project.
   const moves = block(['[data-testid="move-to-project-trigger"]', '[data-testid*="remove-from-project"]',
-    'button[aria-label="Pin project"]', 'button[aria-label="Unpin project"]']);
+    'button[aria-label="Pin project"]', 'button[aria-label="Unpin project"]',
+    'button[aria-label^="Pin project"]', 'button[aria-label^="Unpin project"]']); // incl. "Pin project, <name>" on the Projects list
   return leftBar + moves + block([
     ...SIDEBARS.map((s) => `${s} a[href]${notOwnProject}${notOwnChat}`),
     ...SIDEBARS.map((s) => `${s} button:not([aria-label="Hide sidebar"]):not([aria-label="Show sidebar"])`),

@@ -206,16 +206,22 @@ test('a hidden menu item stays hidden when claude.ai rewrites its classes', asyn
   }
 });
 
-test('an account button shows the member and opens the settings page', async () => {
-  let opened = 0;
-  const t = await startAt('/project/p1', {}, { openSettings: () => opened++ });
+test('the account button opens a menu with Settings and Leave member mode', async () => {
+  const opened = [];
+  const t = await startAt('/project/p1', {}, { openSettings: (section) => opened.push(section ?? null) });
   try {
     const chip = t.doc.getElementById('cf-account');
     assert.match(chip.textContent, /Sam/);
     assert.match(chip.textContent, /Member · Claude Family/);
     assert.equal(chip.querySelector('.cf-avatar').textContent, 'S');
     chip.click();
-    assert.equal(opened, 1);
+    const items = [...t.doc.querySelectorAll('#cf-account-menu button')];
+    assert.deepEqual(items.map((b) => b.textContent), ['Settings', 'Leave member mode']);
+    items[1].click();
+    assert.deepEqual(opened, ['settings']);
+    chip.click();
+    t.doc.querySelector('#cf-account-menu button').click();
+    assert.deepEqual(opened, ['settings', null]);
   } finally {
     t.handle.stop();
   }
@@ -350,4 +356,38 @@ test('v1 member not found in an existing family sees the paused cover, not their
   assert.ok(t.doc.getElementById('cf-blocked'));
   assert.deepEqual(t.replaced, []);
   t.handle.stop();
+});
+
+test('members can edit instructions; saving puts the Claude Family lines back on top', async () => {
+  const { spaceInstructions } = await import('../src/lib/copy.js');
+  const writes = [];
+  let prompt = 'My notes';
+  const t = await startAt('/project/p1', {
+    getProject: async () => ({ prompt_template: prompt }),
+    setProjectInstructions: async (_o, pid, text) => { writes.push(pid); prompt = text; },
+  }, { ensureDelayMs: 1 });
+  try {
+    t.doc.body.insertAdjacentHTML('beforeend', '<div role="dialog" id="ins"><h2>Set project instructions</h2><textarea></textarea><button id="save">Save instructions</button></div>');
+    await tick(20);
+    assert.match(t.doc.getElementById('ins').textContent, /added by Claude Family/);
+    assert.equal(t.doc.querySelector('[data-cf-locked]'), null);
+    t.doc.getElementById('save').click();
+    await tick(30);
+    assert.deepEqual(writes, ['p1']);
+    assert.equal(prompt, `${spaceInstructions()}\n\nMy notes`);
+  } finally {
+    t.handle.stop();
+  }
+});
+
+test('the New project button and project pins are hidden for members', async () => {
+  const t = await startAt('/projects');
+  try {
+    t.doc.body.insertAdjacentHTML('beforeend', '<button id="np">New project</button>');
+    await tick(20);
+    assert.ok(t.doc.getElementById('np').classList.contains('cf-hidden'));
+    assert.match(t.doc.getElementById('cf-rules').textContent, /button\[aria-label\^="Pin project"\]/);
+  } finally {
+    t.handle.stop();
+  }
 });

@@ -18,7 +18,10 @@ export function wireBackground(chromeApi) {
     if (reason === 'install' || leftovers) await chromeApi.tabs.create({ url: 'welcome.html' });
   });
   chromeApi.runtime.onMessage.addListener((msg) => {
-    if (msg?.type === 'cf:openSettings') chromeApi.runtime.openOptionsPage();
+    if (msg?.type !== 'cf:openSettings') return;
+    // A section (e.g. "settings" for Leave member mode) opens the console there.
+    if (msg.section) chromeApi.tabs.create({ url: chromeApi.runtime.getURL(`options.html#${msg.section}`) });
+    else chromeApi.runtime.openOptionsPage();
   });
   chromeApi.storage.onChanged.addListener((changes) => {
     if ('role' in changes) syncUninstallUrl();

@@ -3,13 +3,14 @@
 import { createChatCache } from '../lib/cache.js';
 import { memberDecision, isAuthPath, parsePath } from '../lib/paths.js';
 import { watchNavigation } from '../lib/router.js';
-import { startupFailed, signedOutNotice, openSettingsLabel, pausedNotice, endedNotice } from '../lib/copy.js';
+import { startupFailed, signedOutNotice, openSettingsLabel, pausedNotice, endedNotice, instructionsNote } from '../lib/copy.js';
 import { memberState, allowedProjectIds, resolveLegacyMember } from '../lib/family.js';
 import { findFamilyProject, readFamily } from '../lib/family-store.js';
 import { openGate } from '../lib/gate.js';
 import { LANDMARKS } from './landmarks.js';
 import { observe, markReady, setChecking, showBanner, showBlocked } from './dom.js';
-import { lockMemoryToggle, lockInstructions } from './memory-lock.js';
+import { lockMemoryToggle } from './memory-lock.js';
+import { withFamilyBlock } from '../lib/instructions.js';
 import { memberCss, applyRules } from './rules.js';
 import { renderAccountChip } from './account-chip.js';
 
@@ -26,7 +27,7 @@ const targetOf = (a) => {
   }
 };
 
-export async function startMember({ config, family = null, store = null, getApi, win, doc, nav, openSettings = () => {}, gate = openGate, pollMs = 500, retryDelaysMs = [300, 700, 1500] }) {
+export async function startMember({ config, family = null, store = null, getApi, win, doc, nav, openSettings = () => {}, gate = openGate, ensureDelayMs = 1500, pollMs = 500, retryDelaysMs = [300, 700, 1500] }) {
   const { ownerName } = config;
   const stopped = { stop() {} };
   doc.documentElement.classList.add('cf-member');
@@ -156,7 +157,17 @@ export async function startMember({ config, family = null, store = null, getApi,
       if (BLOCKED_MENU.test(item.textContent.trim())) hideHard(item);
     }
     lockMemoryToggle(doc, { ownerName });
-    lockInstructions(doc, { ownerName });
+    // Instructions: editable, with a note that the Claude Family lines stay on top.
+    for (const dialog of doc.querySelectorAll('[role="dialog"]')) {
+      if (!dialog.querySelector('textarea') || !/instructions/i.test(dialog.textContent) || dialog.querySelector('.cf-instructions-note')) continue;
+      const note = doc.createElement('p');
+      note.className = 'cf-instructions-note';
+      note.textContent = instructionsNote();
+      dialog.querySelector('textarea').after(note);
+    }
+    for (const b of doc.querySelectorAll('button')) {
+      if (b.textContent.trim() === 'New project') hideHard(b);
+    }
     renderAccountChip(doc, { memberName: config.memberName, onOpen: openSettings });
   };
 
@@ -201,6 +212,23 @@ export async function startMember({ config, family = null, store = null, getApi,
     if (doc.visibilityState === 'hidden' || !(await gate.pass())) return;
     await cache.refresh().then(apply).catch(() => {});
   };
+  // After a member saves the instructions, put the Claude Family lines back on top if they were changed.
+  const onSaveInstructions = (e) => {
+    const b = e.target instanceof win.Element && e.target.closest('button');
+    if (!b || b.textContent.trim() !== 'Save instructions') return;
+    const { kind, id } = parsePath(win.location.pathname);
+    if (kind !== 'project' || !projectIds.includes(id)) return;
+    win.setTimeout(async () => {
+      try {
+        const { prompt_template: text = '' } = await api.getProject(orgId, id);
+        const next = withFamilyBlock(text);
+        if (next !== text) await api.setProjectInstructions(orgId, id, next);
+      } catch (err) {
+        console.warn('[Claude Family] could not restore the instructions', err);
+      }
+    }, ensureDelayMs);
+  };
+  doc.addEventListener('click', onSaveInstructions, true);
   doc.addEventListener('visibilitychange', onVisible);
   win.addEventListener('focus', onVisible);
 
@@ -210,6 +238,7 @@ export async function startMember({ config, family = null, store = null, getApi,
       stopWatching();
       doc.removeEventListener('visibilitychange', onVisible);
       win.removeEventListener('focus', onVisible);
+      doc.removeEventListener('click', onSaveInstructions, true);
     },
   };
 }

@@ -75,5 +75,5 @@ export async function main({
   }
 
   const startMember = await loadMember();
-  await startMember({ config, family, store, gate: createGate(chromeApi.storage.local, 'chats'), getApi, win, doc, nav, openSettings: () => chromeApi.runtime.sendMessage({ type: 'cf:openSettings' }) });
+  await startMember({ config, family, store, gate: createGate(chromeApi.storage.local, 'chats'), getApi, win, doc, nav, openSettings: (section) => chromeApi.runtime.sendMessage({ type: 'cf:openSettings', section }) });
 }

@@ -10,7 +10,7 @@ export class RelayError extends Error {
 
 const isSignedOutError = (e) => e?.code === 'account_session_invalid';
 
-import { INSTRUCTIONS_MARKER, spaceInstructions } from './copy.js';
+import { withFamilyBlock } from './instructions.js';
 import { readFamily, writeFamily, findFamilyProject, createFamilyProject } from './family-store.js';
 
 // ---------- content-script side ----------
@@ -27,10 +27,8 @@ export async function handleRelay(msg, { api }) {
     'cf:protectSpace': () => withOrg(async (org) => {
       await api.setProjectMemorySharing(org, msg.projectId, false);
       const { prompt_template: existing = '' } = await api.getProject(org, msg.projectId);
-      if (!existing.includes(INSTRUCTIONS_MARKER)) {
-        const text = spaceInstructions();
-        await api.setProjectInstructions(org, msg.projectId, existing.trim() ? `${text}\n\n${existing}` : text);
-      }
+      const next = withFamilyBlock(existing);
+      if (next !== existing) await api.setProjectInstructions(org, msg.projectId, next);
       return null;
     }),
     // Family data (owner.json in the Claude Family data Project).

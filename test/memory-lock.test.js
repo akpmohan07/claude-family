@@ -62,12 +62,3 @@ test('leaves other switches alone and reports when no toggle is present', () => 
   assert.equal(doc.getElementById('other').getAttribute('aria-disabled'), null);
 });
 
-test('the Instructions edit buttons are locked with the same note', async () => {
-  const { lockInstructions } = await import('../src/page/memory-lock.js');
-  const { doc } = makeDom('<!doctype html><body><main><div id="row"><div><span>Instructions</span><button aria-label="Edit instructions" id="e1"></button></div><button id="e2">Edit</button></div></main></body>');
-  assert.equal(lockInstructions(doc, { ownerName: 'Alex' }), true);
-  assert.ok(doc.getElementById('row').hasAttribute('data-cf-locked'));
-  assert.equal(doc.getElementById('e1').getAttribute('aria-disabled'), 'true');
-  assert.equal(doc.getElementById('e2').getAttribute('aria-disabled'), 'true');
-  assert.match(doc.body.textContent, /Only Alex can change this\./);
-});
