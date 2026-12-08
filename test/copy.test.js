@@ -115,3 +115,8 @@ test('leaving with no members, and the offline notice in both cases', () => {
   assert.match(copy.offlineNotice(true), /sign in to claude\.ai/);
   assert.match(copy.offlineNotice(false), /couldn't be reached/);
 });
+
+test('family-exists hint, and member wording falls back when a Project name is unknown', () => {
+  assert.match(copy.familyExistsHint(), /settings page/);
+  assert.equal(copy.memberEventText({ action: 'access.granted', refs: { projectId: 'gone' } }, { project: () => undefined }), 'You were given a Project');
+});

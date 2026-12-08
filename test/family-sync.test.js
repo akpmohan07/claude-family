@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { syncFamily, viewKey, watchFamily } from '../src/lib/family-sync.js';
+import { syncFamily, viewKey, watchFamily, watchStoredFamily } from '../src/lib/family-sync.js';
 import { createStore } from '../src/lib/storage.js';
 import { newFamily, addMember, shareProject, grantAccess, setAccessStatus, setMemberStatus } from '../src/lib/family.js';
 import { FAMILY_FILE } from '../src/lib/family-store.js';
@@ -36,26 +36,73 @@ test('viewKey changes when access is deactivated and not when only activity grow
   assert.equal(viewKey(null, memberCfg), 'none');
 });
 
-test('watchFamily calls onChange once when the view key changes', async () => {
-  const docs = [doc, doc, setAccessStatus(doc, sam, P1, 'deactivated', ctx)];
+// A window whose visibility and clock the test controls.
+function fakeWin() {
+  const listeners = { visibilitychange: [], focus: [] };
+  let now = 0;
+  const win = {
+    document: { visibilityState: 'visible', addEventListener: (t, f) => listeners[t].push(f), removeEventListener: (t, f) => { listeners[t] = listeners[t].filter((x) => x !== f); } },
+    addEventListener: (t, f) => listeners[t].push(f),
+    removeEventListener: (t, f) => { listeners[t] = listeners[t].filter((x) => x !== f); },
+    setTimeout: (f) => setTimeout(f, 0),
+  };
+  return {
+    win,
+    clock: () => now,
+    advance: (ms) => { now += ms; },
+    fire: async (type) => { for (const f of [...listeners[type]]) f(); await tick(5); },
+    hide: () => { win.document.visibilityState = 'hidden'; },
+    show: () => { win.document.visibilityState = 'visible'; },
+  };
+}
+
+test('watchFamily checks on load, when the tab comes back into view and on window focus — at most once every 5 minutes', async () => {
+  const w = fakeWin();
   let calls = 0;
-  let changes = 0;
-  const stop = watchFamily({ initial: doc, intervalMs: 5, sync: async () => docs[Math.min(calls++, docs.length - 1)], key: (d) => viewKey(d, memberCfg), onChange: () => changes++ });
-  await tick(60);
+  const stop = watchFamily({ initial: doc, win: w.win, now: w.clock, sync: async () => (calls++, doc), key: (d) => viewKey(d, memberCfg), onChange() {} });
+  await tick(5);
+  assert.equal(calls, 1, 'on load');
+  await w.fire('focus');
+  assert.equal(calls, 1, 'a burst of switches within 5 minutes reads once');
+  w.advance(300_000);
+  w.hide();
+  await w.fire('visibilitychange');
+  assert.equal(calls, 1, 'not when the tab is hidden');
+  w.show();
+  await w.fire('visibilitychange');
+  assert.equal(calls, 2, 'back into view');
+  w.advance(300_000);
+  await w.fire('focus');
+  assert.equal(calls, 3, 'window focus');
   stop();
+  w.advance(300_000);
+  await w.fire('focus');
+  assert.equal(calls, 3, 'stop ends it');
+});
+
+test('watchFamily calls onChange once when the view key changes, and keeps going after a failed sync', async () => {
+  const w = fakeWin();
+  const results = [new Error('offline'), doc, setAccessStatus(doc, sam, P1, 'deactivated', ctx)];
+  let changes = 0;
+  watchFamily({ initial: doc, win: w.win, now: w.clock, sync: async () => { const r = results.shift(); if (r instanceof Error) throw r; return r; }, key: (d) => viewKey(d, memberCfg), onChange: () => changes++ });
+  await tick(5);
+  for (let i = 0; i < 3; i++) {
+    w.advance(300_000);
+    await w.fire('focus');
+  }
   assert.equal(changes, 1);
 });
 
-test('watchFamily keeps checking after a failed sync, and stop ends it', async () => {
-  let calls = 0;
+test('watchStoredFamily reloads the Owner\'s tabs when this browser\'s copy changes what they show', () => {
+  const listeners = [];
+  const area = { onChanged: { addListener: (f) => listeners.push(f) } };
   let changes = 0;
-  const stop = watchFamily({ initial: doc, intervalMs: 5, sync: async () => { calls++; if (calls === 1) throw new Error('offline'); return calls < 3 ? doc : null; }, key: (d) => viewKey(d, memberCfg), onChange: () => changes++ });
-  await tick(40);
-  stop();
+  watchStoredFamily({ storage: area, initial: doc, key: (d) => viewKey(d, ownerCfg), onChange: () => changes++ });
+  listeners[0]({ family: { newValue: { ...doc, activity: [] } } });
+  assert.equal(changes, 0, 'activity alone changes nothing');
+  listeners[0]({ family: { newValue: setAccessStatus(doc, sam, P1, 'deactivated', ctx) } });
+  listeners[0]({ role: { newValue: 'owner' } });
   assert.equal(changes, 1);
-  const after = calls;
-  await tick(20);
-  assert.equal(calls, after);
 });
 
 test('a family Project that moved is found by name and the new familyId is saved', async () => {
@@ -77,4 +124,14 @@ test('a 404 with no other family Project keeps the cached copy', async () => {
   await store.setFamily(doc);
   const api = { listProjects: async () => { throw new Error('offline'); }, listDocs: async () => { throw Object.assign(new Error('404'), { status: 404 }); } };
   assert.deepEqual(await syncFamily({ api, orgId: 'o', store, familyId: 'old' }), doc);
+});
+
+test('watchFamily works with the real clock and window defaults', async () => {
+  const w = fakeWin();
+  let calls = 0;
+  const stop = watchFamily({ initial: doc, win: w.win, sync: async () => (calls++, doc), key: (d) => viewKey(d, memberCfg), onChange() {} });
+  await tick(5);
+  await w.fire('focus');
+  stop();
+  assert.equal(calls, 1);
 });

@@ -36,26 +36,48 @@ export function viewKey(doc, config) {
   return JSON.stringify([memberState(doc, config.memberId), allowedProjectIds(doc, config.memberId)]);
 }
 
-export function watchFamily({ initial, intervalMs = 60_000, sync, key, onChange, timers = globalThis }) {
+// Member tabs: read owner.json when the page loads, when the tab comes back into view, and when the
+// window gets focus. Switching back and forth (a burst) triggers at most one read every 5 minutes.
+// No timer: a parked tab sees changes on its next look.
+export function watchFamily({ initial, sync, key, onChange, win = globalThis, now = () => Date.now(), minGapMs = 5 * 60_000 }) {
   const start = key(initial);
   let done = false;
+  let last = -Infinity;
   const check = async () => {
-    if (done) return;
+    if (done || win.document?.visibilityState === 'hidden' || now() - last < minGapMs) return;
+    last = now();
     try {
       const next = await sync();
       if (!done && key(next) !== start) {
-        done = true;
-        timers.clearInterval(timer);
+        stop();
         onChange(next);
       }
     } catch (e) {
       console.warn('[Claude Family] family check failed', e);
     }
   };
-  const timer = timers.setInterval(check, intervalMs);
-  timers.setTimeout(check, 0);
-  return () => {
+  const onVisible = () => check();
+  win.document?.addEventListener('visibilitychange', onVisible);
+  win.addEventListener('focus', onVisible);
+  function stop() {
     done = true;
-    timers.clearInterval(timer);
-  };
+    win.document?.removeEventListener('visibilitychange', onVisible);
+    win.removeEventListener('focus', onVisible);
+  }
+  win.setTimeout(check, 0);
+  return stop;
+}
+
+// Owner tabs: no fetching. The console updates this browser's copy right after every change.
+export function watchStoredFamily({ storage, initial, key, onChange }) {
+  const start = key(initial);
+  let done = false;
+  storage.onChanged.addListener((changes) => {
+    if (done || !('family' in changes)) return;
+    const next = changes.family.newValue ?? null;
+    if (key(next) !== start) {
+      done = true;
+      onChange(next);
+    }
+  });
 }

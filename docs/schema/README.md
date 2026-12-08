@@ -89,7 +89,8 @@ member, the Project and that access are all `active`. The **Shared Projects** vi
 ## How each side learns of a change
 
 The Owner's extension rewrites `owner.json` on every Owner action. Each Member browser reads it
-when claude.ai loads and every 60 seconds, and finds itself by `memberId` (from its invite code).
+when claude.ai loads, when the tab comes back into view and on window focus (at most every 5 minutes),
+and finds itself by `memberId` (from its invite code).
 
 | Owner changes | Member's browser, on its next read |
 |---|---|

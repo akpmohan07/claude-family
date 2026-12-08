@@ -296,7 +296,7 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
   shell = renderShell(box, {
     title: 'Claude Family',
     subtitle: `Owner · ${config.ownerName}`,
-    footer: 'Changes reach members within a minute.',
+    footer: 'Members see changes the next time they open or return to Claude.',
     notice,
     sections: [
       { id: 'overview', label: 'Overview', render: overview },

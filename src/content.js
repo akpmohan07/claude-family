@@ -7,7 +7,7 @@ import { markReady } from './page/dom.js';
 import { createApi } from './lib/api.js';
 import { startOwner } from './page/owner.js';
 import { startMember } from './page/member.js';
-import { syncFamily, viewKey, watchFamily } from './lib/family-sync.js';
+import { syncFamily, viewKey, watchFamily, watchStoredFamily } from './lib/family-sync.js';
 import { ownerTargets } from './lib/family.js';
 
 // Family data changes reload the page through watchFamily; these config keys reload it directly.
@@ -45,7 +45,8 @@ export async function main({
     reload: () => win.location.reload(),
   };
 
-  // owner.json: start from this browser's copy, refresh now and every minute, reload when the view changes.
+  // owner.json: start from this browser's copy. Members re-read it on load, when the tab comes back into view
+  // and on window focus; Owner tabs watch this browser's copy. Either way the page reloads when its view changes.
   let family = config.familyId ? await store.getFamily() : null;
   if (config.familyId) {
     const sync = async () => {
@@ -53,7 +54,9 @@ export async function main({
       return syncFamily({ api, orgId: await api.getOrgId(), store, familyId: config.familyId });
     };
     if (!family) family = await sync().catch(() => null);
-    watchFamily({ initial: family, sync, key: (d) => viewKey(d, config), onChange: () => win.location.reload(), timers: win });
+    const watch = { initial: family, key: (d) => viewKey(d, config), onChange: () => win.location.reload() };
+    if (config.role === 'owner') watchStoredFamily({ ...watch, storage: chromeApi.storage });
+    else watchFamily({ ...watch, sync, win });
   }
 
   if (config.role === 'owner') {

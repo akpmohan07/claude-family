@@ -56,7 +56,8 @@ e2e/      Playwright: loads .output/chrome-mv3 into Chromium
   document and logs an activity event); `src/lib/family-store.js` reads the newest valid copy and
   writes by create-then-delete; only the options console writes (`ui/console/family-service.js`
   re-reads before each change). Every browser caches its last copy in `chrome.storage.local`; the
-  content script refreshes it on load and every 60 s (`src/lib/family-sync.js`) and reloads the page
+  content script re-reads it on load, when the tab comes back into view and on window focus (at
+  most every 5 minutes; Owner tabs only watch the local copy) (`src/lib/family-sync.js`) and reloads the page
   when what the view depends on changes.
 - **Member access** = member, shared Project and that access all `active`, and the family `active`.
   Otherwise the member view shows a full-page cover (paused / ended) with Leave member mode.
