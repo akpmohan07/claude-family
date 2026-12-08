@@ -31,6 +31,7 @@ export function memberCss({ projectIds, chatIds }) {
     `a[href*="/chat/"]${notOwnChat}`,
     `a[href*="/project/"]${notOwnProject}`,
     'a[href="/new"]', 'a[href^="/new?"]', '[aria-label="New task"]', '[aria-label="New from a template"]',
+    'a[href^="/projects/create"]', 'a[href^="/projects/new"]', 'button[aria-label="New project"]', // members don't create Projects
   ]);
 }
 

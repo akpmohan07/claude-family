@@ -27,6 +27,7 @@ export function ownerDecision(pathname, { members, memberOfChat, allowedOnce }) 
 export function memberDecision(pathname, { projectIds, hasChat }) {
   if (isAuthPath(pathname)) return 'allow';
   const p = parsePath(pathname);
+  if (pathname === '/projects') return 'allow'; // claude.ai's Projects list; other members' Projects are hidden there
   if (p.kind === 'project') return projectIds.includes(p.id) ? 'allow' : 'redirect';
   if (p.kind === 'chat') return hasChat(p.id) ? 'allow' : 'check';
   return 'redirect';

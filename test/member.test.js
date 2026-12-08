@@ -40,8 +40,10 @@ test('only own Project and chats are allowed; everything else goes back to the P
   assert.deepEqual(t.replaced, []);
   await t.go('/chat/m1');
   assert.deepEqual(t.replaced, []);
-  for (const p of ['/new', '/projects', '/project/p2', '/chat/x2', '/']) await t.go(p);
-  assert.deepEqual(t.replaced, Array(5).fill('/project/p1'));
+  for (const p of ['/new', '/project/p2', '/chat/x2', '/']) await t.go(p);
+  assert.deepEqual(t.replaced, Array(4).fill('/project/p1'));
+  await t.go('/projects');
+  assert.equal(t.replaced.length, 4, 'the Projects list is allowed');
   t.handle.stop();
 });
 
@@ -261,8 +263,10 @@ test('two allowed Projects: both and their chats reachable, others redirect to t
   try {
     for (const p of ['/project/p1', '/chat/m1', '/chat/x2', '/project/p2']) await t.go(p);
     assert.deepEqual(t.replaced, []);
+    await t.go('/projects');
+    assert.deepEqual(t.replaced, [], 'the Projects list is where they choose');
     await t.go('/project/p9');
-    assert.deepEqual(t.replaced, ['/project/p1']);
+    assert.deepEqual(t.replaced, ['/projects'], 'with several Projects, home is the list');
   } finally {
     t.handle.stop();
   }

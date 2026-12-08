@@ -43,7 +43,8 @@ test('memberDecision allows only own project and own chats', () => {
   assert.equal(memberDecision('/project/p1', M), 'allow');
   assert.equal(memberDecision('/chat/m1', M), 'allow');
   assert.equal(memberDecision('/chat/unknown', M), 'check');
-  for (const p of ['/', '/new', '/projects', '/project/p2', '/settings', '/recents']) assert.equal(memberDecision(p, M), 'redirect', p);
+  for (const p of ['/', '/new', '/project/p2', '/settings', '/recents']) assert.equal(memberDecision(p, M), 'redirect', p);
+  assert.equal(memberDecision('/projects', M), 'allow', 'the Projects list shows only their own');
 });
 
 test('memberDecision allows auth pages while signed out', () => {

@@ -98,7 +98,8 @@ export async function startMember({ config, family = null, store = null, getApi,
   } else {
     projectIds = [cfg.memberProjectId];
   }
-  const home = `/project/${projectIds[0]}`;
+  // One Project: straight to it. Several: claude.ai's Projects list, filtered to theirs.
+  const home = projectIds.length > 1 ? '/projects' : `/project/${projectIds[0]}`;
 
   const caches = projectIds.map((pid) => createChatCache({ load: async () => (await api.listProjectChats(orgId, pid)).map((c) => c.uuid) }));
   try {
