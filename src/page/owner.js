@@ -6,8 +6,9 @@ import { hideOwnerItems, observe, markReady, setChecking } from './dom.js';
 import { labelMemberProjects } from './project-labels.js';
 import { showPause, removePause } from './pause.js';
 import { ownerCss, applyRules } from './rules.js';
+import { familyDataLabel } from '../lib/copy.js';
 
-export async function startOwner({ config, api, orgId, win, doc, nav, refreshMs = 60_000, pollMs = 500 }) {
+export async function startOwner({ config, api, orgId, win, doc, nav, dataProjectId = null, refreshMs = 60_000, pollMs = 500 }) {
   const { members } = config;
   const caches = new Map(members.map((m) => [m.projectId, createChatCache({
     load: () => api.listProjectChats(orgId, m.projectId).then((cs) => cs.map((c) => c.uuid)),
@@ -62,7 +63,7 @@ export async function startOwner({ config, api, orgId, win, doc, nav, refreshMs 
       memberProjectNames,
       onProjectsPage,
     });
-    if (onProjectsPage) labelMemberProjects(doc, members);
+    if (onProjectsPage) labelMemberProjects(doc, dataProjectId ? [...members, { projectId: dataProjectId, label: familyDataLabel(), tooltip: familyDataLabel() }] : members);
     const here = parsePath(win.location.pathname);
     applyRules(doc, ownerCss({
       memberChatIds: [...caches.values()].flatMap((c) => c.ids()),

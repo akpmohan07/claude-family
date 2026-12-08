@@ -7,8 +7,11 @@ import { markReady } from './page/dom.js';
 import { createApi } from './lib/api.js';
 import { startOwner } from './page/owner.js';
 import { startMember } from './page/member.js';
+import { syncFamily, viewKey, watchFamily } from './lib/family-sync.js';
+import { ownerTargets } from './lib/family.js';
 
-const RELOAD_KEYS = ['role', 'members', 'memberProjectId'];
+// Family data changes reload the page through watchFamily; these config keys reload it directly.
+const RELOAD_KEYS = ['role', 'familyId', 'memberId', 'members', 'memberProjectId'];
 
 export async function main({
   chromeApi = chrome,
@@ -42,12 +45,24 @@ export async function main({
     reload: () => win.location.reload(),
   };
 
+  // owner.json: start from this browser's copy, refresh now and every minute, reload when the view changes.
+  let family = config.familyId ? await store.getFamily() : null;
+  if (config.familyId) {
+    const sync = async () => {
+      const api = await getApi();
+      return syncFamily({ api, orgId: await api.getOrgId(), store, familyId: config.familyId });
+    };
+    if (!family) family = await sync().catch(() => null);
+    watchFamily({ initial: family, sync, key: (d) => viewKey(d, config), onChange: () => win.location.reload(), timers: win });
+  }
+
   if (config.role === 'owner') {
     try {
       const api = await getApi();
       const orgId = await api.getOrgId();
       const startOwner = await loadOwner();
-      await startOwner({ config, api, orgId, win, doc, nav });
+      const members = family ? ownerTargets(family) : (config.members ?? []);
+      await startOwner({ config: { ...config, members }, api, orgId, win, doc, nav, dataProjectId: config.familyId ?? null });
     } catch (e) {
       console.warn('[Claude Family] owner view failed to start', e);
       markReady(doc); // the owner view fails open
@@ -56,5 +71,5 @@ export async function main({
   }
 
   const startMember = await loadMember();
-  await startMember({ config, getApi, win, doc, nav, openSettings: () => chromeApi.runtime.sendMessage({ type: 'cf:openSettings' }) });
+  await startMember({ config, family, getApi, win, doc, nav, openSettings: () => chromeApi.runtime.sendMessage({ type: 'cf:openSettings' }) });
 }

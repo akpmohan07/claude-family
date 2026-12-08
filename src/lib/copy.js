@@ -33,6 +33,7 @@ export const spaceInstructions = () => [
   "- Don't use or mention account-wide skills, connectors, memory, or profile details: they may belong to someone else on this account.",
   "- Don't say who else uses this account.",
 ].join('\n');
+export const familyDataLabel = () => "Claude Family data — don't chat here";
 export const familyDataInstructions = () => `${INSTRUCTIONS_MARKER} This Project holds Claude Family's settings. Don't chat here.`;
 
 export const memberSlot = (n) => `Member ${n}`;

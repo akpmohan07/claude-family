@@ -13,6 +13,8 @@ export default defineConfig({
         'src/lib/cache.js',
         'src/lib/copy.js',
         'src/lib/family.js',
+        'src/lib/family-sync.js',
+        'src/lib/family-store.js',
         'src/lib/flow.js',
         'src/lib/invite.js',
         'src/lib/members.js',

@@ -195,3 +195,10 @@ test('the pause shows an original peeking character, and owner rules are install
     t.handle.stop();
   }
 });
+
+test('the family data Project gets its own label', () => {
+  const { doc } = makeDom(claudePage, 'https://claude.ai/projects');
+  labelMemberProjects(doc, [...members, { projectId: 'p9', label: "Claude Family data — don't chat here", tooltip: "Claude Family data — don't chat here" }]);
+  assert.equal(doc.querySelector('#card-p9 a .cf-badge').textContent, "Claude Family data — don't chat here");
+  assert.equal(doc.querySelector('#card-p9 a').title, "Claude Family data — don't chat here");
+});
