@@ -45,7 +45,7 @@ test('pick path switches memory sharing off, then hands back a working invite', 
   assert.deepEqual(t.calls[1], { type: 'cf:protectSpace', projectId: 'p1', memberName: 'Sam' });
   assert.equal(t.added.length, 1);
   assert.deepEqual(t.added[0].member, { name: 'Sam', projectId: 'p1' });
-  assert.deepEqual(decodeInvite(t.added[0].inviteCode), { ownerName: 'Alex', memberName: 'Sam', projectId: 'p1' });
+  assert.deepEqual(decodeInvite(t.added[0].inviteCode), { v: 1, ownerName: 'Alex', memberName: 'Sam', projectId: 'p1' });
   assert.match(t.box.textContent, /Install Claude Family before opening Claude, then paste this code\./);
 });
 

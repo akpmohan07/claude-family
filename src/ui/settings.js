@@ -1,5 +1,5 @@
 // Settings (extension options page). renderSettings takes its dependencies so it can be tested in jsdom.
-import { encodeInvite } from '../lib/invite.js';
+import { encodeLegacyInvite as encodeInvite } from '../lib/invite.js';
 import * as copy from '../lib/copy.js';
 import { renderExplainer } from './explainer.js';
 import { renderAddMember } from './add-member.js';

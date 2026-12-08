@@ -1,7 +1,7 @@
 // "Add a member" panel, used by the welcome page and the settings page.
 // 1. name → 2. pick an existing Project or create "{name}'s space" → memory sharing off → invite code.
 import { validateNewMember } from '../lib/members.js';
-import { encodeInvite } from '../lib/invite.js';
+import { encodeLegacyInvite as encodeInvite } from '../lib/invite.js';
 import { projectLabel, inviteMessage, signedOutRetry } from '../lib/copy.js';
 
 export function renderAddMember(container, { callClaude, ownerName, existing, onAdded }) {

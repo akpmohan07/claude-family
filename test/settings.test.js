@@ -67,7 +67,7 @@ test('Show invite code shows that member\'s code and turns into Hide code', asyn
   const t = await setup(owner);
   const row = t.box.querySelectorAll('.cf-member-row')[1];
   await t.click('Show invite code', row);
-  assert.deepEqual(decodeInvite(row.querySelector('.cf-code').textContent), { ownerName: 'Alex', memberName: 'Jo', projectId: 'p2' });
+  assert.deepEqual(decodeInvite(row.querySelector('.cf-code').textContent), { v: 1, ownerName: 'Alex', memberName: 'Jo', projectId: 'p2' });
   assert.equal(t.find('Show invite code', row), undefined);
   await t.click('Hide code', row);
   assert.equal(row.querySelector('.cf-code'), null);

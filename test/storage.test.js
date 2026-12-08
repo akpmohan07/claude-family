@@ -84,3 +84,48 @@ test('leftover POC settings are not a valid config', async () => {
   const m = createStore(fakeArea({ role: 'member', memberName: 'Sam', memberProjectId: 'p1' }));
   assert.equal(await m.load(), null); // POC member had no ownerName
 });
+
+const ownerV2 = { role: 'owner', ownerName: 'Alex', familyId: 'fam1', browserId: 'b1', agreedAt: '2026-12-08T00:00:00Z' };
+const memberV2 = { role: 'member', ownerName: 'Alex', memberName: 'Sam', familyId: 'fam1', memberId: 'm-00000001', browserId: 'b2', agreedAt: '2026-12-08T00:00:00Z' };
+
+test('owner v2 and member v2 configs round-trip', async () => {
+  for (const cfg of [ownerV2, memberV2]) {
+    const s = createStore(fakeArea());
+    await s.save(cfg);
+    assert.deepEqual(await s.load(), cfg);
+  }
+});
+
+test('legacy owner (members, no familyId) and legacy member (memberProjectId) still load', async () => {
+  const s = createStore(fakeArea());
+  await s.save({ ...owner, members: [{ name: 'Sam', projectId: 'p1' }] });
+  assert.deepEqual((await s.load()).members, [{ name: 'Sam', projectId: 'p1' }]);
+  assert.equal((await s.load()).familyId, undefined);
+  await s.save(member);
+  assert.equal((await s.load()).memberProjectId, 'p1');
+});
+
+test('a member config needs either familyId and memberId or a legacy Project', async () => {
+  const s = createStore(fakeArea());
+  await s.save({ ...memberV2, memberId: undefined });
+  assert.equal(await s.load(), null);
+});
+
+test('setConfig merges into the saved config', async () => {
+  const s = createStore(fakeArea());
+  await s.save(member);
+  await s.setConfig({ familyId: 'fam1', memberId: 'm-00000001' });
+  const c = await s.load();
+  assert.equal(c.familyId, 'fam1');
+  assert.equal(c.memberId, 'm-00000001');
+  assert.equal(c.memberProjectId, 'p1');
+});
+
+test('family cache round-trips and clear removes it', async () => {
+  const s = createStore(fakeArea());
+  assert.equal(await s.getFamily(), null);
+  await s.setFamily({ schema: 'claude-family/owner' });
+  assert.deepEqual(await s.getFamily(), { schema: 'claude-family/owner' });
+  await s.clear();
+  assert.equal(await s.getFamily(), null);
+});
