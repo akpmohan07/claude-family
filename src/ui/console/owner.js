@@ -55,9 +55,45 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
     );
   }
 
+  // ---------- shared pieces for detail pages ----------
+  const link = (text, path) => {
+    const a = el('a', 'cf-link', text);
+    a.href = `#${path}`;
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      shell.show(path);
+    });
+    return a;
+  };
+  // Tabs inside a detail page; the open tab is remembered while the page redraws after an action.
+  const openTabs = new Map();
+  const tabs = (key, list) => {
+    const bar = el('div', 'cf-tabs');
+    const body = el('div', 'cf-tab-body');
+    const select = (t) => {
+      openTabs.set(key, t.id);
+      for (const b of bar.children) b.classList.toggle('cf-on', b.dataset.tab === t.id);
+      body.replaceChildren();
+      t.render(body);
+    };
+    for (const t of list) {
+      const b = button(t.label, () => select(t));
+      b.dataset.tab = t.id;
+      bar.append(b);
+    }
+    select(list.find((t) => t.id === openTabs.get(key)) ?? list[0]);
+    return [bar, body];
+  };
+  const card = (title, sub, ...actions) => el('div', 'cf-card-row', el('div', null, el('b', null, title), sub ? el('p', 'cf-muted', sub) : null), el('div', 'cf-actions', actions));
+  // One member's access to one Project: pause, resume or remove it.
+  const accessControls = (m, p, a, again) => (a.status === 'active'
+    ? [button('Deactivate', () => confirmThen(copy.accessDeactivateConfirm(m.name, p.name), (d, c) => F.setAccessStatus(d, m.id, p.projectId, 'deactivated', c), again), 'warn')]
+    : [button('Reactivate', () => act((d, c) => F.setAccessStatus(d, m.id, p.projectId, 'active', c), again), 'good'),
+      button('Delete', () => confirmThen(copy.accessDeleteConfirm(m.name, p.name), (d, c) => F.deleteAccess(d, m.id, p.projectId, c), again), 'danger')]);
+
   // ---------- Members ----------
-  function members(main) {
-    const again = () => shell.show('members');
+  function members(main, memberId) {
+    if (memberId) return memberPage(main, memberId);
     const adder = el('div');
     const add = button('Add member', () => {
       adder.replaceChildren();
@@ -67,33 +103,57 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
         existing: fam().members.map((m) => ({ name: m.name, projectId: null })),
         excludeProjectIds: [service.familyId],
         onAdded: async ({ name, projectId, projectName: pname }) => {
-          let memberId;
+          let id;
           await service.apply((d, c) => {
             const r = F.addMember(d, name, c);
-            memberId = r.memberId;
-            return F.grantAccess(F.shareProject(r.doc, { projectId, name: pname ?? copy.projectLabel(name) }, c), memberId, projectId, c);
+            id = r.memberId;
+            return F.grantAccess(F.shareProject(r.doc, { projectId, name: pname ?? copy.projectLabel(name) }, c), id, projectId, c);
           });
-          return encodeInvite({ familyId: service.familyId, memberId, ownerName: config.ownerName, memberName: name });
+          return encodeInvite({ familyId: service.familyId, memberId: id, ownerName: config.ownerName, memberName: name });
         },
       });
     }, 'primary');
-    const table = el('table', 'cf-table', el('tr', null, ['Member', 'Status', 'Projects', 'Added', ''].map((t) => el('th', null, t))));
+    const table = el('table', 'cf-table', el('tr', null, ['Member', 'Status', 'Projects', 'Added'].map((t) => el('th', null, t))));
     for (const m of fam().members) {
       const projects = fam().projects.filter((p) => p.access.some((a) => a.memberId === m.id))
         .map((p) => chip(p.name, p.status !== 'active' || p.access.find((a) => a.memberId === m.id).status !== 'active'));
-      const code = el('tr', 'cf-code-row');
-      const pick = el('tr', 'cf-code-row');
-      // Give this member a Project: one already shared, or one of the Owner's own (shared first).
+      const r = el('tr', 'cf-click', el('td', null, link(m.name, `members/${m.id}`)), el('td', null, status(m.status)), el('td', null, projects), el('td', null, day(m.addedAt)));
+      r.addEventListener('click', (e) => e.target.closest('a') || shell.show(`members/${m.id}`));
+      table.append(r);
+    }
+    main.append(header('Members', "Who's in the family and which Projects they can open.", add), errorLine, adder, table);
+  }
+
+  function memberPage(main, memberId) {
+    const m = fam().members.find((x) => x.id === memberId);
+    if (!m) return shell.show('members');
+    const again = () => shell.show(`members/${memberId}`);
+    const manage = (body) => {
+      const code = el('div');
+      const invite = button('Invite code', () => {
+        const showing = code.childElementCount > 0;
+        code.replaceChildren(...(showing ? [] : [el('div', 'cf-code', encodeInvite({ familyId: service.familyId, memberId: m.id, ownerName: config.ownerName, memberName: m.name })), el('p', 'cf-muted', copy.inviteMessage())]));
+        invite.textContent = showing ? 'Invite code' : 'Hide code';
+      });
+      body.append(
+        ...(m.status === 'active' ? [card('Invite code', 'Send this to the member to join from their browser.', invite), code] : []),
+        m.status === 'active'
+          ? card('Deactivate', `${m.name} can't open any Project until you reactivate them.`, button('Deactivate', () => confirmThen(copy.memberDeactivateConfirm(m.name), (d, c) => F.setMemberStatus(d, m.id, 'deactivated', c), again), 'warn'))
+          : card('Deactivated', `Since ${day(m.deactivatedAt)}.`,
+            button('Reactivate', () => act((d, c) => F.setMemberStatus(d, m.id, 'active', c), again), 'good'),
+            button('Delete', () => confirmThen(copy.memberDeleteConfirm(m.name), (d, c) => F.deleteMember(d, m.id, c), () => shell.show('members')), 'danger')),
+      );
+    };
+    const projectsTab = (body) => {
+      const pick = el('div', 'cf-add-project');
       const addProject = button('Add project', async () => {
         if (pick.childElementCount) return pick.replaceChildren();
-        const td = el('td', 'cf-add-project', el('p', 'cf-muted', 'Loading Projects…'));
-        td.colSpan = 5;
-        pick.replaceChildren(td);
+        pick.replaceChildren(el('p', 'cf-muted', 'Loading Projects…'));
         try {
           const shared = fam().projects.filter((p) => p.status === 'active' && !p.access.some((a) => a.memberId === m.id));
           const sharedIds = new Set(fam().projects.map((p) => p.projectId));
           const own = (await callClaude('cf:listProjects')).filter((p) => !sharedIds.has(p.uuid) && p.uuid !== service.familyId && p.name !== FAMILY_PROJECT_NAME);
-          td.replaceChildren(
+          pick.replaceChildren(
             ...(shared.length ? [el('p', 'cf-muted', 'Shared projects:'), el('div', 'cf-row', shared.map((p) => button(p.name, () => act((d, c) => F.grantAccess(d, m.id, p.projectId, c), again))))] : []),
             ...(own.length ? [el('p', 'cf-muted', 'Or share one of your Projects:'), el('div', 'cf-row', own.map((p) => button(p.name, async () => {
               await callClaude('cf:protectSpace', { projectId: p.uuid });
@@ -102,25 +162,30 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
             ...(shared.length || own.length ? [] : [el('p', 'cf-muted', 'No other Projects to add.')]),
           );
         } catch (e) {
-          td.replaceChildren(el('p', 'cf-error', e.message));
+          pick.replaceChildren(el('p', 'cf-error', e.message));
         }
+      }, 'primary');
+      const items = fam().projects.filter((p) => p.access.some((a) => a.memberId === m.id)).map((p) => {
+        const a = p.access.find((x) => x.memberId === m.id);
+        return el('li', null, link(p.name, `projects/${p.projectId}`), status(p.status === 'active' ? a.status : 'deactivated'), el('span', 'cf-actions', accessControls(m, p, a, again)));
       });
-      const actions = m.status === 'active'
-        ? [button('Invite code', (e) => {
-          const showing = code.childElementCount > 0;
-          code.replaceChildren(...(showing ? [] : [el('td', null, el('div', 'cf-code', encodeInvite({ familyId: service.familyId, memberId: m.id, ownerName: config.ownerName, memberName: m.name })), el('p', 'cf-muted', copy.inviteMessage()))]));
-          if (!showing) code.firstChild.colSpan = 5;
-          e.currentTarget.textContent = showing ? 'Invite code' : 'Hide code';
-        }), addProject, button('Deactivate', () => confirmThen(copy.memberDeactivateConfirm(m.name), (d, c) => F.setMemberStatus(d, m.id, 'deactivated', c), again), 'warn')]
-        : [button('Reactivate', () => act((d, c) => F.setMemberStatus(d, m.id, 'active', c), again), 'good'),
-          button('Delete', () => confirmThen(copy.memberDeleteConfirm(m.name), (d, c) => F.deleteMember(d, m.id, c), again), 'danger')];
-      table.append(el('tr', null, el('td', null, m.name), el('td', null, status(m.status)), el('td', null, projects), el('td', null, day(m.addedAt)), el('td', 'cf-actions', actions)), code, pick);
-    }
-    main.append(header('Members', "Who's in the family and which Projects they can open.", add), errorLine, adder, table);
+      body.append(el('div', 'cf-bar', el('p', 'cf-muted', 'Projects this member can open.'), addProject), pick, items.length ? el('ul', 'cf-access', items) : el('p', 'cf-muted', 'No Projects yet.'));
+    };
+    main.append(
+      link('← Members', 'members'),
+      el('div', 'cf-bar', el('h1', null, m.name, ' ', status(m.status))),
+      errorLine,
+      ...tabs(`member:${memberId}`, [
+        { id: 'manage', label: 'Manage', render: manage },
+        { id: 'projects', label: 'Projects', render: projectsTab },
+        { id: 'activity', label: 'Activity', render: (body) => body.append(log(F.activityFor(fam(), { memberId }))) },
+      ]),
+    );
   }
 
   // ---------- Shared projects ----------
-  function projects(main) {
+  function projects(main, projectId) {
+    if (projectId) return projectPage(main, projectId);
     const again = () => shell.show('projects');
     const picker = el('div');
     const share = button('Share a project', async () => {
@@ -136,31 +201,43 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
         picker.replaceChildren(el('p', 'cf-error', e.message));
       }
     }, 'primary');
-    const table = el('table', 'cf-table', el('tr', null, ['Project', 'Status', 'Members with access', ''].map((t) => el('th', null, t))));
+    const table = el('table', 'cf-table', el('tr', null, ['Project', 'Status', 'Members with access', 'Shared'].map((t) => el('th', null, t))));
     for (const p of fam().projects) {
-      const panelRow = el('tr', 'cf-access-row');
-      const manage = button('Manage access', () => {
-        if (panelRow.childElementCount) return panelRow.replaceChildren();
-        const items = fam().members.map((m) => {
-          const a = p.access.find((x) => x.memberId === m.id);
-          const ctl = !a ? [button('Give access', () => act((d, c) => F.grantAccess(d, m.id, p.projectId, c), again), 'primary')]
-            : a.status === 'active' ? [button('Deactivate', () => confirmThen(copy.accessDeactivateConfirm(m.name, p.name), (d, c) => F.setAccessStatus(d, m.id, p.projectId, 'deactivated', c), again), 'warn')]
-              : [button('Reactivate', () => act((d, c) => F.setAccessStatus(d, m.id, p.projectId, 'active', c), again), 'good'),
-                button('Delete', () => confirmThen(copy.accessDeleteConfirm(m.name, p.name), (d, c) => F.deleteAccess(d, m.id, p.projectId, c), again), 'danger')];
-          return el('li', null, el('span', null, m.name), a ? status(a.status) : el('span', 'cf-muted', 'No access'), el('span', 'cf-actions', ctl));
-        });
-        const td = el('td', null, el('ul', 'cf-access', items));
-        td.colSpan = 4;
-        panelRow.replaceChildren(td);
-      });
       const chips = p.access.map((a) => chip(memberName(a.memberId) ?? '?', a.status !== 'active'));
-      const actions = p.status === 'active'
-        ? [manage, button('Deactivate', () => confirmThen(copy.projectDeactivateConfirm(p.name), (d, c) => F.setProjectStatus(d, p.projectId, 'deactivated', c), again), 'warn')]
-        : [button('Reactivate', () => act((d, c) => F.setProjectStatus(d, p.projectId, 'active', c), again), 'good'),
-          button('Delete', () => confirmThen(copy.projectDeleteConfirm(p.name), (d, c) => F.deleteProject(d, p.projectId, c), again), 'danger')];
-      table.append(el('tr', null, el('td', null, p.name), el('td', null, status(p.status)), el('td', null, chips.length ? chips : '—'), el('td', 'cf-actions', actions)), panelRow);
+      const r = el('tr', 'cf-click', el('td', null, link(p.name, `projects/${p.projectId}`)), el('td', null, status(p.status)), el('td', null, chips.length ? chips : '—'), el('td', null, day(p.sharedAt)));
+      r.addEventListener('click', (e) => e.target.closest('a') || shell.show(`projects/${p.projectId}`));
+      table.append(r);
     }
     main.append(header('Shared projects', "Only Projects shared with members. Your own Projects aren't listed.", share), errorLine, picker, table);
+  }
+
+  function projectPage(main, projectId) {
+    const p = fam().projects.find((x) => x.projectId === projectId);
+    if (!p) return shell.show('projects');
+    const again = () => shell.show(`projects/${projectId}`);
+    const manage = (body) => body.append(p.status === 'active'
+      ? card('Deactivate', 'No member can open it until you reactivate it.', button('Deactivate', () => confirmThen(copy.projectDeactivateConfirm(p.name), (d, c) => F.setProjectStatus(d, p.projectId, 'deactivated', c), again), 'warn'))
+      : card('Deactivated', `Since ${day(p.deactivatedAt)}.`,
+        button('Reactivate', () => act((d, c) => F.setProjectStatus(d, p.projectId, 'active', c), again), 'good'),
+        button('Delete', () => confirmThen(copy.projectDeleteConfirm(p.name), (d, c) => F.deleteProject(d, p.projectId, c), () => shell.show('projects')), 'danger')));
+    const membersTab = (body) => {
+      const items = fam().members.map((m) => {
+        const a = p.access.find((x) => x.memberId === m.id);
+        const ctl = a ? accessControls(m, p, a, again) : [button('Give access', () => act((d, c) => F.grantAccess(d, m.id, p.projectId, c), again), 'primary')];
+        return el('li', null, link(m.name, `members/${m.id}`), a ? status(a.status) : el('span', 'cf-muted', 'No access'), el('span', 'cf-actions', ctl));
+      });
+      body.append(el('p', 'cf-muted', 'Who can open this Project.'), el('ul', 'cf-access', items));
+    };
+    main.append(
+      link('← Shared projects', 'projects'),
+      el('div', 'cf-bar', el('h1', null, p.name, ' ', status(p.status))),
+      errorLine,
+      ...tabs(`project:${projectId}`, [
+        { id: 'manage', label: 'Manage', render: manage },
+        { id: 'members', label: 'Members', render: membersTab },
+        { id: 'activity', label: 'Activity', render: (body) => body.append(log(F.activityFor(fam(), { projectId }))) },
+      ]),
+    );
   }
 
   // ---------- Activity ----------

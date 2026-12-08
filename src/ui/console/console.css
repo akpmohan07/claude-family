@@ -37,3 +37,12 @@
 @media (prefers-color-scheme: dark) { .cf-pill-good { background: #27500a; color: #c0dd97; } .cf-pill-warn { background: #633806; color: #fac775; } }
 @media (max-width: 720px) { .cf-app { grid-template-columns: 1fr; } .cf-nav { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--cf-line); } .cf-stats { grid-template-columns: 1fr 1fr; } .cf-main { padding: 20px 16px; } }
 .cf-note { background: #faeeda; color: #854f0b; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; }
+.cf-link { color: var(--cf-ink); font-weight: 500; text-decoration: none; }
+.cf-link:hover { text-decoration: underline; }
+.cf-main > .cf-link { display: inline-block; margin-bottom: 12px; font-weight: 400; color: var(--cf-muted); }
+.cf-table tr.cf-click { cursor: pointer; }
+.cf-table tr.cf-click:hover td { background: var(--cf-bg); }
+.cf-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--cf-line); margin: 8px 0 16px; }
+.cf-tabs .cf-btn { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 12px; color: var(--cf-muted); }
+.cf-tabs .cf-btn.cf-on { color: var(--cf-ink); border-bottom-color: var(--cf-accent); }
+.cf-main h1 .cf-pill { vertical-align: middle; font-family: var(--cf-sans); }

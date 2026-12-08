@@ -89,7 +89,9 @@ async function setup({ cfg = ownerCfg, cached, claude, ctx = makeCtx() } = {}) {
   };
   const row = (name) => [...box.querySelectorAll('tr')].find((r) => r.querySelector('td')?.textContent.trim() === name);
   const saved = () => fake.families.get('fam1');
-  return { doc, box, store, fake, log, find, click, confirmWith, row, saved, sam: seeded.sam, jo: seeded.jo };
+  const open = async (name) => click(name, box.querySelector('.cf-table'));
+  const tab = async (name) => click(name, box.querySelector('.cf-tabs'));
+  return { doc, box, store, fake, log, find, click, confirmWith, row, saved, open, tab, sam: seeded.sam, jo: seeded.jo };
 }
 
 test('family-service apply re-reads before writing', async () => {
@@ -126,21 +128,25 @@ test('Overview shows counts and latest events', async () => {
 test('Members: Deactivate asks first, then shows Reactivate and Delete; Delete removes them', async () => {
   const t = await setup();
   await t.click('Members');
-  await t.click('Deactivate', t.row('Jo'));
+  assert.equal(t.find('Deactivate', t.row('Jo')), undefined, 'the list shows data only');
+  await t.open('Jo');
+  assert.match(t.box.querySelector('h1').textContent, /Jo/);
+  await t.click('Deactivate');
   assert.match(t.doc.querySelector('.cf-confirm').textContent, /Deactivate Jo\?/);
   await t.confirmWith('Deactivate');
   assert.equal(t.saved().members.find((m) => m.name === 'Jo').status, 'deactivated');
-  assert.ok(t.find('Reactivate', t.row('Jo')));
-  await t.click('Delete', t.row('Jo'));
+  assert.ok(t.find('Reactivate'));
+  await t.click('Delete');
   await t.confirmWith('Delete');
   assert.equal(t.saved().members.some((m) => m.name === 'Jo'), false);
-  assert.equal(t.row('Jo'), undefined);
+  assert.equal(t.row('Jo'), undefined, 'back on the list, without Jo');
 });
 
 test('Invite code toggles to Hide code and carries the family and member ids', async () => {
   const t = await setup();
   await t.click('Members');
-  await t.click('Invite code', t.row('Sam'));
+  await t.open('Sam');
+  await t.click('Invite code');
   const code = t.box.querySelector('.cf-code').textContent;
   assert.deepEqual(decodeInvite(code), { v: 2, familyId: 'fam1', memberId: t.sam, ownerName: 'Alex', memberName: 'Sam' });
   await t.click('Hide code');
@@ -150,11 +156,14 @@ test('Invite code toggles to Hide code and carries the family and member ids', a
 test('Shared projects: Manage access grants and deactivates one member\'s access', async () => {
   const t = await setup();
   await t.click('Shared projects');
-  await t.click('Manage access', t.row("Sam's space"));
+  await t.open("Sam's space");
+  await t.tab('Members');
   const panel = t.box.querySelector('.cf-access');
   await t.click('Give access', [...panel.querySelectorAll('li')].find((li) => li.textContent.includes('Jo')));
   assert.ok(t.saved().projects.find((p) => p.projectId === P2).access.some((a) => a.memberId === t.jo));
-  await t.click('Manage access', t.row('Family trip'));
+  await t.click('Shared projects');
+  await t.open('Family trip');
+  await t.tab('Members');
   const trip = t.box.querySelector('.cf-access');
   await t.click('Deactivate', [...trip.querySelectorAll('li')].find((li) => li.textContent.includes('Sam')));
   await t.confirmWith('Deactivate');
@@ -214,11 +223,12 @@ test('buttons carry cf-primary / cf-good / cf-warn / cf-danger by action', async
   const t = await setup();
   await t.click('Members');
   assert.ok(t.find('Add member').classList.contains('cf-primary'));
-  assert.ok(t.find('Deactivate', t.row('Sam')).classList.contains('cf-warn'));
-  await t.click('Deactivate', t.row('Sam'));
+  await t.open('Sam');
+  assert.ok(t.find('Deactivate').classList.contains('cf-warn'));
+  await t.click('Deactivate');
   await t.confirmWith('Deactivate');
-  assert.ok(t.find('Reactivate', t.row('Sam')).classList.contains('cf-good'));
-  assert.ok(t.find('Delete', t.row('Sam')).classList.contains('cf-danger'));
+  assert.ok(t.find('Reactivate').classList.contains('cf-good'));
+  assert.ok(t.find('Delete').classList.contains('cf-danger'));
 });
 
 test('no setup links to the welcome page', async () => {
@@ -286,17 +296,39 @@ test('create reuses an empty or ended Claude Family Project and refuses when an 
 test('Members: Add project gives a member an already-shared Project or shares a new one for them', async () => {
   const t = await setup();
   await t.click('Members');
-  await t.click('Add project', t.row('Jo'));
+  await t.open('Jo');
+  await t.tab('Projects');
+  await t.click('Add project');
   const panel = t.box.querySelector('.cf-add-project');
   assert.ok(panel);
   assert.equal(t.find('Family trip', panel), undefined, 'Jo already has Family trip');
   assert.equal(t.find('Claude Family', panel), undefined, 'never the data Project');
   await t.click("Sam's space", panel);
   assert.ok(t.saved().projects.find((p) => p.projectId === P2).access.some((a) => a.memberId === t.jo));
-  await t.click('Add project', t.row('Jo'));
+  await t.click('Add project');
   await t.click('Recipes', t.box.querySelector('.cf-add-project'));
   const recipes = t.saved().projects.find((p) => p.projectId === P3);
   assert.equal(recipes.name, 'Recipes');
   assert.ok(recipes.access.some((a) => a.memberId === t.jo));
   assert.ok(t.fake.log.includes('cf:protectSpace'));
+});
+
+test('member and Project pages have Manage, Projects/Members and Activity tabs', async () => {
+  const t = await setup();
+  await t.click('Members');
+  await t.open('Sam');
+  assert.deepEqual([...t.box.querySelectorAll('.cf-tabs button')].map((b) => b.textContent), ['Manage', 'Projects', 'Activity']);
+  await t.tab('Projects');
+  const rows = [...t.box.querySelectorAll('.cf-access li')].map((li) => li.textContent);
+  assert.equal(rows.length, 2);
+  assert.ok(rows.some((r) => r.includes('Family trip')));
+  await t.tab('Activity');
+  assert.equal(t.box.querySelectorAll('.cf-log li').length, 3);
+  await t.click('Shared projects');
+  await t.open('Family trip');
+  assert.deepEqual([...t.box.querySelectorAll('.cf-tabs button')].map((b) => b.textContent), ['Manage', 'Members', 'Activity']);
+  await t.tab('Activity');
+  assert.equal(t.box.querySelectorAll('.cf-log li').length, 3);
+  await t.click('← Shared projects');
+  assert.ok(t.row('Family trip'));
 });

@@ -7,13 +7,16 @@ export function renderShell(box, { title, subtitle, footer, sections, notice = n
   const nav = el('nav', 'cf-nav', el('div', 'cf-nav-brand', title, el('small', null, subtitle)));
   const main = el('div', 'cf-main');
   const links = new Map();
-  const show = (id) => {
+  // path: "<section>" or "<section>/<item id>" (a detail page inside the section).
+  const show = (path = '') => {
+    const [id, ...rest] = path.split('/');
+    const sub = rest.join('/') || null;
     const s = sections.find((x) => x.id === id) ?? sections[0];
     for (const [sid, a] of links) a.classList.toggle('cf-on', sid === s.id);
     main.replaceChildren(...(notice ? [el('p', 'cf-note', notice)] : []));
-    s.render(main);
+    s.render(main, sub);
     try {
-      doc.defaultView.history.replaceState(null, '', `#${s.id}`);
+      doc.defaultView.history.replaceState(null, '', `#${sub ? `${s.id}/${sub}` : s.id}`);
     } catch {
       // not available in every test window
     }
