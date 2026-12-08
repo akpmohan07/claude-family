@@ -1,0 +1,24 @@
+src/lib/family.js
+  s_aea5366d221ed6::t_8cf998e48efe5e 1-222
+test/family.test.js
+  s_aea5366d221ed6::t_3bdbf037ab2664 1-163
+  s_aea5366d221ed6::t_83b900f78eb564 164-182
+vitest.config.js
+  s_aea5366d221ed6::t_bb2f3b8cee3fe9 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fced9d524ec23e4df0eab77a73fdf868136b901c",
+  "prompts": {},
+  "sessions": {
+    "s_aea5366d221ed6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "664a3fc9-3fee-49af-9ff9-8fde4ab58b54",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
