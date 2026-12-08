@@ -1,0 +1,183 @@
+.github/workflows/ci.yml
+  s_aea5366d221ed6::t_3023fc6e3c1a22 1-39
+.gitignore
+  s_aea5366d221ed6::t_e79a52e466db8e 18
+ARCHITECTURE.md
+  s_aea5366d221ed6::t_aec5a94da1d14f 1-65
+CLAUDE.md
+  s_aea5366d221ed6::t_ed14199f6acb06 1-4
+PRIVACY.md
+  s_aea5366d221ed6::t_5c5e824150ea30 1-13
+README.md
+  s_aea5366d221ed6::t_bba6bcb6b19249 13-17
+docs/api-notes.md
+  s_aea5366d221ed6::t_907dbabc64a5a1 1-90
+docs/schema/README.md
+  s_aea5366d221ed6::t_01d94fc19179b7 1-153
+docs/schema/activity.schema.json
+  s_aea5366d221ed6::t_0a24549b114fd2 1-48
+docs/schema/owner.schema.json
+  s_aea5366d221ed6::t_51ba2fed63d330 1-194
+docs/spec.md
+  s_aea5366d221ed6::t_76cfc33f60ca30 1-198
+docs/wont-build.md
+  s_aea5366d221ed6::t_41bc4c289a9da9 1-13
+e2e/fixtures.ts
+  s_aea5366d221ed6::t_7b874c1e829ea9 1-25
+e2e/smoke.spec.ts
+  s_aea5366d221ed6::t_cdc6f68c77b4c1 1-14
+entrypoints/background.js
+  s_aea5366d221ed6::t_42c8b58d3382b9 1-5
+entrypoints/claude-nav.content.js
+  s_aea5366d221ed6::t_1c57bcbe1ee250 1-11
+entrypoints/claude.content.js
+  s_aea5366d221ed6::t_85195f143b57ae 1-11
+entrypoints/options/index.html
+  s_aea5366d221ed6::t_b154d46892ab2f 1-14
+entrypoints/options/main.js
+  s_aea5366d221ed6::t_cb876599b0a8bc 1-16
+entrypoints/welcome/index.html
+  s_aea5366d221ed6::t_8c3ea6266ea408 1-13
+entrypoints/welcome/main.js
+  s_aea5366d221ed6::t_f169458145a869 1-221
+package-lock.json
+  s_aea5366d221ed6::t_3c0f10fee5ebe9 1-6754
+package.json
+  s_aea5366d221ed6::t_b3c9c699c8be23 1-25
+playwright.config.ts
+  s_aea5366d221ed6::t_e15e600902d0f0 1-12
+src/background.js
+  s_aea5366d221ed6::t_22769d17a12579 1-31
+src/content.js
+  s_aea5366d221ed6::t_8af11db9fb0aa5 1-60
+src/lib/api.js
+  s_aea5366d221ed6::t_7ce3fa5aa7e4f8 1-91
+src/lib/cache.js
+  s_aea5366d221ed6::t_b0747cc6aea5f9 1-16
+src/lib/copy.js
+  s_aea5366d221ed6::t_1c8d66b5e0b50e 1-110
+src/lib/flow.js
+  s_aea5366d221ed6::t_68333ea24a2689 1-43
+src/lib/invite.js
+  s_aea5366d221ed6::t_6a8366f5d12d5d 1-31
+src/lib/members.js
+  s_aea5366d221ed6::t_bdee42061523df 1-13
+src/lib/paths.js
+  s_aea5366d221ed6::t_afdd5efd317c58 1-33
+src/lib/relay.js
+  s_aea5366d221ed6::t_d421002c34d307 1-83
+src/lib/router.js
+  s_aea5366d221ed6::t_b2984499672367 1-21
+src/lib/signout.js
+  s_aea5366d221ed6::t_67104d5225a4f3 1-63
+src/lib/space-status.js
+  s_aea5366d221ed6::t_850687ebd5284f 1-17
+src/lib/storage.js
+  s_aea5366d221ed6::t_b8932ea1b527f2 1-85
+src/main-world.js
+  s_aea5366d221ed6::t_518e7900454b7f 1-12
+src/page/account-chip.js
+  s_aea5366d221ed6::t_f5705bb2a683fe 1-21
+src/page/dom.js
+  s_aea5366d221ed6::t_cbe9946a908142 1-88
+src/page/landmarks.js
+  s_aea5366d221ed6::t_00009768a0795f 1-16
+src/page/member.js
+  s_aea5366d221ed6::t_07a23977371965 1-164
+src/page/memory-lock.js
+  s_aea5366d221ed6::t_81b7346327ac3f 1-65
+src/page/owner.js
+  s_aea5366d221ed6::t_702850fc6c81f0 1-153
+src/page/page.css
+  s_aea5366d221ed6::t_cb2c9541e621df 1-56
+src/page/pause.js
+  s_aea5366d221ed6::t_6e76e292e3dd7a 1-43
+src/page/project-labels.js
+  s_aea5366d221ed6::t_e5159630d832ad 1-24
+src/page/rules.js
+  s_aea5366d221ed6::t_897046ddcadc52 1-45
+src/ui/add-member.js
+  s_aea5366d221ed6::t_37c802ecfe6f6a 1-93
+src/ui/confirm.js
+  s_aea5366d221ed6::t_863eb24636198b 1-48
+src/ui/explainer.css
+  s_aea5366d221ed6::t_77fb8ecd67edb6 1-68
+src/ui/explainer.js
+  s_aea5366d221ed6::t_803305f567e893 1-113
+src/ui/settings.js
+  s_aea5366d221ed6::t_55280987819879 1-155
+src/ui/theme.css
+  s_aea5366d221ed6::t_5bb002bdb3fd51 1-50
+src/ui/welcome.css
+  s_aea5366d221ed6::t_d4c444abc0c6c5 1-10
+test/add-member.test.js
+  s_aea5366d221ed6::t_a52c567ffd8906 1-103
+test/api-smoke.js
+  s_aea5366d221ed6::t_550b328305d3e4 1-31
+test/api.test.js
+  s_aea5366d221ed6::t_d37656794802ed 1-104
+test/background.test.js
+  s_aea5366d221ed6::t_48af0a922465a1 1-36
+test/cache.test.js
+  s_aea5366d221ed6::t_ea4faefa559c19 1-19
+test/copy.test.js
+  s_aea5366d221ed6::t_7c4d7551d2a1e8 1-71
+test/explainer.test.js
+  s_aea5366d221ed6::t_880c16d41d65f4 1-96
+test/flow.test.js
+  s_aea5366d221ed6::t_7735f05a7631fc 1-65
+test/helpers/dom.js
+  s_aea5366d221ed6::t_b84e79f327d1ff 1-8
+test/helpers/fakes.js
+  s_aea5366d221ed6::t_77cd2710f52fcf 1-88
+test/helpers/fixtures.js
+  s_aea5366d221ed6::t_e971224df799a1 1-34
+test/invite.test.js
+  s_aea5366d221ed6::t_8ec0ae767f8f63 1-26
+test/member.test.js
+  s_aea5366d221ed6::t_c9e0ed1126719b 1-271
+test/members.test.js
+  s_aea5366d221ed6::t_35ed304068572e 1-22
+test/memory-lock.test.js
+  s_aea5366d221ed6::t_1238b84f7929ab 1-73
+test/owner.test.js
+  s_aea5366d221ed6::t_89a4b297f90c7c 1-197
+test/paths.test.js
+  s_aea5366d221ed6::t_d0455420587f08 1-52
+test/relay.test.js
+  s_aea5366d221ed6::t_3149c3051a9ce7 1-130
+test/router.test.js
+  s_aea5366d221ed6::t_9aa99981e90b25 1-66
+test/rules.test.js
+  s_aea5366d221ed6::t_a93c7ce428ce4f 1-60
+test/settings.test.js
+  s_aea5366d221ed6::t_0571155badb3da 1-166
+test/shipping.test.js
+  s_aea5366d221ed6::t_b75e33588c1400 1-19
+test/signout.test.js
+  s_aea5366d221ed6::t_998d069b9a1983 1-108
+test/space-status.test.js
+  s_aea5366d221ed6::t_91a2c224dec9b5 1-28
+test/storage.test.js
+  s_aea5366d221ed6::t_059e813506ff37 1-86
+vitest.config.js
+  s_aea5366d221ed6::t_bf2221bf639a90 1-27
+wxt.config.ts
+  s_aea5366d221ed6::t_c1011e3d207410 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1078c9a6f243e2dac3ceb0a1ece567a9367afe3f",
+  "prompts": {},
+  "sessions": {
+    "s_aea5366d221ed6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "664a3fc9-3fee-49af-9ff9-8fde4ab58b54",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
