@@ -176,7 +176,6 @@ export function resolveLegacyMember(doc, { projectId, memberName }) {
   if (!p) return null;
   const norm = (s) => String(s ?? '').trim().toLowerCase();
   const candidates = p.access.map((a) => findMember(doc, a.memberId)).filter(Boolean);
-  if (candidates.length === 1) return candidates[0].id;
   return candidates.find((m) => norm(m.name) === norm(memberName))?.id ?? null;
 }
 

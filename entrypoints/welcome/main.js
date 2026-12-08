@@ -93,7 +93,7 @@ const steps = {
   ],
 
   ownerName: () => {
-    const input = el('input', { class: 'cf-input', id: 'name', autocomplete: 'off', value: state.ownerName ?? '' });
+    const input = el('input', { class: 'cf-input', id: 'name', autocomplete: 'off', maxlength: '40', value: state.ownerName ?? '' });
     if (!state.ownerName) relay('cf:accountName').then((n) => { if (n && !input.value) input.value = n; }).catch(() => {});
     const error = el('p', { class: 'cf-error' });
     return [

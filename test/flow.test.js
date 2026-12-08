@@ -84,3 +84,16 @@ test('member flow keeps familyId and memberId from a v2 code', async () => {
   const v1 = { v: 1, ownerName: 'Alex', memberName: 'Sam', projectId: 'p1' };
   assert.deepEqual(memberConfigFrom(v1, { browserId: 'b', at: 't' }), { role: 'member', ownerName: 'Alex', memberName: 'Sam', memberProjectId: 'p1', browserId: 'b', agreedAt: 't' });
 });
+
+test('familyCreated is kept even if the Owner went back meanwhile', () => {
+  let s = next(next(next(initialState(), { type: 'chooseOwner' }), { type: 'setName', name: 'Alex' }), { type: 'agree', at: 't' });
+  s = next(s, { type: 'back' });
+  s = next(s, { type: 'familyCreated', familyId: 'fam1' });
+  assert.equal(s.step, 'explain');
+  assert.equal(s.familyId, 'fam1');
+});
+
+test('an Owner name over 40 characters is refused', () => {
+  const s = next(next(initialState(), { type: 'chooseOwner' }), { type: 'setName', name: 'x'.repeat(41) });
+  assert.equal(s.step, 'ownerName');
+});

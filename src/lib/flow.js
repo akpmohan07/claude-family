@@ -3,6 +3,7 @@
 //   member: role → invite → explain → signingOut → signIn → done
 
 export const initialState = () => ({ step: 'role' });
+export const MAX_NAME = 40; // owner.json allows names of 1–40 characters
 
 const BACK = {
   ownerName: () => 'role',
@@ -15,6 +16,7 @@ export function next(state, event) {
   const s = state;
   const to = (step, extra = {}) => ({ ...s, ...extra, step });
   if (event.type === 'back') return BACK[s.step] ? to(BACK[s.step](s)) : s;
+  if (event.type === 'familyCreated') return s.role === 'owner' ? { ...s, familyId: event.familyId } : s;
 
   switch (`${s.step}:${event.type}`) {
     case 'role:chooseOwner':
@@ -23,14 +25,12 @@ export function next(state, event) {
       return { step: 'invite', role: 'member' };
     case 'ownerName:setName': {
       const name = String(event.name ?? '').trim();
-      return name ? to('explain', { ownerName: name }) : s;
+      return name && name.length <= MAX_NAME ? to('explain', { ownerName: name }) : s;
     }
     case 'invite:inviteOk':
       return to('explain', { invite: event.invite });
     case 'explain:agree':
       return to(s.role === 'owner' ? 'members' : 'signingOut', { agreedAt: event.at });
-    case 'members:familyCreated':
-      return to('members', { familyId: event.familyId });
     case 'members:memberAdded':
       return to('members', { members: [...s.members, { ...event.member, inviteCode: event.inviteCode }] });
     case 'members:finish':

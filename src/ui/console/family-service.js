@@ -30,9 +30,18 @@ export function createFamilyService({ callClaude, store, familyId, ctx = liveCtx
       const fresh = (await callClaude('cf:readFamily', { familyId: id })) ?? current;
       return write(mutator(fresh, ctx()));
     },
+    // Reuse a "Claude Family" Project that is empty or holds an ended family; never take over an active one.
     async create(docOrOwnerName) {
-      id = await callClaude('cf:createFamily');
+      const found = await callClaude('cf:findFamily');
+      const there = found ? await callClaude('cf:readFamily', { familyId: found }) : null;
+      if (there?.family.status === 'active') throw new Error('A Claude Family already exists on this account. Reload this page to use it.');
+      id = found ?? (await callClaude('cf:createFamily'));
       return write(typeof docOrOwnerName === 'string' ? newFamily(docOrOwnerName, ctx()) : docOrOwnerName);
+    },
+    // The data file is missing or damaged but the Project is there: write this browser's copy back.
+    async restoreInto(familyId) {
+      id = familyId;
+      return write(await store.getFamily());
     },
     // The data Project was deleted on claude.ai: rebuild it from this browser's copy.
     async restore() {

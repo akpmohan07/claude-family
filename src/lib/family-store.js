@@ -14,8 +14,14 @@ const parse = (text) => {
   }
 };
 
+// Several "Claude Family" Projects can exist (an ended family, an interrupted setup): prefer an active
+// family, then any valid one, then the first.
 export async function findFamilyProject(api, orgId) {
-  return (await api.listProjects(orgId)).find((p) => p.name === FAMILY_PROJECT_NAME)?.uuid ?? null;
+  const ids = (await api.listProjects(orgId)).filter((p) => p.name === FAMILY_PROJECT_NAME).map((p) => p.uuid);
+  if (ids.length < 2) return ids[0] ?? null;
+  const docs = await Promise.all(ids.map((id) => readFamily(api, orgId, id).catch(() => null)));
+  const active = ids.find((_, i) => docs[i]?.family.status === 'active');
+  return active ?? ids.find((_, i) => docs[i]) ?? ids[0];
 }
 
 export async function createFamilyProject(api, orgId) {

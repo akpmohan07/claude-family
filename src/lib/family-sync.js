@@ -1,5 +1,5 @@
 // Keeps this browser's copy of owner.json fresh, and tells the page when what it shows must change.
-import { readFamily } from './family-store.js';
+import { readFamily, findFamilyProject } from './family-store.js';
 import { ownerTargets, memberState, allowedProjectIds } from './family.js';
 
 export async function syncFamily({ api, orgId, store, familyId }) {
@@ -10,6 +10,20 @@ export async function syncFamily({ api, orgId, store, familyId }) {
       return doc;
     }
   } catch (e) {
+    // The Project is gone (the Owner restored into a new one): find it by name and follow it.
+    if (e?.status === 404) {
+      try {
+        const moved = await findFamilyProject(api, orgId);
+        const doc = moved && moved !== familyId ? await readFamily(api, orgId, moved) : null;
+        if (doc) {
+          await store.setFamily(doc);
+          await store.setConfig({ familyId: moved });
+          return doc;
+        }
+      } catch (e2) {
+        console.warn('[Claude Family] family data lookup failed', e2);
+      }
+    }
     console.warn('[Claude Family] family data read failed', e);
   }
   return store.getFamily();

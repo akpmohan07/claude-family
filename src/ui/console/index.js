@@ -35,15 +35,24 @@ export async function renderConsole(box, deps) {
       }
       if (!loaded) {
         const cached = await store.getFamily();
-        if (failure && cached) {
+        // Is the data Project still on claude.ai? A docs read on a deleted Project fails with 404.
+        let projectThere = null;
+        try {
+          projectThere = (await callClaude('cf:listProjects')).some((p) => p.uuid === config.familyId);
+        } catch (e) {
+          failure = failure ?? e;
+        }
+        const missing = projectThere === false || (projectThere === true && !failure);
+        if (!missing && cached) {
           service.useCached(cached); // claude.ai unreachable: show this browser's copy
-          notice = copy.offlineNotice(failure.signedOut);
-        } else if (failure || !cached) {
-          return message("Couldn't read the family data", failure?.signedOut || !failure ? copy.signedOutRetry() : failure.message, button('Retry', () => renderConsole(box, deps), 'primary'));
+          notice = copy.offlineNotice(failure?.signedOut);
+        } else if (!cached) {
+          return message("Couldn't read the family data", failure?.signedOut ? copy.signedOutRetry() : copy.familyUnreadable(), button('Retry', () => renderConsole(box, deps), 'primary'));
         } else {
           const m = copy.familyMissing();
-          return message(m.title, `${m.body} ${m.note}`, button(m.restore, async () => {
-            await service.restore();
+          // Same Project if it still exists (members keep working); a new one only if it was deleted.
+          return message(m.title, projectThere ? m.fileBody : `${m.body} ${m.note}`, button(m.restore, async () => {
+            await (projectThere ? service.restoreInto(config.familyId) : service.restore());
             await renderConsole(box, deps);
           }, 'primary'));
         }
@@ -52,5 +61,5 @@ export async function renderConsole(box, deps) {
   } catch (e) {
     return message("Couldn't reach claude.ai", e.signedOut ? copy.signedOutRetry() : e.message, button('Retry', () => renderConsole(box, deps), 'primary'));
   }
-  return renderOwnerConsole(box, { ...deps, config: await store.load(), service, notice });
+  return renderOwnerConsole(box, { ...deps, ctx, config: await store.load(), service, notice });
 }

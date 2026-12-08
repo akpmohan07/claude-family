@@ -48,6 +48,7 @@ export function renderAddMember(container, { callClaude, ownerName, existing, on
     const label = el('label', null, "Member's name");
     const input = el('input', 'cf-input');
     input.autocomplete = 'off';
+    input.maxLength = 40;
     input.value = name;
     root.append(el('h2', null, 'Add a member'), label, input,
       row(button('Next', () => {

@@ -90,3 +90,16 @@ test('relay cf:readFamily / cf:writeFamily / cf:findFamily / cf:createFamily map
   assert.deepEqual(await handleRelay({ type: 'cf:createFamily' }, { api }), { ok: true, data: 'fam1' });
   assert.ok(api.calls.some((c) => c[0] === 'list' && c[1] === 'org1'));
 });
+
+test('findFamilyProject prefers the Project with an active family when several share the name', async () => {
+  const ended = { ...doc, family: { ...doc.family, status: 'ended' } };
+  const byProject = { a: [], b: [file('x', ended, '2026-12-08T09:00:00Z')], c: [file('y', doc, '2026-12-08T09:00:00Z')] };
+  const api = {
+    listProjects: async () => ['a', 'b', 'c'].map((uuid) => ({ uuid, name: FAMILY_PROJECT_NAME })),
+    listDocs: async (_o, pid) => byProject[pid],
+  };
+  assert.equal(await findFamilyProject(api, 'org1'), 'c');
+  delete byProject.c;
+  api.listProjects = async () => ['a', 'b'].map((uuid) => ({ uuid, name: FAMILY_PROJECT_NAME }));
+  assert.equal(await findFamilyProject(api, 'org1'), 'b');
+});

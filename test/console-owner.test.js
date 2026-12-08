@@ -28,14 +28,17 @@ function seed(ctx) {
 }
 
 // In-memory claude.ai seen through the relay.
-function fakeClaude({ doc = null, projects = [] } = {}) {
+function fakeClaude({ doc = null, projects = [], gone = new Set(), findFamily = null } = {}) {
   const families = new Map(doc ? [['fam1', structuredClone(doc)]] : []);
   const log = [];
   let created = 0;
   const call = async (type, p = {}) => {
     log.push(type);
     switch (type) {
-      case 'cf:readFamily': return structuredClone(families.get(p.familyId) ?? null);
+      case 'cf:readFamily':
+        if (gone.has(p.familyId)) throw Object.assign(new Error('404 GET docs'), { status: 404 });
+        return structuredClone(families.get(p.familyId) ?? null);
+      case 'cf:findFamily': return findFamily;
       case 'cf:writeFamily': families.set(p.familyId, structuredClone(p.doc)); return null;
       case 'cf:createFamily': return `famNew${++created}`;
       case 'cf:listProjects': return projects;
@@ -225,9 +228,57 @@ test('no setup links to the welcome page', async () => {
 });
 
 test('claude.ai unreachable: the console shows this browser\'s copy with a notice', async () => {
-  const offline = { call: async (type) => { if (type === 'cf:readFamily') throw Object.assign(new Error('Sign in'), { signedOut: true }); return null; }, families: new Map(), log: [] };
+  const offline = { call: async () => { throw Object.assign(new Error('Sign in'), { signedOut: true }); }, families: new Map(), log: [] };
   const t = await setup({ claude: offline });
   assert.match(t.box.textContent, /Showing this browser's copy/);
   await t.click('Members');
   assert.ok(t.row('Sam'));
+});
+
+test('without ctx and without a hash the console opens on Overview', async () => {
+  const ctx = makeCtx();
+  const { doc: famDoc } = seed(ctx);
+  const { doc } = makeDom();
+  const box = doc.createElement('main');
+  doc.body.append(box);
+  const store = createStore(fakeArea());
+  await store.save(ownerCfg);
+  const fake = fakeClaude({ doc: famDoc, projects: [{ uuid: 'fam1', name: 'Claude Family' }] });
+  await renderConsole(box, { store, callClaude: fake.call, requestSignOut: async () => {}, openWelcome() {}, openLogoutAll() {} });
+  assert.equal(box.querySelectorAll('.cf-stat').length, 4);
+});
+
+test('data file missing but the Project is still there: Restore writes into the same Project', async () => {
+  const claude = fakeClaude({ projects: [{ uuid: 'fam1', name: 'Claude Family' }] });
+  const t = await setup({ claude });
+  await t.click('Restore from this browser');
+  assert.equal((await t.store.load()).familyId, 'fam1');
+  assert.equal(claude.families.get('fam1').members.length, 2);
+  assert.ok(!claude.log.includes('cf:createFamily'));
+});
+
+test('data Project deleted (docs read 404s): Restore makes a new Project', async () => {
+  const claude = fakeClaude({ projects: [], gone: new Set(['fam1']) });
+  const t = await setup({ claude });
+  assert.match(t.box.textContent, /Family data is missing/);
+  await t.click('Restore from this browser');
+  assert.equal((await t.store.load()).familyId, 'famNew1');
+});
+
+test('create reuses an empty or ended Claude Family Project and refuses when an active one exists', async () => {
+  const ctx = makeCtx();
+  const { doc } = seed(ctx);
+  const store = createStore(fakeArea());
+  const empty = fakeClaude({ findFamily: 'famOld' });
+  const svc = createFamilyService({ callClaude: empty.call, store, ctx });
+  await svc.create('Alex');
+  assert.equal(svc.familyId, 'famOld');
+  assert.ok(!empty.log.includes('cf:createFamily'));
+  const ended = fakeClaude({ findFamily: 'fam1', doc: { ...doc, family: { ...doc.family, status: 'ended' } } });
+  const svc2 = createFamilyService({ callClaude: ended.call, store, ctx });
+  await svc2.create('Alex');
+  assert.equal(svc2.familyId, 'fam1');
+  assert.equal(ended.families.get('fam1').family.status, 'active');
+  const active = fakeClaude({ findFamily: 'fam1', doc });
+  await assert.rejects(createFamilyService({ callClaude: active.call, store, ctx }).create('Alex'), /already/);
 });

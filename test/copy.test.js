@@ -92,3 +92,26 @@ test('ownerEventText words every action, falling back to the event note for dele
   ];
   for (const [e, text] of cases) assert.equal(copy.ownerEventText(e, names), text);
 });
+
+test('memberEventText words a Member\'s events and falls back to the Owner wording', () => {
+  const names = { project: (id) => ({ p1: 'Trip' })[id] };
+  const ev = (action, refs = {}, note) => ({ action, refs, note });
+  const cases = [
+    [ev('member.added', { memberId: 'm-1' }), 'You joined the family'],
+    [ev('member.deactivated', { memberId: 'm-1' }), 'The Owner paused your access'],
+    [ev('member.reactivated', { memberId: 'm-1' }), 'The Owner restored your access'],
+    [ev('access.granted', { memberId: 'm-1', projectId: 'p1' }), 'You were given Trip'],
+    [ev('access.deactivated', { memberId: 'm-1', projectId: 'p1' }), 'The Owner paused your access to Trip'],
+    [ev('access.reactivated', { memberId: 'm-1', projectId: 'p1' }), 'The Owner restored your access to Trip'],
+    [ev('access.deleted', { memberId: 'm-1', projectId: 'p9' }, 'Old'), 'You no longer have Old'],
+    [ev('member.deleted', { memberId: 'm-1' }), 'You deleted'],
+  ];
+  for (const [e, text] of cases) assert.equal(copy.memberEventText(e, names), text);
+});
+
+test('leaving with no members, and the offline notice in both cases', () => {
+  assert.deepEqual(copy.leaveOwnerConfirm([]).points, ['Claude Family stops on this browser.']);
+  assert.equal(copy.leaveOwnerConfirm([]).check, 'I understand.');
+  assert.match(copy.offlineNotice(true), /sign in to claude\.ai/);
+  assert.match(copy.offlineNotice(false), /couldn't be reached/);
+});

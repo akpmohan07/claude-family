@@ -74,6 +74,10 @@ export async function startMember({ config, family = null, store = null, getApi,
         await store?.setConfig({ familyId, memberId });
         cfg = { ...cfg, familyId, memberId };
         family = doc0;
+      } else if (doc0) {
+        // The family data exists but no longer lists them: treat them as removed, never fall back open.
+        cfg = { ...cfg, familyId, memberId: null };
+        family = doc0;
       }
     } catch (e) {
       console.warn('[Claude Family] could not find the family data yet', e);

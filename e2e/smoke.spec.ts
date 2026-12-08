@@ -33,4 +33,8 @@ test('options page with a seeded owner config and cached family shows the Member
   await page.goto(`chrome-extension://${extensionId}/options.html#members`);
   await expect(page.getByRole('heading', { name: 'Members' })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('cell', { name: 'Sam', exact: true })).toBeVisible();
+  // The default section (no hash) is Overview and must render too.
+  const home = await context.newPage();
+  await home.goto(`chrome-extension://${extensionId}/options.html`);
+  await expect(home.getByText('Active members')).toBeVisible({ timeout: 20_000 });
 });

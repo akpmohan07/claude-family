@@ -335,4 +335,15 @@ test('legacy name match ignores case and spaces when two members share the Proje
   assert.equal(resolveLegacyMember(d, { projectId: P, memberName: ' jo ' }), b.memberId);
   assert.equal(resolveLegacyMember(d, { projectId: P, memberName: 'Riya' }), null);
   assert.equal(resolveLegacyMember(d, { projectId: 'other', memberName: 'Sam' }), null);
+  const solo = grantAccess(shareProject(d, { projectId: 'p2', name: 'Solo' }, fctx), b.memberId, 'p2', fctx);
+  assert.equal(resolveLegacyMember(solo, { projectId: 'p2', memberName: 'Sam' }), null, 'a single access-holder must still match by name');
+});
+
+test('v1 member not found in an existing family sees the paused cover, not their old Project', async () => {
+  const { doc } = familyWith('0b9e2c41-5d7a-4f3e-9a21-6c8d2e4f7a10');
+  const legacy = { ...config, memberName: 'Riya', memberProjectId: '0b9e2c41-5d7a-4f3e-9a21-6c8d2e4f7a10' };
+  const t = await startAt('/project/p1', legacyApi(doc), { config: legacy });
+  assert.ok(t.doc.getElementById('cf-blocked'));
+  assert.deepEqual(t.replaced, []);
+  t.handle.stop();
 });

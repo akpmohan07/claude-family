@@ -8,8 +8,9 @@ import { renderExplainer } from '../explainer.js';
 import { renderAddMember } from '../add-member.js';
 import { renderShell } from './shell.js';
 import { h, day, when } from './dom.js';
+import { liveCtx } from './family-service.js';
 
-export function renderOwnerConsole(box, { config, service, store, callClaude, openLogoutAll, ctx, notice = null }) {
+export function renderOwnerConsole(box, { config, service, store, callClaude, openLogoutAll, ctx = liveCtx, notice = null }) {
   const doc = box.ownerDocument;
   const { el, button, pill, chip } = h(doc);
   const ask = (c) => askConfirm(doc, c);

@@ -57,3 +57,24 @@ test('watchFamily keeps checking after a failed sync, and stop ends it', async (
   await tick(20);
   assert.equal(calls, after);
 });
+
+test('a family Project that moved is found by name and the new familyId is saved', async () => {
+  const store = createStore(fakeArea());
+  await store.save({ role: 'member', ownerName: 'Alex', memberName: 'Sam', familyId: 'old', memberId: sam, browserId: 'b', agreedAt: 't' });
+  const api = {
+    listProjects: async () => [{ uuid: 'fam2', name: 'Claude Family' }],
+    listDocs: async (_o, pid) => {
+      if (pid === 'old') throw Object.assign(new Error('404'), { status: 404 });
+      return [{ uuid: 'd', file_name: FAMILY_FILE, content: JSON.stringify(doc), created_at: '2026-12-08T10:00:00Z' }];
+    },
+  };
+  assert.deepEqual(await syncFamily({ api, orgId: 'o', store, familyId: 'old' }), doc);
+  assert.equal((await store.load()).familyId, 'fam2');
+});
+
+test('a 404 with no other family Project keeps the cached copy', async () => {
+  const store = createStore(fakeArea());
+  await store.setFamily(doc);
+  const api = { listProjects: async () => { throw new Error('offline'); }, listDocs: async () => { throw Object.assign(new Error('404'), { status: 404 }); } };
+  assert.deepEqual(await syncFamily({ api, orgId: 'o', store, familyId: 'old' }), doc);
+});
