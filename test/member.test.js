@@ -30,7 +30,7 @@ async function startAt(path, over = {}, extra = {}) {
   const nav = { replace: (p) => replaced.push(p), back() {} };
   const store = createStore(fakeArea(config));
   const api = memberApi(over);
-  const handle = await startMember({ config, getApi: async () => api, store, win, doc, nav, refreshMs: 1000, pollMs: 10, retryDelaysMs: [1, 1], ...extra });
+  const handle = await startMember({ config, getApi: async () => api, store, win, doc, nav, pollMs: 10, retryDelaysMs: [1, 1], ...extra });
   const go = async (p) => { win.history.pushState({}, '', p); win.dispatchEvent(new win.Event('cf:navigate')); await tick(15); };
   return { win, doc, replaced, handle, go, store };
 }

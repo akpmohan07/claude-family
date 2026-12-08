@@ -32,7 +32,7 @@ export function createStore(area) {
   }
 
   async function clear() {
-    await area.remove([...CONFIG_KEYS.filter((k) => k !== 'browserId'), 'family']);
+    await area.remove([...CONFIG_KEYS.filter((k) => k !== 'browserId'), 'family', 'chatIds']);
   }
 
   async function getBrowserId() {
@@ -61,6 +61,14 @@ export function createStore(area) {
     },
     async setFamily(doc) {
       await area.set({ family: doc });
+    },
+    // Chat IDs per Project, so a page load inside the 5-minute gate needn't re-fetch chat lists.
+    async getChatIds(projectId) {
+      return (await area.get('chatIds')).chatIds?.[projectId] ?? null;
+    },
+    async setChatIds(projectId, ids) {
+      const all = (await area.get('chatIds')).chatIds ?? {};
+      await area.set({ chatIds: { ...all, [projectId]: ids } });
     },
     hasLeftovers,
     save,

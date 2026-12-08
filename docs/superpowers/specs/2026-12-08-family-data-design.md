@@ -52,8 +52,8 @@ active member, plus those Projects' chats, with the existing pause. The data Pro
 
 **Member view (claude.ai).** Allowed Projects = active access × active Project, while the member
 is active and the family is active. Sidebar lists them; other pages go to the first allowed
-Project. Reads `owner.json` on page load, when the tab comes back into view and on window focus, at
-most every 5 minutes (changed 2026-12-08 from a 60 s poll; Owner tabs watch the local copy instead):
+Project. Reads `owner.json` on page load, when the tab comes back into view and on window focus, through one
+5-minute gate shared by all tabs, which also covers chat-list fetches (changed 2026-12-08 from a 60 s poll; Owner tabs watch the local copy instead):
 
 | Found | Member sees |
 |---|---|

@@ -129,3 +129,13 @@ test('family cache round-trips and clear removes it', async () => {
   await s.clear();
   assert.equal(await s.getFamily(), null);
 });
+
+test('saved chat lists round-trip per Project and clear removes them', async () => {
+  const s = createStore(fakeArea());
+  assert.equal(await s.getChatIds('p1'), null);
+  await s.setChatIds('p1', ['c1']);
+  await s.setChatIds('p2', ['c2']);
+  assert.deepEqual(await s.getChatIds('p1'), ['c1']);
+  await s.clear();
+  assert.equal(await s.getChatIds('p2'), null);
+});

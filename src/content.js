@@ -9,6 +9,7 @@ import { startOwner } from './page/owner.js';
 import { startMember } from './page/member.js';
 import { syncFamily, viewKey, watchFamily, watchStoredFamily } from './lib/family-sync.js';
 import { ownerTargets } from './lib/family.js';
+import { createGate } from './lib/gate.js';
 
 // Family data changes reload the page through watchFamily; these config keys reload it directly.
 const RELOAD_KEYS = ['role', 'familyId', 'memberId', 'members', 'memberProjectId'];
@@ -56,7 +57,7 @@ export async function main({
     if (!family) family = await sync().catch(() => null);
     const watch = { initial: family, key: (d) => viewKey(d, config), onChange: () => win.location.reload() };
     if (config.role === 'owner') watchStoredFamily({ ...watch, storage: chromeApi.storage });
-    else watchFamily({ ...watch, sync, win });
+    else watchFamily({ ...watch, sync, win, gate: createGate(chromeApi.storage.local, 'family') });
   }
 
   if (config.role === 'owner') {
@@ -65,7 +66,7 @@ export async function main({
       const orgId = await api.getOrgId();
       const startOwner = await loadOwner();
       const members = family ? ownerTargets(family) : (config.members ?? []);
-      await startOwner({ config: { ...config, members }, api, orgId, win, doc, nav, dataProjectId: config.familyId ?? null });
+      await startOwner({ config: { ...config, members }, api, orgId, win, doc, nav, dataProjectId: config.familyId ?? null, store, gate: createGate(chromeApi.storage.local, 'chats') });
     } catch (e) {
       console.warn('[Claude Family] owner view failed to start', e);
       markReady(doc); // the owner view fails open
@@ -74,5 +75,5 @@ export async function main({
   }
 
   const startMember = await loadMember();
-  await startMember({ config, family, store, getApi, win, doc, nav, openSettings: () => chromeApi.runtime.sendMessage({ type: 'cf:openSettings' }) });
+  await startMember({ config, family, store, gate: createGate(chromeApi.storage.local, 'chats'), getApi, win, doc, nav, openSettings: () => chromeApi.runtime.sendMessage({ type: 'cf:openSettings' }) });
 }

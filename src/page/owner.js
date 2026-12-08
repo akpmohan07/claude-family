@@ -6,12 +6,17 @@ import { hideOwnerItems, observe, markReady, setChecking } from './dom.js';
 import { labelMemberProjects } from './project-labels.js';
 import { showPause, removePause } from './pause.js';
 import { ownerCss, applyRules } from './rules.js';
+import { openGate } from '../lib/gate.js';
 import { familyDataLabel } from '../lib/copy.js';
 
-export async function startOwner({ config, api, orgId, win, doc, nav, dataProjectId = null, refreshMs = 60_000, pollMs = 500 }) {
+// store/gate: chat IDs saved between page loads, and the shared 5-minute gate for every list fetch.
+export async function startOwner({ config, api, orgId, win, doc, nav, dataProjectId = null, store = null, gate = openGate, pollMs = 500 }) {
   const { members } = config;
+  const saved = new Map(await Promise.all(members.map(async (m) => [m.projectId, (await store?.getChatIds(m.projectId)) ?? null])));
   const caches = new Map(members.map((m) => [m.projectId, createChatCache({
     load: () => api.listProjectChats(orgId, m.projectId).then((cs) => cs.map((c) => c.uuid)),
+    saved: saved.get(m.projectId) ?? [],
+    onSave: (ids) => store?.setChatIds(m.projectId, ids),
   })]));
   const otherChats = new Set();
   const allowedOnce = new Set();
@@ -111,18 +116,24 @@ export async function startOwner({ config, api, orgId, win, doc, nav, dataProjec
     });
   };
 
-  await refreshAll();
-  try {
-    for (const c of await api.listRecentChats(orgId)) record(c.uuid, c.projectId);
-  } catch (e) {
-    console.warn('[Claude Family] recent chats failed', e);
-  }
-  api.listProjects(orgId)
-    .then((ps) => {
-      memberProjectNames = new Set(ps.filter((p) => memberProjectIds.has(p.uuid)).map((p) => p.name));
-      apply();
-    })
-    .catch(() => {});
+  // Fetch only when there is nothing saved yet, or the shared gate is open. Chats not in the lists are
+  // still checked one by one as they appear, so a closed gate never shows a member's chat.
+  const fetchAll = async () => {
+    await refreshAll();
+    try {
+      for (const c of await api.listRecentChats(orgId)) record(c.uuid, c.projectId);
+    } catch (e) {
+      console.warn('[Claude Family] recent chats failed', e);
+    }
+    api.listProjects(orgId)
+      .then((ps) => {
+        memberProjectNames = new Set(ps.filter((p) => memberProjectIds.has(p.uuid)).map((p) => p.name));
+        apply();
+      })
+      .catch(() => {});
+  };
+  const nothingSaved = members.some((m) => saved.get(m.projectId) === null);
+  if (nothingSaved || (await gate.pass())) await fetchAll();
   apply();
   const stopObserving = observe(doc.body, apply);
   const stopWatching = watchNavigation(win, (path) => {
@@ -130,25 +141,21 @@ export async function startOwner({ config, api, orgId, win, doc, nav, dataProjec
     decide(path);
   }, { pollMs });
   markReady(doc);
-  const timer = win.setInterval(async () => {
+  const onVisible = async () => {
+    if (doc.visibilityState === 'hidden' || !(await gate.pass())) return;
     await refreshAll();
     apply();
     decide(win.location.pathname);
-  }, refreshMs);
-
-  const onVisible = async () => {
-    if (doc.visibilityState !== 'visible') return;
-    await refreshAll();
-    apply();
   };
   doc.addEventListener('visibilitychange', onVisible);
+  win.addEventListener('focus', onVisible);
 
   return {
     stop() {
       doc.removeEventListener('visibilitychange', onVisible);
+      win.removeEventListener('focus', onVisible);
       stopObserving();
       stopWatching();
-      win.clearInterval(timer);
     },
   };
 }

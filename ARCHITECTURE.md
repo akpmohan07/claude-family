@@ -56,9 +56,15 @@ e2e/      Playwright: loads .output/chrome-mv3 into Chromium
   document and logs an activity event); `src/lib/family-store.js` reads the newest valid copy and
   writes by create-then-delete; only the options console writes (`ui/console/family-service.js`
   re-reads before each change). Every browser caches its last copy in `chrome.storage.local`; the
-  content script re-reads it on load, when the tab comes back into view and on window focus (at
-  most every 5 minutes; Owner tabs only watch the local copy) (`src/lib/family-sync.js`) and reloads the page
+  content script re-reads it on load, when the tab comes back into view and on window focus
+  (`src/lib/family-sync.js`; Owner tabs only watch the local copy) and reloads the page
   when what the view depends on changes.
+- **The 5-minute gate** (`src/lib/gate.js`): every trigger that would fetch from claude.ai (page load,
+  tab back into view, window focus) passes one gate per kind of data (`family`, `chats`), shared by all
+  tabs through `chrome.storage.local`. Inside the gate, pages use what is saved: the family copy and
+  chat IDs per Project (IDs only). Only when nothing is saved yet does a page fetch regardless. Chats
+  not in the saved lists are still checked one by one as they appear, so a closed gate never shows a
+  member's chat.
 - **Member access** = member, shared Project and that access all `active`, and the family `active`.
   Otherwise the member view shows a full-page cover (paused / ended) with Leave member mode.
 - **Sign-out** is verified: the extension opens `/logout`, clicks Log out only when it set a

@@ -16,6 +16,7 @@ export default defineConfig({
         'src/lib/family-sync.js',
         'src/lib/family-store.js',
         'src/lib/flow.js',
+        'src/lib/gate.js',
         'src/lib/invite.js',
         'src/lib/members.js',
         'src/lib/paths.js',

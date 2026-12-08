@@ -17,3 +17,11 @@ test('refresh never drops an id added locally', async () => {
   assert.equal(c.has('new1'), true);
   assert.equal(c.has('a'), true);
 });
+
+test('a cache starts from saved IDs and saves after each refresh', async () => {
+  const saved = [];
+  const c = createChatCache({ load: async () => ['b'], saved: ['a'], onSave: (ids) => saved.push(ids) });
+  assert.equal(c.has('a'), true);
+  await c.refresh();
+  assert.deepEqual(saved, [['a', 'b']]);
+});

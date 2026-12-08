@@ -1,6 +1,7 @@
 // Keeps this browser's copy of owner.json fresh, and tells the page when what it shows must change.
 import { readFamily, findFamilyProject } from './family-store.js';
 import { ownerTargets, memberState, allowedProjectIds } from './family.js';
+import { openGate } from './gate.js';
 
 export async function syncFamily({ api, orgId, store, familyId }) {
   try {
@@ -37,15 +38,13 @@ export function viewKey(doc, config) {
 }
 
 // Member tabs: read owner.json when the page loads, when the tab comes back into view, and when the
-// window gets focus. Switching back and forth (a burst) triggers at most one read every 5 minutes.
-// No timer: a parked tab sees changes on its next look.
-export function watchFamily({ initial, sync, key, onChange, win = globalThis, now = () => Date.now(), minGapMs = 5 * 60_000 }) {
+// window gets focus — every one through the shared 5-minute gate. No timer.
+export function watchFamily({ initial, sync, key, onChange, win = globalThis, gate = openGate }) {
   const start = key(initial);
   let done = false;
-  let last = -Infinity;
   const check = async () => {
-    if (done || win.document?.visibilityState === 'hidden' || now() - last < minGapMs) return;
-    last = now();
+    if (done || win.document?.visibilityState === 'hidden') return;
+    if (!(await gate.pass())) return;
     try {
       const next = await sync();
       if (!done && key(next) !== start) {

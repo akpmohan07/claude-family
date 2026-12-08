@@ -6,6 +6,7 @@ import { watchNavigation } from '../lib/router.js';
 import { startupFailed, signedOutNotice, openSettingsLabel, pausedNotice, endedNotice } from '../lib/copy.js';
 import { memberState, allowedProjectIds, resolveLegacyMember } from '../lib/family.js';
 import { findFamilyProject, readFamily } from '../lib/family-store.js';
+import { openGate } from '../lib/gate.js';
 import { LANDMARKS } from './landmarks.js';
 import { observe, markReady, setChecking, showBanner, showBlocked } from './dom.js';
 import { lockMemoryToggle, lockInstructions } from './memory-lock.js';
@@ -25,7 +26,7 @@ const targetOf = (a) => {
   }
 };
 
-export async function startMember({ config, family = null, store = null, getApi, win, doc, nav, openSettings = () => {}, refreshMs = 60_000, pollMs = 500, retryDelaysMs = [300, 700, 1500] }) {
+export async function startMember({ config, family = null, store = null, getApi, win, doc, nav, openSettings = () => {}, gate = openGate, pollMs = 500, retryDelaysMs = [300, 700, 1500] }) {
   const { ownerName } = config;
   const stopped = { stop() {} };
   doc.documentElement.classList.add('cf-member');
@@ -101,11 +102,20 @@ export async function startMember({ config, family = null, store = null, getApi,
   // One Project: straight to it. Several: claude.ai's Projects list, filtered to theirs.
   const home = projectIds.length > 1 ? '/projects' : `/project/${projectIds[0]}`;
 
-  const caches = projectIds.map((pid) => createChatCache({ load: async () => (await api.listProjectChats(orgId, pid)).map((c) => c.uuid) }));
-  try {
-    await Promise.all(caches.map((c) => c.refresh()));
-  } catch (e) {
-    return failed(e);
+  // Their chat IDs are saved between page loads; lists are re-fetched only when nothing is saved or the
+  // shared 5-minute gate is open. A chat not in the lists is still checked when they open it.
+  const saved = await Promise.all(projectIds.map(async (pid) => (await store?.getChatIds(pid)) ?? null));
+  const caches = projectIds.map((pid, i) => createChatCache({
+    load: async () => (await api.listProjectChats(orgId, pid)).map((c) => c.uuid),
+    saved: saved[i] ?? [],
+    onSave: (ids) => store?.setChatIds(pid, ids),
+  }));
+  if (saved.some((s) => s === null) || (await gate.pass())) {
+    try {
+      await Promise.all(caches.map((c) => c.refresh()));
+    } catch (e) {
+      return failed(e);
+    }
   }
   const cache = { has: (id) => caches.some((c) => c.has(id)), add: (id) => caches[0].add(id), ids: () => caches.flatMap((c) => c.ids()), refresh: () => Promise.all(caches.map((c) => c.refresh())) };
   const isOwn = (t) => (t.kind === 'project' && projectIds.includes(t.id)) || (t.kind === 'chat' && cache.has(t.id));
@@ -187,13 +197,19 @@ export async function startMember({ config, family = null, store = null, getApi,
   const stopObserving = observe(doc.body, apply);
   const stopWatching = watchNavigation(win, decide, { pollMs });
   markReady(doc);
-  const timer = win.setInterval(() => cache.refresh().then(apply).catch(() => {}), refreshMs);
+  const onVisible = async () => {
+    if (doc.visibilityState === 'hidden' || !(await gate.pass())) return;
+    await cache.refresh().then(apply).catch(() => {});
+  };
+  doc.addEventListener('visibilitychange', onVisible);
+  win.addEventListener('focus', onVisible);
 
   return {
     stop() {
       stopObserving();
       stopWatching();
-      win.clearInterval(timer);
+      doc.removeEventListener('visibilitychange', onVisible);
+      win.removeEventListener('focus', onVisible);
     },
   };
 }

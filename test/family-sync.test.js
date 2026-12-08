@@ -5,6 +5,7 @@ import { createStore } from '../src/lib/storage.js';
 import { newFamily, addMember, shareProject, grantAccess, setAccessStatus, setMemberStatus } from '../src/lib/family.js';
 import { FAMILY_FILE } from '../src/lib/family-store.js';
 import { fakeArea } from './helpers/fakes.js';
+import { createGate } from '../src/lib/gate.js';
 import { tick } from './helpers/dom.js';
 
 const P1 = '0b9e2c41-5d7a-4f3e-9a21-6c8d2e4f7a10';
@@ -59,7 +60,7 @@ function fakeWin() {
 test('watchFamily checks on load, when the tab comes back into view and on window focus — at most once every 5 minutes', async () => {
   const w = fakeWin();
   let calls = 0;
-  const stop = watchFamily({ initial: doc, win: w.win, now: w.clock, sync: async () => (calls++, doc), key: (d) => viewKey(d, memberCfg), onChange() {} });
+  const stop = watchFamily({ initial: doc, win: w.win, gate: createGate(fakeArea(), 'family', { now: w.clock }), sync: async () => (calls++, doc), key: (d) => viewKey(d, memberCfg), onChange() {} });
   await tick(5);
   assert.equal(calls, 1, 'on load');
   await w.fire('focus');
@@ -84,7 +85,7 @@ test('watchFamily calls onChange once when the view key changes, and keeps going
   const w = fakeWin();
   const results = [new Error('offline'), doc, setAccessStatus(doc, sam, P1, 'deactivated', ctx)];
   let changes = 0;
-  watchFamily({ initial: doc, win: w.win, now: w.clock, sync: async () => { const r = results.shift(); if (r instanceof Error) throw r; return r; }, key: (d) => viewKey(d, memberCfg), onChange: () => changes++ });
+  watchFamily({ initial: doc, win: w.win, gate: createGate(fakeArea(), 'family', { now: w.clock }), sync: async () => { const r = results.shift(); if (r instanceof Error) throw r; return r; }, key: (d) => viewKey(d, memberCfg), onChange: () => changes++ });
   await tick(5);
   for (let i = 0; i < 3; i++) {
     w.advance(300_000);
@@ -126,12 +127,12 @@ test('a 404 with no other family Project keeps the cached copy', async () => {
   assert.deepEqual(await syncFamily({ api, orgId: 'o', store, familyId: 'old' }), doc);
 });
 
-test('watchFamily works with the real clock and window defaults', async () => {
+test('watchFamily without a gate checks on every trigger', async () => {
   const w = fakeWin();
   let calls = 0;
   const stop = watchFamily({ initial: doc, win: w.win, sync: async () => (calls++, doc), key: (d) => viewKey(d, memberCfg), onChange() {} });
   await tick(5);
   await w.fire('focus');
   stop();
-  assert.equal(calls, 1);
+  assert.equal(calls, 2);
 });
