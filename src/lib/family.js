@@ -169,6 +169,17 @@ export function activityFor(doc, { memberId, projectId } = {}) {
     .reverse();
 }
 
+// A Member who joined with a v1 invite (Project only): find them among the members with access to
+// that Project, by name when several share it.
+export function resolveLegacyMember(doc, { projectId, memberName }) {
+  const p = findProject(doc, projectId);
+  if (!p) return null;
+  const norm = (s) => String(s ?? '').trim().toLowerCase();
+  const candidates = p.access.map((a) => findMember(doc, a.memberId)).filter(Boolean);
+  if (candidates.length === 1) return candidates[0].id;
+  return candidates.find((m) => norm(m.name) === norm(memberName))?.id ?? null;
+}
+
 // ---------- validation (mirrors docs/schema/owner.schema.json) ----------
 
 export function validateFamily(doc) {

@@ -71,5 +71,5 @@ export async function main({
   }
 
   const startMember = await loadMember();
-  await startMember({ config, family, getApi, win, doc, nav, openSettings: () => chromeApi.runtime.sendMessage({ type: 'cf:openSettings' }) });
+  await startMember({ config, family, store, getApi, win, doc, nav, openSettings: () => chromeApi.runtime.sendMessage({ type: 'cf:openSettings' }) });
 }

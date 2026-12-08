@@ -38,7 +38,7 @@ test('ownerDecision allows what the owner opened after the pause', () => {
   assert.deepEqual(ownerDecision('/project/p1', O({ allowedOnce: new Set(['p1']) })), { action: 'allow' });
 });
 
-const M = { projectId: 'p1', hasChat: (id) => id === 'm1' };
+const M = { projectIds: ['p1'], hasChat: (id) => id === 'm1' };
 test('memberDecision allows only own project and own chats', () => {
   assert.equal(memberDecision('/project/p1', M), 'allow');
   assert.equal(memberDecision('/chat/m1', M), 'allow');
@@ -48,5 +48,11 @@ test('memberDecision allows only own project and own chats', () => {
 
 test('memberDecision allows auth pages while signed out', () => {
   for (const p of ['/login', '/login?from=logout', '/logout', '/magic-link#abc', '/verify'])
-    assert.equal(memberDecision(p.split(/[?#]/)[0], { projectId: 'p1', hasChat: () => false }), 'allow', p);
+    assert.equal(memberDecision(p.split(/[?#]/)[0], { projectIds: ['p1'], hasChat: () => false }), 'allow', p);
+});
+
+test('memberDecision allows any of several Projects', () => {
+  const two = { projectIds: ['p1', 'p2'], hasChat: () => false };
+  assert.equal(memberDecision('/project/p2', two), 'allow');
+  assert.equal(memberDecision('/project/p9', two), 'redirect');
 });

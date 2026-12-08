@@ -54,3 +54,7 @@ html.cf-checking main[role="main"] { visibility: hidden !important; }
 #cf-account small { color: var(--cf-muted); font-size: 12px; }
 #cf-banner span { margin-right: 12px; }
 #cf-banner button { font: inherit; padding: 4px 10px; border-radius: 8px; border: 0; background: var(--cf-bg); color: var(--cf-ink); cursor: pointer; }
+
+/* Member: nothing to open (paused, removed, family ended) */
+#cf-blocked { position: fixed; inset: 0; z-index: 2147483646; display: grid; place-content: center; gap: 16px; padding: 24px; text-align: center; background: var(--cf-bg); color: var(--cf-ink); font: 16px/1.5 ui-sans-serif, system-ui, sans-serif; }
+#cf-blocked button { justify-self: center; font: inherit; padding: 8px 16px; border-radius: 8px; border: 0; background: #b4463a; color: #fff; cursor: pointer; }

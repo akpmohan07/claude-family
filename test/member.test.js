@@ -238,3 +238,101 @@ test('signed out on a sign-in page: says who to ask, with a way to leave', async
   assert.equal(opened, 1);
   t.handle.stop();
 });
+
+// ---------- family data (owner.json) ----------
+import { newFamily, addMember, shareProject, grantAccess, setAccessStatus, setMemberStatus, endFamily, resolveLegacyMember } from '../src/lib/family.js';
+import { FAMILY_FILE, FAMILY_PROJECT_NAME } from '../src/lib/family-store.js';
+
+let ids = 0;
+const fctx = { now: '2026-12-08T10:00:00.000Z', newId: (p) => `${p}-${(++ids).toString(16).padStart(8, '0')}` };
+function familyWith(...projects) {
+  let d = newFamily('Alex', fctx);
+  const r = addMember(d, 'Sam', fctx);
+  d = r.doc;
+  for (const pid of projects) d = grantAccess(shareProject(d, { projectId: pid, name: pid }, fctx), r.memberId, pid, fctx);
+  return { doc: d, sam: r.memberId };
+}
+const v2 = (memberId) => ({ role: 'member', ownerName: 'Alex', memberName: 'Sam', familyId: 'fam1', memberId, browserId: 'b', agreedAt: 't' });
+const twoProjects = { listProjectChats: async (_o, pid) => (pid === 'p1' ? chats : [{ uuid: 'x2' }]) };
+
+test('two allowed Projects: both and their chats reachable, others redirect to the first', async () => {
+  const { doc, sam } = familyWith('p1', 'p2');
+  const t = await startAt('/project/p2', twoProjects, { config: v2(sam), family: doc });
+  try {
+    for (const p of ['/project/p1', '/chat/m1', '/chat/x2', '/project/p2']) await t.go(p);
+    assert.deepEqual(t.replaced, []);
+    await t.go('/project/p9');
+    assert.deepEqual(t.replaced, ['/project/p1']);
+  } finally {
+    t.handle.stop();
+  }
+});
+
+test('paused or removed member: every page shows the paused cover with Leave member mode', async () => {
+  const { doc, sam } = familyWith('p1');
+  for (const [d, id] of [[setMemberStatus(doc, sam, 'deactivated', fctx), sam], [doc, 'm-0000ffff']]) {
+    let opened = 0;
+    const t = await startAt('/project/p1', {}, { config: v2(id), family: d, openSettings: () => opened++ });
+    const cover = t.doc.getElementById('cf-blocked');
+    assert.match(cover.textContent, /The Owner has paused your access\. Ask the Owner\./);
+    cover.querySelector('button').click();
+    assert.equal(opened, 1);
+    t.handle.stop();
+  }
+});
+
+test('ended family shows the ended cover', async () => {
+  const { doc, sam } = familyWith('p1');
+  const t = await startAt('/project/p1', {}, { config: v2(sam), family: endFamily(doc, fctx) });
+  assert.match(t.doc.getElementById('cf-blocked').textContent, /The Owner ended Claude Family\./);
+  t.handle.stop();
+});
+
+test('never read a valid owner.json: page stays covered (fail closed)', async () => {
+  const t = await startAt('/project/p1', {}, { config: v2('m-00000001'), family: null });
+  assert.ok(!t.doc.documentElement.classList.contains('cf-ready'));
+  assert.match(t.doc.getElementById('cf-banner').textContent, /couldn't load/);
+  t.handle.stop();
+});
+
+test('on a chat whose access was just deactivated, a refresh lands on the remaining Project, and on the paused cover when none remain (no redirect loop)', async () => {
+  const { doc, sam } = familyWith('p1', 'p2');
+  const left = setAccessStatus(doc, sam, 'p2', 'deactivated', fctx);
+  const t = await startAt('/chat/x2', twoProjects, { config: v2(sam), family: left });
+  await tick(30);
+  assert.deepEqual(t.replaced, ['/project/p1']);
+  t.handle.stop();
+  const none = setAccessStatus(left, sam, 'p1', 'deactivated', fctx);
+  const t2 = await startAt('/chat/x2', twoProjects, { config: v2(sam), family: none });
+  await tick(30);
+  assert.deepEqual(t2.replaced, []);
+  assert.ok(t2.doc.getElementById('cf-blocked'));
+  t2.handle.stop();
+});
+
+const legacyApi = (doc) => ({
+  listProjects: async () => [{ uuid: 'fam1', name: FAMILY_PROJECT_NAME }],
+  listDocs: async () => [{ uuid: 'd', file_name: FAMILY_FILE, content: JSON.stringify(doc), created_at: '2026-12-08T10:00:00Z' }],
+});
+
+test('legacy member resolves by Project and name and saves familyId and memberId', async () => {
+  const { doc, sam } = familyWith('0b9e2c41-5d7a-4f3e-9a21-6c8d2e4f7a10');
+  const legacy = { ...config, memberProjectId: '0b9e2c41-5d7a-4f3e-9a21-6c8d2e4f7a10' };
+  const t = await startAt('/project/p1', legacyApi(doc), { config: legacy });
+  const saved = await t.store.load();
+  assert.equal(saved.familyId, 'fam1');
+  assert.equal(saved.memberId, sam);
+  t.handle.stop();
+});
+
+test('legacy name match ignores case and spaces when two members share the Project', () => {
+  const P = '0b9e2c41-5d7a-4f3e-9a21-6c8d2e4f7a10';
+  let d = newFamily('Alex', fctx);
+  const a = addMember(d, 'Sam', fctx);
+  const b = addMember(a.doc, 'Jo', fctx);
+  d = shareProject(b.doc, { projectId: P, name: 'Trip' }, fctx);
+  d = grantAccess(grantAccess(d, a.memberId, P, fctx), b.memberId, P, fctx);
+  assert.equal(resolveLegacyMember(d, { projectId: P, memberName: ' jo ' }), b.memberId);
+  assert.equal(resolveLegacyMember(d, { projectId: P, memberName: 'Riya' }), null);
+  assert.equal(resolveLegacyMember(d, { projectId: 'other', memberName: 'Sam' }), null);
+});

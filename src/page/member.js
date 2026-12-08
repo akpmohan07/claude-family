@@ -3,9 +3,11 @@
 import { createChatCache } from '../lib/cache.js';
 import { memberDecision, isAuthPath, parsePath } from '../lib/paths.js';
 import { watchNavigation } from '../lib/router.js';
-import { startupFailed, memberNotice, signedOutNotice, openSettingsLabel } from '../lib/copy.js';
+import { startupFailed, signedOutNotice, openSettingsLabel, pausedNotice, endedNotice } from '../lib/copy.js';
+import { memberState, allowedProjectIds, resolveLegacyMember } from '../lib/family.js';
+import { findFamilyProject, readFamily } from '../lib/family-store.js';
 import { LANDMARKS } from './landmarks.js';
-import { observe, markReady, setChecking, showBanner } from './dom.js';
+import { observe, markReady, setChecking, showBanner, showBlocked } from './dom.js';
 import { lockMemoryToggle, lockInstructions } from './memory-lock.js';
 import { memberCss, applyRules } from './rules.js';
 import { renderAccountChip } from './account-chip.js';
@@ -23,9 +25,8 @@ const targetOf = (a) => {
   }
 };
 
-export async function startMember({ config, getApi, win, doc, nav, openSettings = () => {}, refreshMs = 60_000, pollMs = 500, retryDelaysMs = [300, 700, 1500] }) {
-  const { ownerName, memberProjectId: projectId } = config;
-  const home = `/project/${projectId}`;
+export async function startMember({ config, family = null, store = null, getApi, win, doc, nav, openSettings = () => {}, refreshMs = 60_000, pollMs = 500, retryDelaysMs = [300, 700, 1500] }) {
+  const { ownerName } = config;
   const stopped = { stop() {} };
   doc.documentElement.classList.add('cf-member');
 
@@ -47,22 +48,62 @@ export async function startMember({ config, getApi, win, doc, nav, openSettings 
     return { stop: () => stop() };
   };
   if (isAuthPath(win.location.pathname)) return waitForSignIn();
-  let api, orgId, chats;
+  const failed = (e) => {
+    console.warn('[Claude Family] member view failed to start', e);
+    showBanner(doc, startupFailed());
+    return stopped; // fail closed: the page stays hidden
+  };
+  let api, orgId;
   try {
     api = await getApi();
     if (!(await api.isSignedIn())) return waitForSignIn();
     orgId = await api.getOrgId();
-    chats = await api.listProjectChats(orgId, projectId);
   } catch (e) {
-    console.warn('[Claude Family] member view failed to start', e);
-    showBanner(doc, startupFailed());
-    return stopped; // fail closed: the page stays hidden
+    return failed(e);
   }
 
+  // Joined with a v1 invite (Project only): find themselves in the family data once, and remember it.
+  let cfg = config;
+  if (!cfg.familyId && cfg.memberProjectId) {
+    try {
+      const familyId = await findFamilyProject(api, orgId);
+      const doc0 = familyId && (await readFamily(api, orgId, familyId));
+      const memberId = doc0 && resolveLegacyMember(doc0, { projectId: cfg.memberProjectId, memberName: cfg.memberName });
+      if (memberId) {
+        await store?.setFamily(doc0);
+        await store?.setConfig({ familyId, memberId });
+        cfg = { ...cfg, familyId, memberId };
+        family = doc0;
+      }
+    } catch (e) {
+      console.warn('[Claude Family] could not find the family data yet', e);
+    }
+  }
 
-  const cache = createChatCache({ load: async () => (chats = await api.listProjectChats(orgId, projectId)).map((c) => c.uuid) });
-  chats.forEach((c) => cache.add(c.uuid));
-  const isOwn = (t) => (t.kind === 'project' && t.id === projectId) || (t.kind === 'chat' && cache.has(t.id));
+  // Which Projects they may open: from the family data, or their one Project if the Owner hasn't moved to it yet.
+  let projectIds;
+  if (cfg.familyId) {
+    if (!family) return failed(new Error('no family data yet'));
+    const state = memberState(family, cfg.memberId);
+    projectIds = allowedProjectIds(family, cfg.memberId);
+    if (state !== 'active' || !projectIds.length) {
+      showBlocked(doc, state === 'ended' ? endedNotice() : pausedNotice(), leaveAction);
+      markReady(doc);
+      return stopped;
+    }
+  } else {
+    projectIds = [cfg.memberProjectId];
+  }
+  const home = `/project/${projectIds[0]}`;
+
+  const caches = projectIds.map((pid) => createChatCache({ load: async () => (await api.listProjectChats(orgId, pid)).map((c) => c.uuid) }));
+  try {
+    await Promise.all(caches.map((c) => c.refresh()));
+  } catch (e) {
+    return failed(e);
+  }
+  const cache = { has: (id) => caches.some((c) => c.has(id)), add: (id) => caches[0].add(id), ids: () => caches.flatMap((c) => c.ids()), refresh: () => Promise.all(caches.map((c) => c.refresh())) };
+  const isOwn = (t) => (t.kind === 'project' && projectIds.includes(t.id)) || (t.kind === 'chat' && cache.has(t.id));
   const hide = (n) => n.classList.add('cf-hidden');
   // Menu items get their classes rewritten on hover, so hide them with an inline style too.
   const hideHard = (n) => {
@@ -89,7 +130,7 @@ export async function startMember({ config, getApi, win, doc, nav, openSettings 
         hide(n);
       }
     }
-    applyRules(doc, memberCss({ projectId, chatIds: cache.ids() }));
+    applyRules(doc, memberCss({ projectIds, chatIds: cache.ids() }));
     // Everywhere else (search, dialogs, lists): hide links to anyone else's chats or Projects, and new-chat entry points.
     for (const n of doc.querySelectorAll(LANDMARKS.newChat)) hide(n);
     for (const a of doc.querySelectorAll('a[href*="/chat/"], a[href*="/project/"]')) {
@@ -107,7 +148,7 @@ export async function startMember({ config, getApi, win, doc, nav, openSettings 
   const ownChat = async (id) => {
     for (let i = 0; ; i++) {
       try {
-        return (await api.getChatProject(orgId, id)) === projectId;
+        return projectIds.includes(await api.getChatProject(orgId, id));
       } catch (e) {
         if (e?.status !== 404 || i >= retryDelaysMs.length) throw e;
         await new Promise((r) => win.setTimeout(r, retryDelaysMs[i]));
@@ -116,7 +157,7 @@ export async function startMember({ config, getApi, win, doc, nav, openSettings 
   };
 
   const decide = async (path) => {
-    const d = memberDecision(path, { projectId, hasChat: (id) => cache.has(id) });
+    const d = memberDecision(path, { projectIds, hasChat: (id) => cache.has(id) });
     if (d === 'redirect') {
       setChecking(doc, true); // keep the page covered while it leaves
       return nav.replace(home);

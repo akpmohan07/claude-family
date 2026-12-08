@@ -17,7 +17,7 @@ test('owner rules stay in the sidebar while the owner has opened a member page',
 });
 
 test('member rules keep only their Project, their chats and the collapse button', () => {
-  const css = memberCss({ projectId: 'p1', chatIds: ['c1', 'c2'] });
+  const css = memberCss({ projectIds: ['p1'], chatIds: ['c1', 'c2'] });
   assert.match(css, /\[data-testid="sidebar"\] a\[href\]:not\(\[href\*="\/project\/p1"\]\):not\(\[href\*="\/chat\/c1"\]\):not\(\[href\*="\/chat\/c2"\]\)/);
   assert.match(css, /button:not\(\[aria-label="Hide sidebar"\]\):not\(\[aria-label="Show sidebar"\]\)/);
   assert.match(css, /a\[href\*="\/chat\/"\]:not\(\[href\*="\/chat\/c1"\]\):not\(\[href\*="\/chat\/c2"\]\)/);
@@ -26,7 +26,7 @@ test('member rules keep only their Project, their chats and the collapse button'
 });
 
 test('ids are escaped so a strange id cannot break out of the selector', () => {
-  const css = memberCss({ projectId: 'p"1', chatIds: [] });
+  const css = memberCss({ projectIds: ['p"1'], chatIds: [] });
   assert.match(css, /\/project\/p\\"1/);
 });
 
@@ -40,21 +40,26 @@ test('applyRules keeps one style element and replaces its text', () => {
 });
 
 test('member rules also hide the Chat/Code mode switch box in the sidebar', () => {
-  const css = memberCss({ projectId: 'p1', chatIds: [] });
+  const css = memberCss({ projectIds: ['p1'], chatIds: [] });
   assert.match(css, /\[data-testid="sidebar"\] \[role="radiogroup"\]/);
   assert.match(css, /nav\[aria-label="Sidebar"\] \[aria-label="Mode"\]/);
 });
 
 test('member rules remove the whole left bar and give the page its width back', () => {
-  const css = memberCss({ projectId: 'p1', chatIds: [] });
+  const css = memberCss({ projectIds: ['p1'], chatIds: [] });
   assert.match(css, /\[data-testid="sidebar"\],\s*nav\[aria-label="Sidebar"\],\s*aside\[aria-label="Sidebar"\]/);
   assert.match(css, /div:has\(> div > #page\)/);
   assert.match(css, /#page \{ margin-left: 0 !important; \}/);
 });
 
 test('member rules hide Project pinning and move-to-project, but keep chat pinning', () => {
-  const css = memberCss({ projectId: 'p1', chatIds: [] });
+  const css = memberCss({ projectIds: ['p1'], chatIds: [] });
   for (const s of ['[data-testid="move-to-project-trigger"]', 'button[aria-label="Pin project"]', 'button[aria-label="Unpin project"]']) assert.ok(css.includes(s), s);
   assert.ok(!css.includes('pin-session-trigger'));
   assert.ok(!css.includes('button[aria-label^="Pin"]'));
+});
+
+test('member rules keep every allowed Project visible', () => {
+  const css = memberCss({ projectIds: ['p1', 'p2'], chatIds: [] });
+  assert.match(css, /a\[href\*="\/project\/"\]:not\(\[href\*="\/project\/p1"\]\):not\(\[href\*="\/project\/p2"\]\)/);
 });

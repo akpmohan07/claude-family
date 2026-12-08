@@ -16,9 +16,9 @@ export function ownerCss({ memberChatIds, memberProjectIds, scopeToSidebar }) {
 // claude.ai reserves the sidebar's width with these offsets; reset them when the bar is gone.
 const NO_LEFT_BAR = `div:has(> div > #page) { margin-left: 0 !important; }\n#page { margin-left: 0 !important; }\n`;
 
-export function memberCss({ projectId, chatIds }) {
+export function memberCss({ projectIds, chatIds }) {
   const notOwnChat = chatIds.map((id) => `:not([href*="/chat/${esc(id)}"])`).join('');
-  const notOwnProject = `:not([href*="/project/${esc(projectId)}"])`;
+  const notOwnProject = projectIds.map((id) => `:not([href*="/project/${esc(id)}"])`).join('');
   // No left bar at all for members: their Project page and the chat header link are the way around.
   const leftBar = block(['[data-testid="sidebar"]', 'nav[aria-label="Sidebar"]', 'aside[aria-label="Sidebar"]']) + NO_LEFT_BAR;
   // Chats can be pinned; the Project can't, and chats can't leave the Project.
