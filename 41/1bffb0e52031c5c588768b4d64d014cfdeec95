@@ -1,0 +1,35 @@
+ARCHITECTURE.md
+  s_aea5366d221ed6::t_b949123032c4e2 34,38,54-62
+PRIVACY.md
+  s_aea5366d221ed6::t_0174161e8ce0b8 10-16
+e2e/smoke.spec.ts
+  s_aea5366d221ed6::t_6975b1b5879648 15-36
+src/lib/copy.js
+  s_aea5366d221ed6::t_ce6204705a0312 179
+src/ui/console/family-service.js
+  s_aea5366d221ed6::t_9605e26edd0b9a 20-22
+src/ui/console/index.js
+  s_aea5366d221ed6::t_a9c2c42447d0fb 21,28-50,55
+src/ui/console/owner.js
+  s_aea5366d221ed6::t_00802e383d11c1 12,199
+src/ui/console/shell.js
+  s_aea5366d221ed6::t_1aa4f18322a4f7 4,13
+test/console-owner.test.js
+  s_aea5366d221ed6::t_3899014faa1c34 226-233
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "411bffb0e52031c5c588768b4d64d014cfdeec95",
+  "prompts": {},
+  "sessions": {
+    "s_aea5366d221ed6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "664a3fc9-3fee-49af-9ff9-8fde4ab58b54",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
