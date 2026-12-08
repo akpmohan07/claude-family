@@ -1,0 +1,55 @@
+e2e/smoke.spec.ts
+  s_aea5366d221ed6::t_895a3bad2a1b12 36-39
+entrypoints/welcome/main.js
+  s_aea5366d221ed6::t_d856ebaa77a1ec 96
+src/lib/copy.js
+  s_aea5366d221ed6::t_5708a101fb3e48 138-139,141
+src/lib/family-store.js
+  s_aea5366d221ed6::t_b61a4cb181b096 17-18,20-24
+src/lib/family-sync.js
+  s_aea5366d221ed6::t_1868fa253447cb 2,13-26
+src/lib/flow.js
+  s_aea5366d221ed6::t_401b35e497668b 6,19,28
+src/lib/members.js
+  s_aea5366d221ed6::t_4c62615239bfea 6
+src/page/member.js
+  s_aea5366d221ed6::t_719fac29e15710 77-80
+src/ui/add-member.js
+  s_aea5366d221ed6::t_c78bbc895bfa66 51
+src/ui/console/family-service.js
+  s_aea5366d221ed6::t_5777542874cf96 33,35-38,41-45
+src/ui/console/index.js
+  s_aea5366d221ed6::t_9a2f7b67971c61 38-46,48-50,53-55,64
+src/ui/console/owner.js
+  s_aea5366d221ed6::t_0078fbf200497d 11,13
+test/console-owner.test.js
+  s_aea5366d221ed6::t_ee0bf1948b90d2 31,38-41,231,237-284
+test/copy.test.js
+  s_aea5366d221ed6::t_96573af94a8e92 95-117
+test/family-store.test.js
+  s_aea5366d221ed6::t_1e8f221c70583d 93-105
+test/family-sync.test.js
+  s_aea5366d221ed6::t_5e142dafd3c57f 60-80
+test/flow.test.js
+  s_aea5366d221ed6::t_5dc6e44bfe81f8 87-99
+test/member.test.js
+  s_aea5366d221ed6::t_3203c74aba7776 338-348
+test/members.test.js
+  s_aea5366d221ed6::t_982754e3590b57 23-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6a5711bede92f2daffaf834c723c00694a9a25f7",
+  "prompts": {},
+  "sessions": {
+    "s_aea5366d221ed6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "664a3fc9-3fee-49af-9ff9-8fde4ab58b54",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
