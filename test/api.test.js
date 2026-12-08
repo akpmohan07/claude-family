@@ -102,3 +102,22 @@ test('setProjectInstructions PUTs prompt_template; getProject returns it', async
   assert.deepEqual(JSON.parse(f.calls[0].init.body), { prompt_template: 'hello' });
   assert.equal((await api.getProject('org1', 'p1')).prompt_template, 'x');
 });
+
+test('listDocs maps uuid, file_name, content, created_at', async () => {
+  const api = createApi({ fetchImpl: fakeFetch({ [`${ORG}/projects/p/docs`]: { body: [{ uuid: 'd1', file_name: 'owner.json', content: '{}', created_at: '2026-12-08T10:00:00Z', origin: 'typed_text', content_length: 2 }] } }) });
+  assert.deepEqual(await api.listDocs('org1', 'p'), [{ uuid: 'd1', file_name: 'owner.json', content: '{}', created_at: '2026-12-08T10:00:00Z' }]);
+});
+
+test('createDoc POSTs { file_name, content, origin: "typed_text" }', async () => {
+  const f = fakeFetch({ [`POST ${ORG}/projects/p/docs`]: { status: 201, body: { uuid: 'd2' } } });
+  assert.deepEqual(await createApi({ fetchImpl: f }).createDoc('org1', 'p', { file_name: 'owner.json', content: '{"a":1}' }), { uuid: 'd2' });
+  assert.equal(f.calls[0].init.method, 'POST');
+  assert.deepEqual(JSON.parse(f.calls[0].init.body), { file_name: 'owner.json', content: '{"a":1}', origin: 'typed_text' });
+});
+
+test('deleteDoc sends DELETE to /docs/{id}', async () => {
+  const f = fakeFetch({ [`DELETE ${ORG}/projects/p/docs/d1`]: { status: 204 } });
+  await createApi({ fetchImpl: f }).deleteDoc('org1', 'p', 'd1');
+  assert.equal(f.calls[0].init.method, 'DELETE');
+  assert.equal(f.calls[0].url, `${ORG}/projects/p/docs/d1`);
+});
