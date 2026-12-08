@@ -29,6 +29,8 @@ export function next(state, event) {
       return to('explain', { invite: event.invite });
     case 'explain:agree':
       return to(s.role === 'owner' ? 'members' : 'signingOut', { agreedAt: event.at });
+    case 'members:familyCreated':
+      return to('members', { familyId: event.familyId });
     case 'members:memberAdded':
       return to('members', { members: [...s.members, { ...event.member, inviteCode: event.inviteCode }] });
     case 'members:finish':
@@ -40,4 +42,14 @@ export function next(state, event) {
     default:
       return s;
   }
+}
+
+// The Owner's family data is created once, when they first reach the members step.
+export const needsFamily = (s) => s.role === 'owner' && s.step === 'members' && !s.familyId;
+
+// What a Member's browser saves when they agree: v2 codes name the family and member; v1 codes only a Project.
+export function memberConfigFrom(invite, { browserId, at }) {
+  const base = { role: 'member', ownerName: invite.ownerName, memberName: invite.memberName };
+  const where = invite.v === 2 ? { familyId: invite.familyId, memberId: invite.memberId } : { memberProjectId: invite.projectId };
+  return { ...base, ...where, browserId, agreedAt: at };
 }

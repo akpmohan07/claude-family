@@ -63,3 +63,24 @@ test('resume from JSON behaves the same and keeps added members with their codes
   assert.equal(s.step, 'done');
   assert.deepEqual(s.members.map((m) => m.inviteCode), ['CODE1', 'CODE2']);
 });
+
+test('owner flow creates the family once even if the members step is re-entered', async () => {
+  const { needsFamily } = await import('../src/lib/flow.js');
+  let s = next(next(next(initialState(), { type: 'chooseOwner' }), { type: 'setName', name: 'Alex' }), { type: 'agree', at: 't' });
+  assert.equal(s.step, 'members');
+  assert.equal(needsFamily(s), true);
+  s = next(s, { type: 'familyCreated', familyId: 'fam1' });
+  assert.equal(s.familyId, 'fam1');
+  assert.equal(needsFamily(s), false);
+  s = next(next(s, { type: 'back' }), { type: 'agree', at: 't2' });
+  assert.equal(s.step, 'members');
+  assert.equal(needsFamily(s), false);
+});
+
+test('member flow keeps familyId and memberId from a v2 code', async () => {
+  const { memberConfigFrom } = await import('../src/lib/flow.js');
+  const v2 = { v: 2, familyId: 'fam1', memberId: 'm-00000001', ownerName: 'Alex', memberName: 'Sam' };
+  assert.deepEqual(memberConfigFrom(v2, { browserId: 'b', at: 't' }), { role: 'member', ownerName: 'Alex', memberName: 'Sam', familyId: 'fam1', memberId: 'm-00000001', browserId: 'b', agreedAt: 't' });
+  const v1 = { v: 1, ownerName: 'Alex', memberName: 'Sam', projectId: 'p1' };
+  assert.deepEqual(memberConfigFrom(v1, { browserId: 'b', at: 't' }), { role: 'member', ownerName: 'Alex', memberName: 'Sam', memberProjectId: 'p1', browserId: 'b', agreedAt: 't' });
+});
