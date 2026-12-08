@@ -1,0 +1,56 @@
+/* Injected on claude.ai by the manifest. Uses claude.ai's own fonts; colours mirror src/ui/theme.css. */
+:root { --cf-ink: #141413; --cf-bg: #f5f4ed; --cf-surface: #ffffff; --cf-line: #e8e6dc; --cf-muted: #73726c; --cf-accent: #d97757; }
+@media (prefers-color-scheme: dark) { :root { --cf-ink: #f5f4ef; --cf-bg: #262624; --cf-surface: #30302e; --cf-line: #3e3e38; --cf-muted: #a6a39a; } }
+
+/* No flash: keep the sidebar and page hidden until Claude Family has filtered them. */
+html:not(.cf-ready) aside[aria-label="Sidebar"],
+html:not(.cf-ready) [data-testid="sidebar"],
+html:not(.cf-ready) nav[aria-label="Sidebar"],
+html:not(.cf-ready) main[role="main"] { visibility: hidden !important; }
+html.cf-checking main[role="main"] { visibility: hidden !important; }
+.cf-hidden { display: none !important; }
+
+/* Owner: member Project label on /projects */
+.cf-badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; background: var(--cf-accent); color: #fff; vertical-align: middle; }
+
+/* Owner: trust pause (fully opaque) */
+#cf-pause { position: fixed; inset: 0; z-index: 2147483647; display: flex; align-items: center; justify-content: center; background: var(--cf-bg); color: var(--cf-ink); }
+#cf-pause .cf-pause-card { max-width: 440px; padding: 32px; text-align: center; }
+#cf-pause h2 { margin: 0 0 12px; font: 500 24px/1.3 ui-serif, Georgia, serif; }
+#cf-pause p { margin: 4px 0; color: var(--cf-muted); }
+#cf-pause .cf-pause-question { margin-top: 16px; color: var(--cf-ink); font-weight: 600; }
+#cf-pause .cf-pause-row { display: flex; gap: 10px; justify-content: center; margin-top: 24px; flex-wrap: wrap; }
+#cf-pause button { font: inherit; padding: 10px 18px; border-radius: 8px; cursor: pointer; border: 1px solid var(--cf-line); background: var(--cf-surface); color: var(--cf-ink); }
+#cf-pause .cf-pause-primary { background: var(--cf-ink); color: var(--cf-bg); border-color: var(--cf-ink); }
+
+/* Member: notice when the member view can't start (the page stays covered) */
+#cf-banner { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 2147483647; padding: 10px 16px; border-radius: 10px; background: var(--cf-ink); color: var(--cf-bg); font: 14px/1.4 ui-sans-serif, system-ui, sans-serif; }
+
+/* Member: memory sharing switch is visible but locked */
+.cf-locked { opacity: 0.6; cursor: not-allowed !important; }
+.cf-locked * { cursor: not-allowed !important; }
+.cf-lock-note { margin: 6px 0 0; font-size: 12px; color: var(--cf-muted); }
+
+/* Owner: a chat link we haven't classified yet stays covered */
+.cf-pending { visibility: hidden !important; }
+
+/* Owner pause: an original little character peeking around a curtain (no Claude/Anthropic artwork) */
+#cf-pause .cf-peek { position: absolute; right: 0; bottom: 0; width: 220px; height: 260px; overflow: hidden; pointer-events: none; }
+#cf-pause .cf-peek-curtain { position: absolute; right: 0; top: 0; bottom: 0; width: 90px; border-radius: 0 0 0 18px; background: repeating-linear-gradient(90deg, #b9583b 0 9px, var(--cf-accent) 9px 18px, #e8946f 18px 22px, #c4664a 22px 30px); }
+#cf-pause .cf-peeker { position: absolute; right: 60px; bottom: 70px; width: 64px; height: 56px; border-radius: 22px 22px 16px 16px; background: var(--cf-surface); border: 3px solid var(--cf-ink); animation: cf-peek 6s ease-in-out infinite; }
+#cf-pause .cf-antenna { position: absolute; top: -16px; left: 28px; width: 3px; height: 14px; background: var(--cf-ink); }
+#cf-pause .cf-antenna::after { content: ''; position: absolute; top: -7px; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--cf-accent); }
+#cf-pause .cf-eye { position: absolute; top: 20px; width: 9px; height: 12px; border-radius: 50%; background: var(--cf-ink); animation: cf-look 6s ease-in-out infinite; }
+#cf-pause .cf-eye:nth-of-type(2) { left: 16px; } #cf-pause .cf-eye:nth-of-type(3) { left: 36px; }
+@keyframes cf-peek { 0%, 12% { transform: translateX(70px) rotate(0); } 25%, 60% { transform: translateX(0) rotate(-8deg); } 66% { transform: translateX(6px) rotate(-4deg); } 72%, 100% { transform: translateX(70px) rotate(0); } }
+@keyframes cf-look { 0%, 28% { transform: translateX(0); } 36%, 46% { transform: translateX(-5px); } 52%, 100% { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { #cf-pause .cf-peeker, #cf-pause .cf-eye { animation: none; transform: translateX(0) rotate(-8deg); } }
+
+/* Member: account button, bottom-left, opens Claude Family settings */
+#cf-account { position: fixed; left: 12px; bottom: 12px; z-index: 2147483000; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 12px; border: 1px solid var(--cf-line); background: var(--cf-surface); color: var(--cf-ink); font: 14px/1.2 ui-sans-serif, system-ui, sans-serif; cursor: pointer; text-align: left; }
+#cf-account:hover { border-color: var(--cf-muted); }
+#cf-account .cf-avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--cf-accent); color: #fff; font-weight: 600; }
+#cf-account .cf-account-text { display: flex; flex-direction: column; gap: 2px; }
+#cf-account small { color: var(--cf-muted); font-size: 12px; }
+#cf-banner span { margin-right: 12px; }
+#cf-banner button { font: inherit; padding: 4px 10px; border-radius: 8px; border: 0; background: var(--cf-bg); color: var(--cf-ink); cursor: pointer; }

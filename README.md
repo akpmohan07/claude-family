@@ -10,3 +10,8 @@ or another browser. Claude Family sets expectations and makes respecting each ot
 easy path.
 
 Status: in development. Not affiliated with Anthropic.
+
+## Development
+
+See [ARCHITECTURE.md](ARCHITECTURE.md). Quick start: `npm install`, `npm run build`, then load
+`.output/chrome-mv3` unpacked in `chrome://extensions`.

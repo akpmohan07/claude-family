@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "claude-family/activity",
+  "title": "Activity event",
+  "description": "One action, emitted by whatever did it. Entities don't own events: each event names the IDs it touches in refs, and views filter by them (member view: refs.memberId; project view: refs.projectId; whole log: everything). An event with no refs is family-level.",
+  "type": "object",
+  "required": [
+    "id",
+    "at",
+    "action",
+    "refs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^a-[0-9a-f]{8,}$"
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "action": {
+      "description": "<entity>.<verb>, chosen by the code that emits it, e.g. member.deactivated, access.granted, family.ended.",
+      "type": "string",
+      "pattern": "^[a-z]+\\.[a-z]+$"
+    },
+    "refs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "memberId": {
+          "type": "string",
+          "pattern": "^m-[0-9a-f]{6,}$"
+        },
+        "projectId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "note": {
+      "description": "Optional short detail for display. No chat content or secrets.",
+      "type": "string",
+      "maxLength": 200
+    }
+  }
+}

@@ -1,0 +1,68 @@
+/* "The curtain" — scenes are driven by .cf-stage[data-scene]. Needs theme.css. Original artwork, CSS only. */
+.cf-explainer { text-align: center; }
+.cf-stage { position: relative; height: 270px; background: var(--cf-bg); border: 1px solid var(--cf-line); border-radius: var(--cf-radius); overflow: hidden; }
+.cf-account { position: absolute; top: 8px; left: 0; right: 0; font: 12px var(--cf-sans); color: var(--cf-muted); }
+
+/* Rod across the top: appears when the curtains go up */
+.cf-rod { position: absolute; top: 30px; left: 14px; right: 14px; height: 6px; border-radius: 3px; background: var(--cf-ink); opacity: 0; transition: opacity 0.5s ease; }
+.cf-rod::before, .cf-rod::after { content: ''; position: absolute; top: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--cf-ink); }
+.cf-rod::before { left: -4px; } .cf-rod::after { right: -4px; }
+
+/* One shared room in scene 1; curtains split it into rooms */
+.cf-rooms { position: absolute; inset: 40px 18px 22px; display: flex; align-items: stretch; background: var(--cf-surface); border: 1px solid var(--cf-line); border-radius: 10px; overflow: hidden; }
+.cf-room { position: relative; flex: 1; min-width: 0; padding: 88px 10px 10px; transition: opacity 0.8s ease, filter 0.8s ease; }
+.cf-room-name { font: 12px var(--cf-sans); color: var(--cf-muted); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-room.cf-self .cf-room-name { color: var(--cf-ink); font-weight: 600; }
+.cf-chatline { height: 7px; margin: 6px auto; width: 80%; border-radius: 4px; background: var(--cf-room-a); }
+.cf-room.cf-self .cf-chatline { background: var(--cf-room-b); }
+.cf-chatline:nth-of-type(2) { width: 60%; } .cf-chatline:nth-of-type(3) { width: 70%; }
+
+/* A person: head + shoulders */
+.cf-person { position: absolute; top: 18px; left: 50%; width: 40px; height: 58px; margin-left: -20px; transition: transform 0.6s ease; }
+.cf-head { position: absolute; top: 0; left: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--cf-room-a); border: 2px solid var(--cf-ink); box-sizing: border-box; }
+.cf-body { position: absolute; top: 22px; left: 2px; width: 36px; height: 30px; border-radius: 18px 18px 6px 6px; background: var(--cf-room-a); border: 2px solid var(--cf-ink); box-sizing: border-box; }
+.cf-room.cf-self .cf-head, .cf-room.cf-self .cf-body { background: var(--cf-accent); }
+.cf-room.cf-others .cf-head, .cf-room.cf-others .cf-body { background: var(--cf-line); border-style: dashed; }
+
+/* Warm lamp glow: the member's own room lights up at the end */
+.cf-lamp { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(217, 119, 87, 0.28), transparent 65%); opacity: 0; transition: opacity 0.8s ease; pointer-events: none; }
+
+/* Curtain: pleated fabric that drops from the rod and sways */
+.cf-curtain { position: relative; flex: 0 0 0; display: flex; transform: scaleY(0); transform-origin: top; transition: flex-basis 0.6s ease, transform 1s cubic-bezier(.2,.8,.2,1); margin-top: -10px; }
+.cf-fold { flex: 1; height: 100%; border-radius: 0 0 8px 8px; background: linear-gradient(90deg, #b9583b 0%, var(--cf-accent) 45%, #e8946f 60%, #c4664a 100%); }
+.cf-stage:not([data-scene="1"]) .cf-rod { opacity: 1; }
+.cf-stage:not([data-scene="1"]) .cf-curtain { flex-basis: 34px; transform: scaleY(1); animation: cf-sway 3.2s ease-in-out 1s infinite; }
+@keyframes cf-sway { 0%, 100% { transform: scaleY(1) skewX(0deg); } 30% { transform: scaleY(1) skewX(-1.6deg); } 70% { transform: scaleY(1) skewX(1.2deg); } }
+
+/* Scene 3: the limits — a phone rises, another browser peeks in */
+.cf-phone { position: absolute; left: 50%; bottom: -80px; width: 32px; height: 56px; margin-left: -16px; border: 3px solid var(--cf-ink); border-radius: 8px; background: var(--cf-surface); transition: bottom 0.6s ease; z-index: 2; }
+.cf-phone::after { content: ''; position: absolute; inset: 6px 4px 10px; border-radius: 3px; background: var(--cf-room-a); }
+.cf-window { position: absolute; top: 44px; right: -100px; width: 78px; height: 52px; border: 2px solid var(--cf-ink); border-top-width: 9px; border-radius: 5px; background: var(--cf-surface); transition: right 0.6s ease; z-index: 2; }
+.cf-stage[data-scene="3"] .cf-phone { bottom: 14px; }
+.cf-stage[data-scene="3"] .cf-window { right: 14px; }
+
+/* Scene 4: knock before crossing */
+.cf-stage[data-scene="4"] .cf-room.cf-self .cf-person { animation: cf-knock 1.4s ease-in-out infinite; }
+@keyframes cf-knock { 0%, 100% { transform: translateX(0); } 35% { transform: translateX(-18px); } 45% { transform: translateX(-13px); } 55% { transform: translateX(-18px); } 65% { transform: translateX(-13px); } }
+
+/* Scene 5: your own room, lit; the others quiet behind their curtains */
+.cf-handshake { position: absolute; left: 50%; bottom: 6px; width: 56px; height: 16px; margin-left: -28px; border-radius: 8px; background: linear-gradient(90deg, var(--cf-room-a) 50%, var(--cf-accent) 50%); border: 2px solid var(--cf-ink); opacity: 0; transition: opacity 0.6s ease; z-index: 2; }
+.cf-stage[data-scene="5"] .cf-handshake { opacity: 1; }
+.cf-stage[data-scene="5"] .cf-room.cf-self .cf-lamp { opacity: 1; }
+.cf-stage[data-scene="5"] .cf-room:not(.cf-self) { opacity: 0.45; filter: saturate(0.6); }
+
+.cf-words { min-height: 3em; margin: 16px auto 8px; max-width: 520px; font: 18px/1.45 var(--cf-serif); }
+.cf-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 12px; }
+.cf-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--cf-line); }
+.cf-dots i.cf-on { background: var(--cf-ink); }
+.cf-controls { display: flex; gap: 8px; justify-content: center; }
+
+/* Agreement checklist */
+.cf-agreement { margin-top: 20px; text-align: left; border-top: 1px solid var(--cf-line); padding-top: 16px; }
+.cf-agreement ul { list-style: none; margin: 0 0 16px; padding: 0; }
+.cf-agreement li { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; }
+.cf-agreement input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--cf-accent); flex: none; cursor: pointer; }
+.cf-agreement label { display: inline; margin: 0; font-weight: 400; cursor: pointer; }
+
+.cf-still *, .cf-still { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .cf-explainer *, .cf-explainer { transition: none !important; animation: none !important; } }

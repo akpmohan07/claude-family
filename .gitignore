@@ -15,3 +15,4 @@ e2e/.auth/
 .claude/custom_data/
 **/.claude/custom_data/
 .claude/settings.local.json
+test/.private-names.txt

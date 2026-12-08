@@ -1,0 +1,25 @@
+{
+  "name": "claude-family",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Share one claude.ai account as a family: an Owner and Members, each with their own space.",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "npm run build && playwright test",
+    "test:all": "npm run test:coverage && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@vitest/coverage-v8": "^4.1.10",
+    "jsdom": "^29.1.1",
+    "vitest": "^4.1.10",
+    "wxt": "^0.20.27"
+  }
+}
