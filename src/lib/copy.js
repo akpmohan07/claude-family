@@ -160,3 +160,19 @@ export function ownerEventText(e, names) {
   }[e.action];
   return text ?? e.action;
 }
+
+// Activity, as a Member reads it (only events that name them).
+export function memberEventText(e, names) {
+  const p = e.refs.projectId ? names.project(e.refs.projectId) ?? e.note ?? 'a Project' : '';
+  const text = {
+    'member.added': 'You joined the family',
+    'member.deactivated': 'The Owner paused your access',
+    'member.reactivated': 'The Owner restored your access',
+    'access.granted': `You were given ${p}`,
+    'access.deactivated': `The Owner paused your access to ${p}`,
+    'access.reactivated': `The Owner restored your access to ${p}`,
+    'access.deleted': `You no longer have ${p}`,
+  }[e.action];
+  return text ?? ownerEventText(e, { member: () => 'You', project: names.project });
+}
+export const memberProjectsIntro = () => 'The Owner has agreed not to open these without asking you.';

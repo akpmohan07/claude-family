@@ -14,4 +14,5 @@ renderConsole(document.getElementById('box'), {
   requestSignOut: () => requestSignOut(chrome, store),
   openLogoutAll: () => chrome.tabs.create({ url: 'https://claude.ai/settings/account', active: true }),
   openWelcome: () => chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') }),
+  openClaude: (path) => chrome.tabs.create({ url: `https://claude.ai${path}`, active: true }),
 });
