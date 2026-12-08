@@ -111,20 +111,9 @@ test('cf:protectSpace switches memory off and adds the privacy instructions once
   await handleRelay({ type: 'cf:protectSpace', projectId: 'p1', memberName: 'Jo' }, { api });
   assert.deepEqual(calls, [['memory', 'p1', false], ['instructions', 'p1']]);
   assert.match(prompt, /^\[Claude Family\]/);
-  assert.match(prompt, /Jo's private space/);
+  assert.match(prompt, /a private space on a shared Claude account/);
   assert.match(prompt, /Existing notes$/);
   await handleRelay({ type: 'cf:protectSpace', projectId: 'p1', memberName: 'Jo' }, { api });
   assert.equal(calls.filter(([k]) => k === 'instructions').length, 1);
 });
 
-test('cf:markSpace writes a status line and keeps the instructions; cf:spaceStatus reads it', async () => {
-  let text = '[Claude Family] private space';
-  const api = fakeApi({
-    getProject: async () => ({ prompt_template: text }),
-    setProjectInstructions: async (_o, _id, t) => { text = t; },
-  });
-  assert.deepEqual(await handleRelay({ type: 'cf:spaceStatus', projectId: 'p1' }, { api }), { ok: true, data: 'active' });
-  await handleRelay({ type: 'cf:markSpace', projectId: 'p1', status: 'ended', note: 'Alex ended Claude Family.' }, { api });
-  assert.equal(text, '[Claude Family ended] Alex ended Claude Family.\n\n[Claude Family] private space');
-  assert.deepEqual(await handleRelay({ type: 'cf:spaceStatus', projectId: 'p1' }, { api }), { ok: true, data: 'ended' });
-});

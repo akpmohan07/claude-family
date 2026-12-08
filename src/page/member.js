@@ -4,7 +4,6 @@ import { createChatCache } from '../lib/cache.js';
 import { memberDecision, isAuthPath, parsePath } from '../lib/paths.js';
 import { watchNavigation } from '../lib/router.js';
 import { startupFailed, memberNotice, signedOutNotice, openSettingsLabel } from '../lib/copy.js';
-import { spaceStatus } from '../lib/space-status.js';
 import { LANDMARKS } from './landmarks.js';
 import { observe, markReady, setChecking, showBanner } from './dom.js';
 import { lockMemoryToggle, lockInstructions } from './memory-lock.js';
@@ -60,16 +59,6 @@ export async function startMember({ config, getApi, win, doc, nav, openSettings 
     return stopped; // fail closed: the page stays hidden
   }
 
-  // The owner tells this browser "ended" or "removed" through the Project's instructions.
-  const checkStatus = async () => {
-    try {
-      const status = spaceStatus((await api.getProject(orgId, projectId)).prompt_template);
-      if (status === 'ended' || status === 'removed') showBanner(doc, memberNotice(status, ownerName), leaveAction);
-    } catch (e) {
-      console.warn('[Claude Family] status check failed', e);
-    }
-  };
-  await checkStatus();
 
   const cache = createChatCache({ load: async () => (chats = await api.listProjectChats(orgId, projectId)).map((c) => c.uuid) });
   chats.forEach((c) => cache.add(c.uuid));
@@ -152,7 +141,7 @@ export async function startMember({ config, getApi, win, doc, nav, openSettings 
   const stopObserving = observe(doc.body, apply);
   const stopWatching = watchNavigation(win, decide, { pollMs });
   markReady(doc);
-  const timer = win.setInterval(() => cache.refresh().then(apply).catch(() => {}).then(checkStatus), refreshMs);
+  const timer = win.setInterval(() => cache.refresh().then(apply).catch(() => {}), refreshMs);
 
   return {
     stop() {

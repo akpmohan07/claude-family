@@ -219,24 +219,6 @@ test('an account button shows the member and opens the settings page', async () 
   }
 });
 
-test('when the owner ended Claude Family or removed them, the member sees it with a way to leave', async () => {
-  for (const [status, text] of [
-    ['ended', "Alex ended Claude Family. Your chats here are no longer hidden from Alex."],
-    ['removed', "Alex removed you from Claude Family. Your chats here are no longer hidden from Alex."],
-  ]) {
-    let opened = 0;
-    const t = await startAt('/project/p1', { getProject: async () => ({ prompt_template: `[Claude Family ${status}] note\n\n[Claude Family] private space` }) }, { openSettings: () => opened++ });
-    try {
-      const banner = t.doc.getElementById('cf-banner');
-      assert.equal(banner.querySelector('span').textContent, text);
-      banner.querySelector('button').click();
-      assert.equal(opened, 1);
-    } finally {
-      t.handle.stop();
-    }
-  }
-});
-
 test('an active space shows no notice; a failed status check does not stop the view', async () => {
   const t = await startAt('/project/p1');
   assert.equal(t.doc.getElementById('cf-banner'), null);
@@ -245,19 +227,6 @@ test('an active space shows no notice; a failed status check does not stop the v
   assert.ok(t2.doc.documentElement.classList.contains('cf-ready'));
   assert.equal(t2.doc.getElementById('cf-banner'), null);
   t2.handle.stop();
-});
-
-test('the notice appears on the next refresh too', async () => {
-  let text = '[Claude Family] private space';
-  const t = await startAt('/project/p1', { getProject: async () => ({ prompt_template: text }) }, { refreshMs: 20 });
-  try {
-    assert.equal(t.doc.getElementById('cf-banner'), null);
-    text = '[Claude Family ended] note';
-    await tick(60);
-    assert.match(t.doc.getElementById('cf-banner').textContent, /Alex ended Claude Family/);
-  } finally {
-    t.handle.stop();
-  }
 });
 
 test('signed out on a sign-in page: says who to ask, with a way to leave', async () => {

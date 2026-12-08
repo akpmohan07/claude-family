@@ -53,11 +53,6 @@ export async function renderSettings(box, deps) {
         button('Leave member mode', async () => {
           if (!(await ask(copy.leaveMemberConfirm(config.ownerName)))) return;
           try {
-            try {
-              await callClaude('cf:markSpace', { projectId: config.memberProjectId, status: 'left', note: copy.leftNote(config.memberName) });
-            } catch (e) {
-              if (!e.signedOut) throw e; // already signed out: the owner can't be told, but leaving must still work
-            }
             await requestSignOut();
             await store.clear();
             rerender();
@@ -75,7 +70,6 @@ export async function renderSettings(box, deps) {
   const statuses = new Map();
   try {
     for (const p of await callClaude('cf:listProjects')) names.set(p.uuid, p.name);
-    for (const m of config.members) statuses.set(m.projectId, await callClaude('cf:spaceStatus', { projectId: m.projectId }));
   } catch {
     // Names and statuses are a nicety; show IDs if claude.ai isn't reachable.
   }
@@ -103,12 +97,6 @@ export async function renderSettings(box, deps) {
         toggle,
         button('Remove', async () => {
           if (!(await ask(copy.removeConfirm(m.name)))) return;
-          try {
-            await callClaude('cf:markSpace', { projectId: m.projectId, status: 'removed', note: copy.removedNote(config.ownerName, m.name) });
-          } catch (e) {
-            status.textContent = e.message;
-            return;
-          }
           await store.removeMember(m.projectId);
           rerender();
         }),
@@ -136,14 +124,6 @@ export async function renderSettings(box, deps) {
     row(replay([{ label: config.ownerName, self: true }, ...config.members.map((m) => ({ label: m.name }))], copy.ownerAgreement()),
       button('Leave owner role', async () => {
         if (!(await ask(copy.leaveOwnerConfirm(config.members.map((m) => m.name))))) return;
-        try {
-          for (const m of config.members) {
-            await callClaude('cf:markSpace', { projectId: m.projectId, status: 'ended', note: copy.endedNote(config.ownerName) });
-          }
-        } catch (e) {
-          status.textContent = e.message; // nobody is signed out until every member has been told
-          return;
-        }
         await store.clear();
         if (!config.members.length) return rerender();
         openLogoutAll();

@@ -74,24 +74,6 @@ test('Show invite code shows that member\'s code and turns into Hide code', asyn
   assert.ok(t.find('Show invite code', row));
 });
 
-test('owner sees when a member has left member mode', async () => {
-  const t = await setup(owner, { status: { p2: 'left' } });
-  const rows = t.box.querySelectorAll('.cf-member-row');
-  assert.doesNotMatch(rows[0].textContent, /Left member mode/);
-  assert.match(rows[1].textContent, /Jo left member mode/);
-});
-
-test('Remove: double check, tells the member, then removes only them', async () => {
-  const t = await setup(owner);
-  await t.click('Remove', t.box.querySelectorAll('.cf-member-row')[0]);
-  assert.match(t.dialog().textContent, /Remove Sam\?/);
-  assert.match(t.dialog().textContent, /I've told Sam/);
-  await t.confirmWith('Remove');
-  assert.deepEqual(t.log, [['mark', 'p1', 'removed', 'Alex removed Sam from Claude Family. Chats here are no longer hidden from Alex.']]);
-  assert.deepEqual((await t.store.load()).members, [{ name: 'Jo', projectId: 'p2' }]);
-  assert.equal(t.dialog(), null);
-});
-
 test('Remove: Cancel changes nothing', async () => {
   const t = await setup(owner);
   await t.click('Remove', t.box.querySelectorAll('.cf-member-row')[0]);
@@ -99,38 +81,6 @@ test('Remove: Cancel changes nothing', async () => {
   assert.equal(t.dialog(), null);
   assert.deepEqual(t.log, []);
   assert.equal((await t.store.load()).members.length, 2);
-});
-
-test('Remove: if the member can\'t be told, they stay and the error shows', async () => {
-  const t = await setup(owner, { failMark: new RelayError('claude.ai did not answer.') });
-  await t.click('Remove', t.box.querySelectorAll('.cf-member-row')[0]);
-  await t.confirmWith('Remove');
-  assert.equal((await t.store.load()).members.length, 2);
-  assert.match(t.box.textContent, /claude\.ai did not answer\./);
-});
-
-test('Leave owner role: double check, tells every member, clears, then opens log out of all devices', async () => {
-  const t = await setup(owner);
-  await t.click('Leave owner role');
-  assert.match(t.dialog().textContent, /I've told Sam and Jo/);
-  assert.match(t.dialog().textContent, /log out of all devices/i);
-  await t.confirmWith('Leave owner role');
-  assert.deepEqual(t.log, [
-    ['mark', 'p1', 'ended', 'Alex ended Claude Family. Chats here are no longer hidden from Alex.'],
-    ['mark', 'p2', 'ended', 'Alex ended Claude Family. Chats here are no longer hidden from Alex.'],
-    ['logoutAll'],
-  ]);
-  assert.equal(await t.store.load(), null);
-  assert.match(t.box.textContent, /Log out of all devices/);
-  assert.ok(t.find('Open claude.ai settings'));
-});
-
-test('Leave owner role: if a member can\'t be told, the owner stays set up', async () => {
-  const t = await setup(owner, { failMark: new RelayError('Sign in', { signedOut: true }) });
-  await t.click('Leave owner role');
-  await t.confirmWith('Leave owner role');
-  assert.ok(await t.store.load());
-  assert.ok(!t.log.some(([k]) => k === 'logoutAll'));
 });
 
 test('Leave owner role with no members just clears (nothing to sign out)', async () => {
@@ -141,26 +91,23 @@ test('Leave owner role with no members just clears (nothing to sign out)', async
   assert.equal(await t.store.load(), null);
 });
 
-test('member Leave: double check, tells the owner, signs out while still configured, then clears', async () => {
-  const t = await setup(member);
-  assert.match(t.box.textContent, /Sam's space/);
-  await t.click('Leave member mode');
-  assert.match(t.dialog().textContent, /I've told Alex/);
-  await t.confirmWith('Leave member mode');
-  assert.deepEqual(t.log, [['mark', 'p1', 'left', 'Sam left member mode.'], ['signOut', true]]);
-  assert.equal(await t.store.load(), null);
-});
-
-test('member Leave still works when already signed out (owner can\'t be told then)', async () => {
-  const t = await setup(member, { failMark: new RelayError('Sign in', { signedOut: true }) });
-  await t.click('Leave member mode');
-  await t.confirmWith('Leave member mode');
-  assert.deepEqual(t.log, [['signOut', true]]);
-  assert.equal(await t.store.load(), null);
-});
-
 test('no setup links to the welcome page', async () => {
   const t = await setup(null);
   await t.click('Start setup');
   assert.deepEqual(t.log, [['welcome']]);
+});
+
+test('Remove: double check, then removes only that member', async () => {
+  const t = await setup(owner);
+  await t.click('Remove', t.box.querySelectorAll('.cf-member-row')[0]);
+  await t.confirmWith('Remove');
+  assert.deepEqual((await t.store.load()).members, [{ name: 'Jo', projectId: 'p2' }]);
+});
+
+test('member Leave: double check, signs out while still configured, then clears', async () => {
+  const t = await setup(member);
+  await t.click('Leave member mode');
+  await t.confirmWith('Leave member mode');
+  assert.deepEqual(t.log, [['signOut', true]]);
+  assert.equal(await t.store.load(), null);
 });

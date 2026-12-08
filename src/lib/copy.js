@@ -28,12 +28,12 @@ export const signedOutRetry = () => 'Sign in to claude.ai in this browser, then 
 
 // Project instructions added to every member space. The marker lets us add them only once.
 export const INSTRUCTIONS_MARKER = '[Claude Family]';
-export const spaceInstructions = (m) => [
-  `${INSTRUCTIONS_MARKER} This Project is ${m}'s private space on a shared Claude account.`,
-  `- You are talking with ${m}.`,
+export const spaceInstructions = () => [
+  `${INSTRUCTIONS_MARKER} This Project is a private space on a shared Claude account.`,
   "- Don't use or mention account-wide skills, connectors, memory, or profile details: they may belong to someone else on this account.",
   "- Don't say who else uses this account.",
 ].join('\n');
+export const familyDataInstructions = () => `${INSTRUCTIONS_MARKER} This Project holds Claude Family's settings. Don't chat here.`;
 
 export const memberSlot = (n) => `Member ${n}`;
 export const otherMembers = () => 'Other members';
@@ -58,7 +58,7 @@ export const scenes = () => [
   { words: "Respect each other's space." },
 ];
 
-// Critical actions: a double check, then the other side is told through the Project (src/lib/space-status.js).
+// Critical actions: a double check before acting.
 export const listNames = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 
 export const removeConfirm = (m) => ({
