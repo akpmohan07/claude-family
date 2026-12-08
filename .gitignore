@@ -1,0 +1,17 @@
+node_modules/
+coverage/
+*.log
+.env
+.env.submit
+.output
+.wxt
+/test-results/
+/playwright-report/
+/blob-report/
+e2e/.auth/
+.DS_Store
+**/.DS_Store
+.superpowers/
+.claude/custom_data/
+**/.claude/custom_data/
+.claude/settings.local.json
