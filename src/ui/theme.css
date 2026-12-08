@@ -48,3 +48,14 @@
 .cf-confirm-check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
 .cf-btn.cf-danger { background: #b4463a; border-color: #b4463a; color: #fff; }
 .cf-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--cf-line); color: var(--cf-muted); }
+
+/* Button colours by action: main action, reactivate, deactivate, delete/leave; grey otherwise */
+.cf-btn { background: var(--cf-line); border-color: transparent; }
+.cf-btn.cf-primary { background: var(--cf-accent); color: var(--cf-accent-ink); border-color: var(--cf-accent); }
+.cf-btn.cf-good { background: #eaf3de; color: #3b6d11; }
+.cf-btn.cf-warn { background: #faeeda; color: #854f0b; }
+.cf-btn.cf-danger { background: #b4463a; border-color: #b4463a; color: #fff; }
+@media (prefers-color-scheme: dark) {
+  .cf-btn.cf-good { background: #27500a; color: #c0dd97; }
+  .cf-btn.cf-warn { background: #633806; color: #fac775; }
+}

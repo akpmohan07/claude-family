@@ -1,0 +1,225 @@
+import { test } from 'vitest';
+import assert from 'node:assert/strict';
+import { renderConsole } from '../src/ui/console/index.js';
+import { createFamilyService } from '../src/ui/console/family-service.js';
+import { createStore } from '../src/lib/storage.js';
+import { decodeInvite } from '../src/lib/invite.js';
+import { newFamily, addMember, shareProject, grantAccess } from '../src/lib/family.js';
+import { fakeArea } from './helpers/fakes.js';
+import { makeDom, tick } from './helpers/dom.js';
+
+const P1 = '0b9e2c41-5d7a-4f3e-9a21-6c8d2e4f7a10';
+const P2 = '1c0f3d52-6e8b-4a4f-8b32-7d9e3f5a8b21';
+const P3 = '2d1a4e63-7f9c-4b5a-9c43-8e0f4a6b9c32';
+
+function makeCtx() {
+  let n = 0;
+  return () => ({ now: '2026-12-08T10:00:00.000Z', newId: (p) => `${p}-${(++n).toString(16).padStart(8, '0')}` });
+}
+
+function seed(ctx) {
+  let d = newFamily('Alex', ctx());
+  const s = addMember(d, 'Sam', ctx());
+  const j = addMember(s.doc, 'Jo', ctx());
+  d = shareProject(j.doc, { projectId: P1, name: 'Family trip' }, ctx());
+  d = shareProject(d, { projectId: P2, name: "Sam's space" }, ctx());
+  d = grantAccess(grantAccess(grantAccess(d, s.memberId, P1, ctx()), j.memberId, P1, ctx()), s.memberId, P2, ctx());
+  return { doc: d, sam: s.memberId, jo: j.memberId };
+}
+
+// In-memory claude.ai seen through the relay.
+function fakeClaude({ doc = null, projects = [] } = {}) {
+  const families = new Map(doc ? [['fam1', structuredClone(doc)]] : []);
+  const log = [];
+  let created = 0;
+  const call = async (type, p = {}) => {
+    log.push(type);
+    switch (type) {
+      case 'cf:readFamily': return structuredClone(families.get(p.familyId) ?? null);
+      case 'cf:writeFamily': families.set(p.familyId, structuredClone(p.doc)); return null;
+      case 'cf:createFamily': return `famNew${++created}`;
+      case 'cf:listProjects': return projects;
+      case 'cf:protectSpace': return null;
+      case 'cf:createProject': return { uuid: P3, name: p.name };
+      default: throw new Error(`unexpected ${type}`);
+    }
+  };
+  return { call, families, log };
+}
+
+const ownerCfg = { role: 'owner', ownerName: 'Alex', familyId: 'fam1', browserId: 'b', agreedAt: 't' };
+
+async function setup({ cfg = ownerCfg, cached, claude, ctx = makeCtx() } = {}) {
+  const { doc } = makeDom();
+  const box = doc.createElement('main');
+  doc.body.append(box);
+  const seeded = seed(ctx);
+  const area = fakeArea();
+  const store = createStore(area);
+  if (cfg) await store.save(cfg);
+  if (cached !== null) await store.setFamily(cached ?? seeded.doc);
+  const fake = claude ?? fakeClaude({ doc: seeded.doc, projects: [{ uuid: P1, name: 'Family trip' }, { uuid: P2, name: "Sam's space" }, { uuid: P3, name: 'Recipes' }, { uuid: 'fam1', name: 'Claude Family' }] });
+  const log = [];
+  await renderConsole(box, {
+    store,
+    callClaude: fake.call,
+    requestSignOut: async () => log.push('signOut'),
+    openWelcome: () => log.push('welcome'),
+    openLogoutAll: () => log.push('logoutAll'),
+    ctx,
+  });
+  await tick(10);
+  const find = (text, scope = doc.body) => [...scope.querySelectorAll('button, a')].find((x) => x.textContent.trim() === text);
+  const click = async (text, scope = doc.body) => {
+    const b = find(text, scope);
+    assert.ok(b, `no button "${text}"`);
+    b.click();
+    await tick(10);
+  };
+  const confirmWith = async (action) => {
+    const d = doc.querySelector('.cf-confirm');
+    assert.ok(d, 'no confirm dialog');
+    const tickBox = d.querySelector('input[type="checkbox"]');
+    tickBox.checked = true;
+    tickBox.dispatchEvent(new doc.defaultView.Event('change', { bubbles: true }));
+    await click(action, d);
+  };
+  const row = (name) => [...box.querySelectorAll('tr')].find((r) => r.querySelector('td')?.textContent.trim() === name);
+  const saved = () => fake.families.get('fam1');
+  return { doc, box, store, fake, log, find, click, confirmWith, row, saved, sam: seeded.sam, jo: seeded.jo };
+}
+
+test('family-service apply re-reads before writing', async () => {
+  const ctx = makeCtx();
+  const { doc } = seed(ctx);
+  const fake = fakeClaude({ doc });
+  const store = createStore(fakeArea());
+  const svc = createFamilyService({ callClaude: fake.call, store, familyId: 'fam1', ctx });
+  await svc.load();
+  const changedElsewhere = addMember(fake.families.get('fam1'), 'Riya', ctx()).doc;
+  fake.families.set('fam1', changedElsewhere);
+  const next = await svc.apply((d, c) => addMember(d, 'Kai', c).doc);
+  assert.deepEqual(next.members.map((m) => m.name), ['Sam', 'Jo', 'Riya', 'Kai']);
+  assert.deepEqual((await store.getFamily()).members.length, 4);
+});
+
+test('restore recreates the data Project and writes the cached doc', async () => {
+  const t = await setup({ claude: fakeClaude({ projects: [] }) });
+  assert.match(t.box.textContent, /Family data is missing/);
+  await t.click('Restore from this browser');
+  assert.equal((await t.store.load()).familyId, 'famNew1');
+  assert.equal(t.fake.families.get('famNew1').members.length, 2);
+  assert.match(t.box.textContent, /Overview/);
+});
+
+test('Overview shows counts and latest events', async () => {
+  const t = await setup();
+  const cards = [...t.box.querySelectorAll('.cf-stat')].map((c) => c.textContent);
+  assert.deepEqual(cards, ['2Active members', '0Deactivated', '2Shared projects', '8Events this week']);
+  assert.equal(t.box.querySelectorAll('.cf-log li').length, 5);
+  assert.match(t.box.querySelector('.cf-log li').textContent, /Sam can open Sam's space/);
+});
+
+test('Members: Deactivate asks first, then shows Reactivate and Delete; Delete removes them', async () => {
+  const t = await setup();
+  await t.click('Members');
+  await t.click('Deactivate', t.row('Jo'));
+  assert.match(t.doc.querySelector('.cf-confirm').textContent, /Deactivate Jo\?/);
+  await t.confirmWith('Deactivate');
+  assert.equal(t.saved().members.find((m) => m.name === 'Jo').status, 'deactivated');
+  assert.ok(t.find('Reactivate', t.row('Jo')));
+  await t.click('Delete', t.row('Jo'));
+  await t.confirmWith('Delete');
+  assert.equal(t.saved().members.some((m) => m.name === 'Jo'), false);
+  assert.equal(t.row('Jo'), undefined);
+});
+
+test('Invite code toggles to Hide code and carries the family and member ids', async () => {
+  const t = await setup();
+  await t.click('Members');
+  await t.click('Invite code', t.row('Sam'));
+  const code = t.box.querySelector('.cf-code').textContent;
+  assert.deepEqual(decodeInvite(code), { v: 2, familyId: 'fam1', memberId: t.sam, ownerName: 'Alex', memberName: 'Sam' });
+  await t.click('Hide code');
+  assert.equal(t.box.querySelector('.cf-code'), null);
+});
+
+test('Shared projects: Manage access grants and deactivates one member\'s access', async () => {
+  const t = await setup();
+  await t.click('Shared projects');
+  await t.click('Manage access', t.row("Sam's space"));
+  const panel = t.box.querySelector('.cf-access');
+  await t.click('Give access', [...panel.querySelectorAll('li')].find((li) => li.textContent.includes('Jo')));
+  assert.ok(t.saved().projects.find((p) => p.projectId === P2).access.some((a) => a.memberId === t.jo));
+  await t.click('Manage access', t.row('Family trip'));
+  const trip = t.box.querySelector('.cf-access');
+  await t.click('Deactivate', [...trip.querySelectorAll('li')].find((li) => li.textContent.includes('Sam')));
+  await t.confirmWith('Deactivate');
+  assert.equal(t.saved().projects.find((p) => p.projectId === P1).access.find((a) => a.memberId === t.sam).status, 'deactivated');
+});
+
+test('Shared projects: Share a project protects it and adds it', async () => {
+  const t = await setup();
+  await t.click('Shared projects');
+  await t.click('Share a project');
+  assert.equal(t.find('Claude Family'), undefined, 'the data Project is never offered');
+  await t.click('Recipes');
+  assert.ok(t.fake.log.includes('cf:protectSpace'));
+  assert.ok(t.saved().projects.some((p) => p.projectId === P3 && p.name === 'Recipes'));
+});
+
+test('Activity filters by member and by Project', async () => {
+  const t = await setup();
+  await t.click('Activity');
+  const all = t.box.querySelectorAll('.cf-log li').length;
+  assert.equal(all, 8);
+  const [memberSel, projectSel] = t.box.querySelectorAll('select');
+  memberSel.value = t.jo;
+  memberSel.dispatchEvent(new t.doc.defaultView.Event('change'));
+  assert.equal(t.box.querySelectorAll('.cf-log li').length, 2);
+  memberSel.value = '';
+  projectSel.value = P2;
+  projectSel.dispatchEvent(new t.doc.defaultView.Event('change'));
+  assert.equal(t.box.querySelectorAll('.cf-log li').length, 2);
+});
+
+test('Leave owner role: double check, family ended, setup cleared, logout step shown', async () => {
+  const t = await setup();
+  await t.click('Settings');
+  await t.click('Leave owner role');
+  assert.match(t.doc.querySelector('.cf-confirm').textContent, /I've told Sam and Jo/);
+  await t.confirmWith('Leave owner role');
+  assert.equal(t.saved().family.status, 'ended');
+  assert.equal(await t.store.load(), null);
+  assert.match(t.box.textContent, /Log out of all devices/);
+  await t.click('Open claude.ai settings');
+  assert.deepEqual(t.log, ['logoutAll']);
+});
+
+test('legacy owner config migrates on first load', async () => {
+  const claude = fakeClaude({ projects: [{ uuid: P1, name: 'Study' }] });
+  const t = await setup({ cfg: { role: 'owner', ownerName: 'Alex', members: [{ name: 'Sam', projectId: P1 }], browserId: 'b', agreedAt: 't' }, cached: null, claude });
+  const cfg = await t.store.load();
+  assert.equal(cfg.familyId, 'famNew1');
+  assert.equal(cfg.members, undefined);
+  const migrated = claude.families.get('famNew1');
+  assert.deepEqual(migrated.members.map((m) => m.name), ['Sam']);
+  assert.equal(migrated.projects[0].name, 'Study');
+});
+
+test('buttons carry cf-primary / cf-good / cf-warn / cf-danger by action', async () => {
+  const t = await setup();
+  await t.click('Members');
+  assert.ok(t.find('Add member').classList.contains('cf-primary'));
+  assert.ok(t.find('Deactivate', t.row('Sam')).classList.contains('cf-warn'));
+  await t.click('Deactivate', t.row('Sam'));
+  await t.confirmWith('Deactivate');
+  assert.ok(t.find('Reactivate', t.row('Sam')).classList.contains('cf-good'));
+  assert.ok(t.find('Delete', t.row('Sam')).classList.contains('cf-danger'));
+});
+
+test('no setup links to the welcome page', async () => {
+  const t = await setup({ cfg: null, cached: null });
+  await t.click('Start setup');
+  assert.deepEqual(t.log, ['welcome']);
+});

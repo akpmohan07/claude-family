@@ -4,7 +4,7 @@ import { validateNewMember } from '../lib/members.js';
 import { encodeLegacyInvite as encodeInvite } from '../lib/invite.js';
 import { projectLabel, inviteMessage, signedOutRetry } from '../lib/copy.js';
 
-export function renderAddMember(container, { callClaude, ownerName, existing, onAdded }) {
+export function renderAddMember(container, { callClaude, ownerName, existing, onAdded, excludeProjectIds = [] }) {
   const doc = container.ownerDocument;
   const el = (tag, cls, text) => {
     const n = doc.createElement(tag);
@@ -61,32 +61,32 @@ export function renderAddMember(container, { callClaude, ownerName, existing, on
   function stepProject() {
     root.replaceChildren(el('h2', null, `Choose ${projectLabel(name)}`), el('p', 'cf-muted', 'Loading Projects…'));
     attempt(async () => {
-      const taken = new Set(existing.map((m) => m.projectId));
+      const taken = new Set([...existing.map((m) => m.projectId), ...excludeProjectIds]);
       const projects = (await callClaude('cf:listProjects')).filter((p) => !taken.has(p.uuid));
       root.replaceChildren(el('h2', null, `Choose ${projectLabel(name)}`));
       root.append(button(`Create a new space: ${projectLabel(name)}`, () => attempt(async () => {
         const created = await callClaude('cf:createProject', { name: projectLabel(name) });
-        await useProject(created.uuid);
+        await useProject(created.uuid, created.name);
       }, stepProject), true));
       if (projects.length) {
         root.append(el('p', 'cf-muted', 'Or use one of your Projects:'));
-        root.append(row(...projects.map((p) => button(p.name, () => attempt(() => useProject(p.uuid), stepProject)))));
+        root.append(row(...projects.map((p) => button(p.name, () => attempt(() => useProject(p.uuid, p.name), stepProject)))));
       }
       root.append(row(button('Back', stepName)));
     }, stepProject);
   }
 
-  async function useProject(projectId) {
+  async function useProject(projectId, projectName) {
     const error = validateNewMember({ name, projectId }, existing);
     if (error) throw new Error(error);
-    await callClaude('cf:protectSpace', { projectId, memberName: name });
-    const inviteCode = encodeInvite({ ownerName, memberName: name, projectId });
+    await callClaude('cf:protectSpace', { projectId });
+    // The caller records the member in the family data and returns their invite code.
+    const inviteCode = (await onAdded({ name, projectId, projectName, member: { name, projectId } })) ?? encodeInvite({ ownerName, memberName: name, projectId });
     root.replaceChildren(
       el('h2', null, `${projectLabel(name)} is ready`),
       el('p', null, inviteMessage()),
       el('div', 'cf-code', inviteCode),
     );
-    onAdded({ member: { name, projectId }, inviteCode });
   }
 
   stepName();

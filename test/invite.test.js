@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { encodeInvite, decodeInvite, InviteError } from '../src/lib/invite.js';
+import { encodeInvite, encodeLegacyInvite, decodeInvite, InviteError } from '../src/lib/invite.js';
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64');
 
@@ -28,4 +28,8 @@ test('rejects garbage, v:3 and missing fields with InviteError', () => {
   }
   assert.throws(() => decodeInvite(b64({ v: 3, ownerName: 'a', memberName: 'b', projectId: 'p' })),
     (e) => e instanceof InviteError && e.message === 'This invite needs a newer version of Claude Family.');
+});
+
+test('encodeLegacyInvite makes a v1 code', () => {
+  assert.deepEqual(decodeInvite(encodeLegacyInvite({ ownerName: 'Alex', memberName: 'Sam', projectId: 'p1' })), { v: 1, ownerName: 'Alex', memberName: 'Sam', projectId: 'p1' });
 });

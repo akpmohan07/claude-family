@@ -64,24 +64,13 @@ export const scenes = () => [
 // Critical actions: a double check before acting.
 export const listNames = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 
-export const removeConfirm = (m) => ({
-  title: `Remove ${m}?`,
-  points: [
-    `${m} will see a notice in their space that you removed them.`,
-    `${m}'s chats will show in your view again.`,
-    'Their browser stays in member mode until they leave it.',
-  ],
-  check: `I've told ${m}.`,
-  action: 'Remove',
-});
-
 export const leaveOwnerConfirm = (names) => ({
   title: 'Leave owner role?',
   points: names.length
     ? [
       `${listNames(names)} will each see a notice in their space that you ended Claude Family.`,
       'Their chats will no longer be hidden from you.',
-      "Then claude.ai Settings opens so you can log out of all devices. That signs out every browser on this account, including yours. Members need your sign-in code to come back.",
+      "Then, when you're ready, log out of all devices. That signs out every browser on this account, including yours. Members need your sign-in code to come back.",
     ]
     : ['Claude Family stops on this browser.'],
   check: names.length ? `I've told ${listNames(names)}.` : 'I understand.',
@@ -95,19 +84,79 @@ export const leaveMemberConfirm = (o) => ({
   action: 'Leave member mode',
 });
 
-export const endedNote = (o) => `${o} ended Claude Family. Chats here are no longer hidden from ${o}.`;
-export const removedNote = (o, m) => `${o} removed ${m} from Claude Family. Chats here are no longer hidden from ${o}.`;
-export const leftNote = (m) => `${m} left member mode.`;
-
 export const leaveOwnerDone = () => ({
   title: 'Last step: log out of all devices',
-  body: 'Your members have been told. On the claude.ai Settings tab that opened, click "Log out of all devices". That signs everyone out, including you.',
+  body: 'Members see that the family ended the next time Claude loads for them. When you\'re ready, open claude.ai Settings and click "Log out of all devices". That signs everyone out, including you.',
   open: 'Open claude.ai settings',
 });
 
 // Member view notices.
-export const memberNotice = (status, o) => (status === 'removed'
-  ? `${o} removed you from Claude Family. Your chats here are no longer hidden from ${o}.`
-  : `${o} ended Claude Family. Your chats here are no longer hidden from ${o}.`);
 export const signedOutNotice = (o) => `Signed out. Ask ${o} to type the sign-in code, or leave member mode.`;
 export const openSettingsLabel = () => 'Leave member mode';
+
+// Console: deactivate (undoable) and delete (not) for members, shared Projects and access.
+export const memberDeactivateConfirm = (m) => ({
+  title: `Deactivate ${m}?`,
+  points: [`${m} can't open any Project until you reactivate them.`, `${m}'s chats show in your view again.`],
+  check: `I've told ${m}.`,
+  action: 'Deactivate',
+});
+export const memberDeleteConfirm = (m) => ({
+  title: `Delete ${m}?`,
+  points: [`${m} leaves the family and every Project's access.`, 'Their Projects and chats stay on claude.ai.', "This can't be undone. Adding them again needs a new invite code."],
+  check: `I've told ${m}.`,
+  action: 'Delete',
+});
+export const projectDeactivateConfirm = (p) => ({
+  title: `Deactivate ${p}?`,
+  points: ['No member can open it until you reactivate it.', 'Its chats show in your view again.'],
+  check: "I've told the members who use it.",
+  action: 'Deactivate',
+});
+export const projectDeleteConfirm = (p) => ({
+  title: `Delete ${p} from Claude Family?`,
+  points: ['It stops being shared. The Project and its chats stay on claude.ai.', "This can't be undone."],
+  check: 'I understand.',
+  action: 'Delete',
+});
+export const accessDeactivateConfirm = (m, p) => ({
+  title: `Pause ${m}'s access to ${p}?`,
+  points: [`${m} can't open ${p} until you reactivate it.`],
+  check: `I've told ${m}.`,
+  action: 'Deactivate',
+});
+export const accessDeleteConfirm = (m, p) => ({
+  title: `Remove ${m}'s access to ${p}?`,
+  points: [`${m} loses ${p}. You can give access again later.`],
+  check: `I've told ${m}.`,
+  action: 'Delete',
+});
+export const familyMissing = () => ({
+  title: 'Family data is missing',
+  body: "The Claude Family Project isn't on claude.ai any more. This browser still has a copy.",
+  restore: 'Restore from this browser',
+  note: 'Members need a new invite code after a restore.',
+});
+
+// Activity, as the Owner reads it. names: { member(id), project(id) } with fallbacks to the event note.
+export function ownerEventText(e, names) {
+  const m = e.refs.memberId ? names.member(e.refs.memberId) ?? e.note ?? 'A member' : '';
+  const p = e.refs.projectId ? names.project(e.refs.projectId) ?? e.note ?? 'a Project' : '';
+  const text = {
+    'family.created': 'Family created',
+    'family.ended': 'Family ended',
+    'member.added': `${m} added`,
+    'member.deactivated': `${m} deactivated`,
+    'member.reactivated': `${m} reactivated`,
+    'member.deleted': `${m} deleted`,
+    'project.shared': `${p} shared`,
+    'project.deactivated': `${p} deactivated`,
+    'project.reactivated': `${p} reactivated`,
+    'project.deleted': `${p} removed from Claude Family`,
+    'access.granted': `${m} can open ${p}`,
+    'access.deactivated': `${m}'s access to ${p} paused`,
+    'access.reactivated': `${m}'s access to ${p} resumed`,
+    'access.deleted': `${m}'s access to ${p} removed`,
+  }[e.action];
+  return text ?? e.action;
+}

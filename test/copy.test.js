@@ -31,7 +31,7 @@ test('labels, sidebar and notes use the exact spec copy', () => {
   assert.equal(copy.inviteIntro('Alex'), 'Alex invited you to your own space.');
   assert.equal(copy.inviteMessage(), 'Install Claude Family before opening Claude, then paste this code.');
   assert.equal(copy.signInHint('Alex'), 'Alex will type the sign-in code from their email.');
-  assert.equal(copy.removeConfirm('Jo').title, 'Remove Jo?');
+  assert.equal(copy.memberDeleteConfirm('Jo').title, 'Delete Jo?');
   assert.equal(copy.startupFailed(), "Claude Family couldn't load. Reload the page.");
   assert.equal(copy.signedOutRetry(), 'Sign in to claude.ai in this browser, then press Retry.');
 });
@@ -61,11 +61,34 @@ test('agreements and scenes match the spec', () => {
 test('every copy function returns non-empty strings for Tamil names', () => {
   const m = 'செல்வி', o = 'குமார்';
   const values = [copy.pause(m), copy.projectLabel(m), copy.projectTooltip(m), copy.sidebar(m, o), copy.memoryNote(o),
-    copy.leaveMemberConfirm(o), copy.inviteIntro(o), copy.signInHint(o), copy.removeConfirm(m), copy.leaveOwnerConfirm([m]),
-    copy.endedNote(o), copy.removedNote(o, m), copy.leftNote(m), copy.memberNotice('ended', o), copy.signedOutNotice(o)];
+    copy.leaveMemberConfirm(o), copy.inviteIntro(o), copy.signInHint(o), copy.memberDeleteConfirm(m), copy.leaveOwnerConfirm([m]),
+    copy.memberDeactivateConfirm(m), copy.accessDeactivateConfirm(m, m), copy.pausedNotice(), copy.endedNotice(), copy.signedOutNotice(o)];
   for (const v of values) {
     const strings = typeof v === 'string' ? [v] : Object.values(v).flat();
     for (const s of strings) assert.ok(typeof s === 'string' && s.length > 0);
   }
   assert.ok(copy.pause(m).title.includes(m));
+});
+
+test('console confirms name the action and what the Owner must have done', () => {
+  const all = [copy.memberDeactivateConfirm('Sam'), copy.memberDeleteConfirm('Sam'), copy.projectDeactivateConfirm('Trip'), copy.projectDeleteConfirm('Trip'), copy.accessDeactivateConfirm('Sam', 'Trip'), copy.accessDeleteConfirm('Sam', 'Trip')];
+  assert.deepEqual(all.map((c) => c.action), ['Deactivate', 'Delete', 'Deactivate', 'Delete', 'Deactivate', 'Delete']);
+  for (const c of all) assert.ok(c.title && c.points.length && c.check);
+  assert.equal(copy.familyMissing().restore, 'Restore from this browser');
+});
+
+test('ownerEventText words every action, falling back to the event note for deleted things', () => {
+  const names = { member: (id) => ({ 'm-1': 'Sam' })[id], project: (id) => ({ p1: 'Trip' })[id] };
+  const ev = (action, refs = {}, note) => ({ action, refs, note });
+  const cases = [
+    [ev('family.created'), 'Family created'], [ev('family.ended'), 'Family ended'],
+    [ev('member.added', { memberId: 'm-1' }), 'Sam added'], [ev('member.deactivated', { memberId: 'm-1' }), 'Sam deactivated'],
+    [ev('member.reactivated', { memberId: 'm-1' }), 'Sam reactivated'], [ev('member.deleted', { memberId: 'm-9' }, 'Jo'), 'Jo deleted'],
+    [ev('project.shared', { projectId: 'p1' }), 'Trip shared'], [ev('project.deactivated', { projectId: 'p1' }), 'Trip deactivated'],
+    [ev('project.reactivated', { projectId: 'p1' }), 'Trip reactivated'], [ev('project.deleted', { projectId: 'p9' }, 'Old'), 'Old removed from Claude Family'],
+    [ev('access.granted', { memberId: 'm-1', projectId: 'p1' }), 'Sam can open Trip'], [ev('access.deactivated', { memberId: 'm-1', projectId: 'p1' }), "Sam's access to Trip paused"],
+    [ev('access.reactivated', { memberId: 'm-1', projectId: 'p1' }), "Sam's access to Trip resumed"], [ev('access.deleted', { memberId: 'm-9', projectId: 'p9' }), "A member's access to a Project removed"],
+    [ev('space.opened'), 'space.opened'],
+  ];
+  for (const [e, text] of cases) assert.equal(copy.ownerEventText(e, names), text);
 });

@@ -1,13 +1,14 @@
 import '../../src/ui/theme.css';
 import '../../src/ui/explainer.css';
 import '../../src/ui/welcome.css';
-import { renderSettings } from '../../src/ui/settings.js';
+import '../../src/ui/console/console.css';
+import { renderConsole } from '../../src/ui/console/index.js';
 import { createStore } from '../../src/lib/storage.js';
 import { callClaude } from '../../src/lib/relay.js';
 import { requestSignOut } from '../../src/lib/signout.js';
 
 const store = createStore(chrome.storage.local);
-renderSettings(document.getElementById('box'), {
+renderConsole(document.getElementById('box'), {
   store,
   callClaude: (type, payload) => callClaude(chrome, type, payload),
   requestSignOut: () => requestSignOut(chrome, store),
