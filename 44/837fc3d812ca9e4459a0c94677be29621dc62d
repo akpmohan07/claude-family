@@ -1,0 +1,27 @@
+entrypoints/options/main.js
+  s_aea5366d221ed6::t_6d77823fd01a9c 17
+src/lib/copy.js
+  s_aea5366d221ed6::t_40374b8d20958e 163-178
+src/ui/console/console.css
+  s_aea5366d221ed6::t_582e868ea2d3c9 39
+src/ui/console/member.js
+  s_aea5366d221ed6::t_72a59974177a0c 1-7,9-87
+test/console-member.test.js
+  s_aea5366d221ed6::t_52c11941f78a89 1-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "44837fc3d812ca9e4459a0c94677be29621dc62d",
+  "prompts": {},
+  "sessions": {
+    "s_aea5366d221ed6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "664a3fc9-3fee-49af-9ff9-8fde4ab58b54",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
