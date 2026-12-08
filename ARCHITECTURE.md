@@ -31,11 +31,11 @@ entrypoints/
   claude.content.js        claude.ai, isolated world → src/content.js (relay, sign-out, Owner/Member view)
   claude-nav.content.js    claude.ai, page world → src/main-world.js (reports pushState as cf:navigate)
   welcome/                 onboarding page (welcome.html)
-  options/                 settings page (options.html)
+  options/                 options console (options.html): Owner and Member
 src/
   lib/    pure logic and claude.ai access: api, relay, storage, flow, invite, paths, cache, copy, signout
   page/   what runs on claude.ai: owner view, member view, pause, rules (stylesheet hiding), locks
-  ui/     extension-page UI: settings, add-member, explainer, confirm dialog, themes
+  ui/     extension-page UI: console/ (shell, owner, member, family-service), add-member, explainer, confirm dialog, themes
 test/     Vitest unit tests (jsdom built per test in test/helpers/dom.js)
 e2e/      Playwright: loads .output/chrome-mv3 into Chromium
 ```
@@ -51,6 +51,15 @@ e2e/      Playwright: loads .output/chrome-mv3 into Chromium
   `data-testid`, ARIA and `href`, never generated class names.
 - **Owner view** fails open (claude.ai keeps working if the extension can't start); **Member view**
   fails closed (the page stays covered).
+- **Family data** ([`docs/schema/`](docs/schema/README.md)): one `owner.json` knowledge file in a
+  "Claude Family" data Project. `src/lib/family.js` is the pure model (every change returns a new
+  document and logs an activity event); `src/lib/family-store.js` reads the newest valid copy and
+  writes by create-then-delete; only the options console writes (`ui/console/family-service.js`
+  re-reads before each change). Every browser caches its last copy in `chrome.storage.local`; the
+  content script refreshes it on load and every 60 s (`src/lib/family-sync.js`) and reloads the page
+  when what the view depends on changes.
+- **Member access** = member, shared Project and that access all `active`, and the family `active`.
+  Otherwise the member view shows a full-page cover (paused / ended) with Leave member mode.
 - **Sign-out** is verified: the extension opens `/logout`, clicks Log out only when it set a
   pending flag, and confirms the session is gone.
 

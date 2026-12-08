@@ -17,6 +17,9 @@ export function createFamilyService({ callClaude, store, familyId, ctx = liveCtx
       return id;
     },
     doc: () => current,
+    useCached(doc) {
+      current = doc;
+    },
     async load() {
       current = id ? await callClaude('cf:readFamily', { familyId: id }) : null;
       if (current) await store.setFamily(current);

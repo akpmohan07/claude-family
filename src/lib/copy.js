@@ -176,3 +176,4 @@ export function memberEventText(e, names) {
   return text ?? ownerEventText(e, { member: () => 'You', project: names.project });
 }
 export const memberProjectsIntro = () => 'The Owner has agreed not to open these without asking you.';
+export const offlineNotice = (signedOut) => `Showing this browser's copy: ${signedOut ? 'sign in to claude.ai in this browser' : "claude.ai couldn't be reached"}, then reload to make changes.`;

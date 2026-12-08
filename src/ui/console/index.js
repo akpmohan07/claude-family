@@ -18,23 +18,39 @@ export async function renderConsole(box, deps) {
 
   const service = createFamilyService({ callClaude, store, familyId: config.familyId, ctx });
   const message = (title, body, ...actions) => box.replaceChildren(el('div', 'cf-done', el('h1', null, title), el('p', null, body), el('div', 'cf-row', actions)));
+  let notice = null;
   try {
     if (!config.familyId) {
       // Set up before family data: build owner.json from this browser's member list.
       const names = new Map((await callClaude('cf:listProjects')).map((p) => [p.uuid, p.name]));
       await service.create(migrateOwner(config.members ?? [], config.ownerName, names, ctx()));
       await store.save({ ...config, familyId: service.familyId, members: undefined });
-    } else if (!(await service.load())) {
-      const cached = await store.getFamily();
-      if (!cached) return message("Couldn't read the family data", copy.signedOutRetry(), button('Retry', () => renderConsole(box, deps), 'primary'));
-      const m = copy.familyMissing();
-      return message(m.title, `${m.body} ${m.note}`, button(m.restore, async () => {
-        await service.restore();
-        await renderConsole(box, deps);
-      }, 'primary'));
+    } else {
+      let loaded = null;
+      let failure = null;
+      try {
+        loaded = await service.load();
+      } catch (e) {
+        failure = e;
+      }
+      if (!loaded) {
+        const cached = await store.getFamily();
+        if (failure && cached) {
+          service.useCached(cached); // claude.ai unreachable: show this browser's copy
+          notice = copy.offlineNotice(failure.signedOut);
+        } else if (failure || !cached) {
+          return message("Couldn't read the family data", failure?.signedOut || !failure ? copy.signedOutRetry() : failure.message, button('Retry', () => renderConsole(box, deps), 'primary'));
+        } else {
+          const m = copy.familyMissing();
+          return message(m.title, `${m.body} ${m.note}`, button(m.restore, async () => {
+            await service.restore();
+            await renderConsole(box, deps);
+          }, 'primary'));
+        }
+      }
     }
   } catch (e) {
     return message("Couldn't reach claude.ai", e.signedOut ? copy.signedOutRetry() : e.message, button('Retry', () => renderConsole(box, deps), 'primary'));
   }
-  return renderOwnerConsole(box, { ...deps, config: await store.load(), service });
+  return renderOwnerConsole(box, { ...deps, config: await store.load(), service, notice });
 }

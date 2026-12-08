@@ -223,3 +223,11 @@ test('no setup links to the welcome page', async () => {
   await t.click('Start setup');
   assert.deepEqual(t.log, ['welcome']);
 });
+
+test('claude.ai unreachable: the console shows this browser\'s copy with a notice', async () => {
+  const offline = { call: async (type) => { if (type === 'cf:readFamily') throw Object.assign(new Error('Sign in'), { signedOut: true }); return null; }, families: new Map(), log: [] };
+  const t = await setup({ claude: offline });
+  assert.match(t.box.textContent, /Showing this browser's copy/);
+  await t.click('Members');
+  assert.ok(t.row('Sam'));
+});

@@ -1,7 +1,7 @@
 // Console layout: left nav, one section at a time. The open section is kept in location.hash.
 import { h } from './dom.js';
 
-export function renderShell(box, { title, subtitle, footer, sections }) {
+export function renderShell(box, { title, subtitle, footer, sections, notice = null }) {
   const doc = box.ownerDocument;
   const { el } = h(doc);
   const nav = el('nav', 'cf-nav', el('div', 'cf-nav-brand', title, el('small', null, subtitle)));
@@ -10,7 +10,7 @@ export function renderShell(box, { title, subtitle, footer, sections }) {
   const show = (id) => {
     const s = sections.find((x) => x.id === id) ?? sections[0];
     for (const [sid, a] of links) a.classList.toggle('cf-on', sid === s.id);
-    main.replaceChildren();
+    main.replaceChildren(...(notice ? [el('p', 'cf-note', notice)] : []));
     s.render(main);
     try {
       doc.defaultView.history.replaceState(null, '', `#${s.id}`);

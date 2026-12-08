@@ -9,7 +9,7 @@ import { renderAddMember } from '../add-member.js';
 import { renderShell } from './shell.js';
 import { h, day, when } from './dom.js';
 
-export function renderOwnerConsole(box, { config, service, store, callClaude, openLogoutAll, ctx }) {
+export function renderOwnerConsole(box, { config, service, store, callClaude, openLogoutAll, ctx, notice = null }) {
   const doc = box.ownerDocument;
   const { el, button, pill, chip } = h(doc);
   const ask = (c) => askConfirm(doc, c);
@@ -196,6 +196,7 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
     title: 'Claude Family',
     subtitle: `Owner · ${config.ownerName}`,
     footer: 'Changes reach members within a minute.',
+    notice,
     sections: [
       { id: 'overview', label: 'Overview', render: overview },
       { id: 'members', label: 'Members', render: members },
