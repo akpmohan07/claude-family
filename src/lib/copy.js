@@ -138,6 +138,7 @@ export const familyMissing = () => ({
   note: 'Members find the new copy by themselves the next time Claude loads for them.',
   fileBody: 'The family settings file in the Claude Family Project is missing or damaged. This browser still has a copy.',
 });
+export const familyExistsHint = () => 'Use it to manage its members and Projects from the settings page.';
 export const familyUnreadable = () => "The family settings file is missing and this browser has no copy. Check the Claude Family Project on claude.ai.";
 
 // Activity, as the Owner reads it. names: { member(id), project(id) } with fallbacks to the event note.

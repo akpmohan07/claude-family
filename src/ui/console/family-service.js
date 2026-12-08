@@ -34,7 +34,9 @@ export function createFamilyService({ callClaude, store, familyId, ctx = liveCtx
     async create(docOrOwnerName) {
       const found = await callClaude('cf:findFamily');
       const there = found ? await callClaude('cf:readFamily', { familyId: found }) : null;
-      if (there?.family.status === 'active') throw new Error('A Claude Family already exists on this account. Reload this page to use it.');
+      if (there?.family.status === 'active') {
+        throw Object.assign(new Error('Claude Family is already set up on this account.'), { code: 'family-exists', familyId: found });
+      }
       id = found ?? (await callClaude('cf:createFamily'));
       return write(typeof docOrOwnerName === 'string' ? newFamily(docOrOwnerName, ctx()) : docOrOwnerName);
     },

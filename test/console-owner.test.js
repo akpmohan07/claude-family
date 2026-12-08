@@ -280,5 +280,5 @@ test('create reuses an empty or ended Claude Family Project and refuses when an 
   assert.equal(svc2.familyId, 'fam1');
   assert.equal(ended.families.get('fam1').family.status, 'active');
   const active = fakeClaude({ findFamily: 'fam1', doc });
-  await assert.rejects(createFamilyService({ callClaude: active.call, store, ctx }).create('Alex'), /already/);
+  await assert.rejects(createFamilyService({ callClaude: active.call, store, ctx }).create('Alex'), (e) => e.code === 'family-exists' && e.familyId === 'fam1');
 });

@@ -228,6 +228,16 @@ function render() {
     box.replaceChildren(el('h1', {}, 'Family members'), el('p', { class: 'cf-muted' }, 'Setting up your family on claude.ai…'), error);
     ensureFamily().catch((e) => {
       error.textContent = e?.signedOut ? copy.signedOutRetry() : e.message;
+      if (e?.code === 'family-exists') {
+        // One family per account: this browser becomes its Owner and manages it from the options page.
+        box.append(el('p', { class: 'cf-muted' }, copy.familyExistsHint()), el('div', { class: 'cf-row' }, backButton(), button('Use this family', async () => {
+          await go({ type: 'familyCreated', familyId: e.familyId });
+          await saveOwner();
+          await store.setFlow(null);
+          await openSettingsTab();
+        }, true)));
+        return;
+      }
       box.append(el('div', { class: 'cf-row' }, backButton(), button('Retry', render, true)));
     });
     return;
