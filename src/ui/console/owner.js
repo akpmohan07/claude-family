@@ -82,16 +82,39 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
       const projects = fam().projects.filter((p) => p.access.some((a) => a.memberId === m.id))
         .map((p) => chip(p.name, p.status !== 'active' || p.access.find((a) => a.memberId === m.id).status !== 'active'));
       const code = el('tr', 'cf-code-row');
+      const pick = el('tr', 'cf-code-row');
+      // Give this member a Project: one already shared, or one of the Owner's own (shared first).
+      const addProject = button('Add project', async () => {
+        if (pick.childElementCount) return pick.replaceChildren();
+        const td = el('td', 'cf-add-project', el('p', 'cf-muted', 'Loading Projects…'));
+        td.colSpan = 5;
+        pick.replaceChildren(td);
+        try {
+          const shared = fam().projects.filter((p) => p.status === 'active' && !p.access.some((a) => a.memberId === m.id));
+          const sharedIds = new Set(fam().projects.map((p) => p.projectId));
+          const own = (await callClaude('cf:listProjects')).filter((p) => !sharedIds.has(p.uuid) && p.uuid !== service.familyId && p.name !== FAMILY_PROJECT_NAME);
+          td.replaceChildren(
+            ...(shared.length ? [el('p', 'cf-muted', 'Shared projects:'), el('div', 'cf-row', shared.map((p) => button(p.name, () => act((d, c) => F.grantAccess(d, m.id, p.projectId, c), again))))] : []),
+            ...(own.length ? [el('p', 'cf-muted', 'Or share one of your Projects:'), el('div', 'cf-row', own.map((p) => button(p.name, async () => {
+              await callClaude('cf:protectSpace', { projectId: p.uuid });
+              await act((d, c) => F.grantAccess(F.shareProject(d, { projectId: p.uuid, name: p.name }, c), m.id, p.uuid, c), again);
+            })))] : []),
+            ...(shared.length || own.length ? [] : [el('p', 'cf-muted', 'No other Projects to add.')]),
+          );
+        } catch (e) {
+          td.replaceChildren(el('p', 'cf-error', e.message));
+        }
+      });
       const actions = m.status === 'active'
         ? [button('Invite code', (e) => {
           const showing = code.childElementCount > 0;
           code.replaceChildren(...(showing ? [] : [el('td', null, el('div', 'cf-code', encodeInvite({ familyId: service.familyId, memberId: m.id, ownerName: config.ownerName, memberName: m.name })), el('p', 'cf-muted', copy.inviteMessage()))]));
           if (!showing) code.firstChild.colSpan = 5;
           e.currentTarget.textContent = showing ? 'Invite code' : 'Hide code';
-        }), button('Deactivate', () => confirmThen(copy.memberDeactivateConfirm(m.name), (d, c) => F.setMemberStatus(d, m.id, 'deactivated', c), again), 'warn')]
+        }), addProject, button('Deactivate', () => confirmThen(copy.memberDeactivateConfirm(m.name), (d, c) => F.setMemberStatus(d, m.id, 'deactivated', c), again), 'warn')]
         : [button('Reactivate', () => act((d, c) => F.setMemberStatus(d, m.id, 'active', c), again), 'good'),
           button('Delete', () => confirmThen(copy.memberDeleteConfirm(m.name), (d, c) => F.deleteMember(d, m.id, c), again), 'danger')];
-      table.append(el('tr', null, el('td', null, m.name), el('td', null, status(m.status)), el('td', null, projects), el('td', null, day(m.addedAt)), el('td', 'cf-actions', actions)), code);
+      table.append(el('tr', null, el('td', null, m.name), el('td', null, status(m.status)), el('td', null, projects), el('td', null, day(m.addedAt)), el('td', 'cf-actions', actions)), code, pick);
     }
     main.append(header('Members', "Who's in the family and which Projects they can open.", add), errorLine, adder, table);
   }

@@ -282,3 +282,21 @@ test('create reuses an empty or ended Claude Family Project and refuses when an 
   const active = fakeClaude({ findFamily: 'fam1', doc });
   await assert.rejects(createFamilyService({ callClaude: active.call, store, ctx }).create('Alex'), (e) => e.code === 'family-exists' && e.familyId === 'fam1');
 });
+
+test('Members: Add project gives a member an already-shared Project or shares a new one for them', async () => {
+  const t = await setup();
+  await t.click('Members');
+  await t.click('Add project', t.row('Jo'));
+  const panel = t.box.querySelector('.cf-add-project');
+  assert.ok(panel);
+  assert.equal(t.find('Family trip', panel), undefined, 'Jo already has Family trip');
+  assert.equal(t.find('Claude Family', panel), undefined, 'never the data Project');
+  await t.click("Sam's space", panel);
+  assert.ok(t.saved().projects.find((p) => p.projectId === P2).access.some((a) => a.memberId === t.jo));
+  await t.click('Add project', t.row('Jo'));
+  await t.click('Recipes', t.box.querySelector('.cf-add-project'));
+  const recipes = t.saved().projects.find((p) => p.projectId === P3);
+  assert.equal(recipes.name, 'Recipes');
+  assert.ok(recipes.access.some((a) => a.memberId === t.jo));
+  assert.ok(t.fake.log.includes('cf:protectSpace'));
+});
