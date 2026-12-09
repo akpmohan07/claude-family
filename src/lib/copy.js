@@ -62,7 +62,7 @@ export const termsNotice = () => ({
 // "Before you share your account": what can actually go wrong, so the Owner decides with the facts.
 export const ownerRisks = () => [
   { title: "Anthropic's terms", body: 'Sharing one account may break the Consumer Terms and risk suspension.', linkText: 'Read the terms', href: CONSUMER_TERMS_URL },
-  { title: 'Not a lock', body: 'Anyone signed in can see all chats, by opening the Claude app, using another browser, or turning off this extension.' },
+  { title: 'Not a lock', body: 'Anyone signed in can see all chats, for example by turning off this extension, or in the Claude app or any browser signed in to this account.' },
   { title: 'Shared connectors and memory', body: 'Gmail, Drive and memory apply to the whole account. A member can reach them by asking Claude in their chat.' },
   { title: 'Full account access', body: 'Anyone signed in can reach settings and billing, through the Claude app or another browser.' },
 ];

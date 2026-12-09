@@ -49,7 +49,7 @@ test('risks only, each saying how it can happen, then a line pointing to the exp
   const t = setup();
   assert.equal(t.box.querySelector('.cf-risk-helps'), null);
   assert.match(t.box.querySelector('.cf-risks-bridge').textContent, /Next, see what Family Spaces does/);
-  assert.match(ownerRisks()[1].body, /Claude app|another browser|turning off/);
+  assert.match(ownerRisks()[1].body, /turning off this extension/);
   assert.match(ownerRisks()[2].body, /asking Claude/);
   const words = ownerRisks().map((r) => `${r.title} ${r.body}`).join(' ').split(/\s+/).length;
   assert.ok(words < 90, `short: ${words} words`);
