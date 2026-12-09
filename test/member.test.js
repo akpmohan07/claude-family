@@ -414,6 +414,7 @@ test('Sync now skips the gate: family data and chat lists are read at once', asy
     assert.equal(synced, 1);
     assert.ok(lists > before);
     assert.match(t.doc.querySelector('#cf-account-menu button').textContent, /Synced/);
+    assert.equal(t.doc.querySelector('.cf-toast').textContent, "You're up to date.");
   } finally {
     t.handle.stop();
   }
@@ -435,6 +436,27 @@ test('the read-only panel and the restore use the Owner\'s custom rules', async 
     t.doc.getElementById('save').click();
     await tick(30);
     assert.equal(prompt, '<claude-family-instruction>\nBe kind.\n</claude-family-instruction>\n\nMy notes');
+  } finally {
+    t.handle.stop();
+  }
+});
+
+test('Sync now is disabled while it runs, so extra clicks do nothing', async () => {
+  let release;
+  let synced = 0;
+  const t = await startAt('/project/p1', {}, { onSync: () => { synced++; return new Promise((r) => (release = r)); } });
+  try {
+    t.doc.getElementById('cf-account').click();
+    const sync = t.doc.querySelector('#cf-account-menu button');
+    sync.click();
+    await tick(1);
+    assert.equal(sync.disabled, true);
+    assert.ok(sync.classList.contains('cf-busy'));
+    sync.click();
+    assert.equal(synced, 1);
+    release();
+    await tick(10);
+    assert.equal(sync.disabled, false);
   } finally {
     t.handle.stop();
   }
