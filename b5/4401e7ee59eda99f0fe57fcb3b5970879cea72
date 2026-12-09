@@ -1,0 +1,24 @@
+site/style.css
+  s_e30495d3b86a2e::t_2bcbeb1b654631 3-4,6-14,18-21,25-28,32-39,41-46,48,50-59,61-69,71-78,80-86,88-96,98-106,108-116,118-125,127-143,145-146
+  s_e30495d3b86a2e::t_7efc90e925359e 147
+site/index.html
+  s_e30495d3b86a2e::t_f9ad548c05b5a5 22-23,35-54,58,61-65,70,73,78-87,92,94-102,106,118,120,122
+site/install.js
+  s_e30495d3b86a2e::t_b767f4f3cf83c5 44-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b54401e7ee59eda99f0fe57fcb3b5970879cea72",
+  "prompts": {},
+  "sessions": {
+    "s_e30495d3b86a2e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3637dee5-0242-4e77-a1f5-59ef08c73ee9",
+        "model": "unknown"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
