@@ -75,5 +75,11 @@ export async function main({
   }
 
   const startMember = await loadMember();
-  await startMember({ config, family, store, gate: createGate(chromeApi.storage.local, 'chats'), getApi, win, doc, nav, openSettings: (section) => chromeApi.runtime.sendMessage({ type: 'cf:openSettings', section }) });
+  const onSync = async () => {
+    if (!config.familyId) return;
+    const api = await getApi();
+    const next = await syncFamily({ api, orgId: await api.getOrgId(), store, familyId: config.familyId });
+    if (viewKey(next, config) !== viewKey(family, config)) win.location.reload();
+  };
+  await startMember({ config, family, store, onSync, gate: createGate(chromeApi.storage.local, 'chats'), getApi, win, doc, nav, openSettings: (section) => chromeApi.runtime.sendMessage({ type: 'cf:openSettings', section }) });
 }

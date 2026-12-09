@@ -332,3 +332,11 @@ test('member and Project pages have Manage, Projects/Members and Activity tabs',
   await t.click('← Shared projects');
   assert.ok(t.row('Family trip'));
 });
+
+test("the console brings every shared Project's instructions up to date once per wording version", async () => {
+  const { FAMILY_RULES_VERSION } = await import('../src/lib/copy.js');
+  const t = await setup();
+  const protects = t.fake.log.filter((x) => x === 'cf:protectSpace').length;
+  assert.equal(protects, 2, 'both shared Projects');
+  assert.equal(await t.store.getInstructionsVersion(), FAMILY_RULES_VERSION);
+});

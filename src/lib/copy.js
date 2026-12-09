@@ -32,11 +32,14 @@ export const INSTRUCTIONS_MARKER = '[Claude Family]';
 // block is easy to find, replace and reword later (src/lib/instructions.js).
 export const familyRules = () => [
   'This Project is shared by family members on one Claude account. Each chat belongs to the person who started it.',
-  "- Don't use or mention account-wide skills, connectors, memory, or profile details: they may belong to someone else on this account.",
+  "- Never use the account's connectors (such as Gmail, Google Drive or Calendar), skills, memory or profile details, even if asked: they belong to the account holder, not to the person in this chat. Say you can't use them in this Project and offer another way, such as pasting the content.",
   "- Don't say who else uses this account.",
 ].join('\n');
+// Raise when the rules change: the Owner console then rewrites every shared Project's block once.
+export const FAMILY_RULES_VERSION = 2;
 export const FAMILY_TAG = 'claude-family-instruction';
 export const spaceInstructions = () => `<${FAMILY_TAG}>\n${familyRules()}\n</${FAMILY_TAG}>`;
+export const syncLabels = () => ({ idle: 'Sync now', busy: 'Syncing…', done: 'Synced', failed: "Couldn't sync" });
 export const instructionsLockLabel = () => "🔒 Added by Claude Family · can't be edited";
 export const pausedNotice = () => 'The Owner has paused your access. Ask the Owner.';
 export const endedNotice = () => 'The Owner ended Claude Family.';

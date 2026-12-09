@@ -27,7 +27,7 @@ const targetOf = (a) => {
   }
 };
 
-export async function startMember({ config, family = null, store = null, getApi, win, doc, nav, openSettings = () => {}, gate = openGate, ensureDelayMs = 1500, pollMs = 500, retryDelaysMs = [300, 700, 1500] }) {
+export async function startMember({ config, family = null, store = null, getApi, win, doc, nav, openSettings = () => {}, onSync = async () => {}, gate = openGate, ensureDelayMs = 1500, pollMs = 500, retryDelaysMs = [300, 700, 1500] }) {
   const { ownerName } = config;
   const stopped = { stop() {} };
   doc.documentElement.classList.add('cf-member');
@@ -183,7 +183,15 @@ export async function startMember({ config, family = null, store = null, getApi,
     for (const b of doc.querySelectorAll('button')) {
       if (b.textContent.trim() === 'New project') hideHard(b);
     }
-    renderAccountChip(doc, { memberName: config.memberName, onOpen: openSettings });
+    renderAccountChip(doc, {
+      memberName: config.memberName,
+      onOpen: openSettings,
+      onSync: async () => {
+        await onSync(); // family data (reloads the page if their access changed)
+        await cache.refresh(); // chat lists, regardless of the gate
+        apply();
+      },
+    });
   };
 
   const ownChat = async (id) => {

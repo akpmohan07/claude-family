@@ -62,6 +62,12 @@ export function createStore(area) {
     async setFamily(doc) {
       await area.set({ family: doc });
     },
+    async getInstructionsVersion() {
+      return (await area.get('instructionsVersion')).instructionsVersion ?? 0;
+    },
+    async setInstructionsVersion(v) {
+      await area.set({ instructionsVersion: v });
+    },
     // Chat IDs per Project, so a page load inside the 5-minute gate needn't re-fetch chat lists.
     async getChatIds(projectId) {
       return (await area.get('chatIds')).chatIds?.[projectId] ?? null;

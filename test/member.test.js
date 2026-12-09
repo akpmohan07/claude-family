@@ -216,11 +216,11 @@ test('the account button opens a menu with Settings and Leave member mode', asyn
     assert.equal(chip.querySelector('.cf-avatar').textContent, 'S');
     chip.click();
     const items = [...t.doc.querySelectorAll('#cf-account-menu button')];
-    assert.deepEqual(items.map((b) => b.textContent), ['Settings', 'Leave member mode']);
-    items[1].click();
+    assert.deepEqual(items.map((b) => b.textContent), ['Sync now', 'Settings', 'Leave member mode']);
+    items[2].click();
     assert.deepEqual(opened, ['settings']);
     chip.click();
-    t.doc.querySelector('#cf-account-menu button').click();
+    t.doc.querySelectorAll('#cf-account-menu button')[1].click();
     assert.deepEqual(opened, ['settings', null]);
   } finally {
     t.handle.stop();
@@ -397,6 +397,23 @@ test('the New project button and project pins are hidden for members', async () 
     await tick(20);
     assert.ok(t.doc.getElementById('np').classList.contains('cf-hidden'));
     assert.match(t.doc.getElementById('cf-rules').textContent, /button\[aria-label\^="Pin project"\]/);
+  } finally {
+    t.handle.stop();
+  }
+});
+
+test('Sync now skips the gate: family data and chat lists are read at once', async () => {
+  let synced = 0;
+  let lists = 0;
+  const t = await startAt('/project/p1', { listProjectChats: async () => (lists++, chats) }, { gate: { pass: async () => false }, onSync: async () => { synced++; } });
+  try {
+    const before = lists;
+    t.doc.getElementById('cf-account').click();
+    t.doc.querySelector('#cf-account-menu button').click();
+    await tick(20);
+    assert.equal(synced, 1);
+    assert.ok(lists > before);
+    assert.match(t.doc.querySelector('#cf-account-menu button').textContent, /Synced/);
   } finally {
     t.handle.stop();
   }

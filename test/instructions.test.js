@@ -34,3 +34,10 @@ test('withoutFamilyBlock leaves only the member\'s own text', () => {
   assert.equal(withoutFamilyBlock("[Claude Family] old\n- line\n\nMy notes"), 'My notes');
   assert.equal(withoutFamilyBlock(BLOCK), '');
 });
+
+test('the rules forbid connectors such as Gmail even when asked', async () => {
+  const { familyRules } = await import('../src/lib/copy.js');
+  assert.match(familyRules(), /connectors/);
+  assert.match(familyRules(), /Gmail/);
+  assert.match(familyRules(), /even if asked/);
+});

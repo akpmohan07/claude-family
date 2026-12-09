@@ -1,6 +1,8 @@
 // Member view: an account button where claude.ai's own account menu would be. A small menu offers
 // Claude Family settings and leaving member mode (both open the settings page).
-export function renderAccountChip(doc, { memberName, onOpen }) {
+import { syncLabels } from '../lib/copy.js';
+
+export function renderAccountChip(doc, { memberName, onOpen, onSync = async () => {} }) {
   if (doc.getElementById('cf-account')) return;
   const chip = doc.createElement('button');
   chip.type = 'button';
@@ -34,7 +36,22 @@ export function renderAccountChip(doc, { memberName, onOpen }) {
     });
     return b;
   };
-  menu.append(item('Settings'), item('Leave member mode', 'settings'));
+  // Sync now: read the family data and chat lists at once, skipping the 5-minute gate.
+  const labels = syncLabels();
+  const sync = doc.createElement('button');
+  sync.type = 'button';
+  sync.setAttribute('role', 'menuitem');
+  sync.textContent = labels.idle;
+  sync.addEventListener('click', async () => {
+    sync.textContent = labels.busy;
+    try {
+      await onSync();
+      sync.textContent = labels.done;
+    } catch {
+      sync.textContent = labels.failed;
+    }
+  });
+  menu.append(sync, item('Settings'), item('Leave member mode', 'settings'));
   chip.addEventListener('click', () => {
     menu.hidden = !menu.hidden;
   });

@@ -6,6 +6,13 @@ import { renderOwnerConsole } from './owner.js';
 import { renderMemberConsole } from './member.js';
 import { h } from './dom.js';
 
+// When the Claude Family rules change, rewrite the block in every active shared Project once.
+async function upgradeInstructions(doc, { store, callClaude }) {
+  if ((await store.getInstructionsVersion()) >= copy.FAMILY_RULES_VERSION) return;
+  for (const p of doc.projects.filter((x) => x.status === 'active')) await callClaude('cf:protectSpace', { projectId: p.projectId });
+  await store.setInstructionsVersion(copy.FAMILY_RULES_VERSION);
+}
+
 export async function renderConsole(box, deps) {
   const { store, callClaude, openWelcome, ctx = liveCtx } = deps;
   const { el, button } = h(box.ownerDocument);
@@ -61,5 +68,6 @@ export async function renderConsole(box, deps) {
   } catch (e) {
     return message("Couldn't reach claude.ai", e.signedOut ? copy.signedOutRetry() : e.message, button('Retry', () => renderConsole(box, deps), 'primary'));
   }
+  if (!notice) upgradeInstructions(service.doc(), { store, callClaude }).catch((e) => console.warn('[Claude Family] instructions upgrade failed', e));
   return renderOwnerConsole(box, { ...deps, ctx, config: await store.load(), service, notice });
 }
