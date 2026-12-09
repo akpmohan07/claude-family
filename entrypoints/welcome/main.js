@@ -117,6 +117,7 @@ const steps = {
     explainer = renderExplainer(holder, {
       rooms,
       agreement: owner ? copy.ownerAgreement() : copy.memberAgreement(),
+      notice: owner ? copy.termsNotice() : null,
       onAgree: () => onAgree(),
     });
     return [el('h1', {}, 'How your spaces work'), holder, el('div', { class: 'cf-row' }, backButton())];

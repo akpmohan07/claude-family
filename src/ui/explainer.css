@@ -66,3 +66,7 @@
 
 .cf-still *, .cf-still { transition: none !important; animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .cf-explainer *, .cf-explainer { transition: none !important; animation: none !important; } }
+
+.cf-agreement .cf-notice { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #faeeda; color: #633806; font-size: 14px; }
+.cf-agreement .cf-notice a, .cf-agreement label a { color: inherit; font-weight: 600; text-decoration: underline; }
+@media (prefers-color-scheme: dark) { .cf-agreement .cf-notice { background: #633806; color: #fac775; } }

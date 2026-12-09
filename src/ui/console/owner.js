@@ -308,6 +308,7 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
         renderExplainer(explainerBox, {
           rooms: [{ label: config.ownerName, self: true }, ...fam().members.map((m) => ({ label: m.name }))],
           agreement: copy.ownerAgreement(),
+          notice: copy.termsNotice(),
           onAgree: () => explainerBox.replaceChildren(),
         });
       })),

@@ -51,10 +51,19 @@ export const familyDataInstructions = () => "This Project holds the Family Space
 export const memberSlot = (n) => `Member ${n}`;
 export const otherMembers = () => 'Other members';
 
+// Anthropic's Consumer Terms: shown to the Owner before they agree (sharing one login may not be allowed).
+export const CONSUMER_TERMS_URL = 'https://www.anthropic.com/legal/consumer-terms';
+export const termsNotice = () => ({
+  text: "Before you share this account: Anthropic's Consumer Terms may not allow sharing one Claude login with other people. Read them first. You're responsible for how this account is used.",
+  linkText: "Read Anthropic's Consumer Terms",
+  href: CONSUMER_TERMS_URL,
+});
+
 export const ownerAgreement = () => [
   "I won't open a member's chats without asking them first.",
   "I won't use the phone app, another browser, or turn the extension off to read them.",
   "I'll keep this account's sign-in email to myself.",
+  { text: "I've read Anthropic's Consumer Terms and accept the risk of sharing this account.", linkText: 'Consumer Terms', href: CONSUMER_TERMS_URL },
 ];
 
 export const memberAgreement = () => [

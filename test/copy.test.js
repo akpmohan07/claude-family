@@ -37,11 +37,13 @@ test('labels, sidebar and notes use the exact spec copy', () => {
 });
 
 test('agreements and scenes match the spec', () => {
-  assert.deepEqual(copy.ownerAgreement(), [
+  assert.deepEqual(copy.ownerAgreement().slice(0, 3), [
     "I won't open a member's chats without asking them first.",
     "I won't use the phone app, another browser, or turn the extension off to read them.",
     "I'll keep this account's sign-in email to myself.",
   ]);
+  assert.equal(copy.ownerAgreement()[3].href, 'https://www.anthropic.com/legal/consumer-terms');
+  assert.match(copy.termsNotice().text, /may not allow sharing/);
   assert.deepEqual(copy.memberAgreement(), [
     "I'll keep my chats in my space.",
     "I won't use the phone app or another browser with this account to look at anyone else's chats.",
