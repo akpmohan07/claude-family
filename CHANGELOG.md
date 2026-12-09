@@ -2,6 +2,13 @@
 
 All notable changes to Family Spaces for Claude (repo: claude-family). Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.1](https://github.com/akpmohan07/claude-family/compare/v1.2.0...v1.2.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **site:** member screenshot labelled as claude.ai ([4b3905e](https://github.com/akpmohan07/claude-family/commit/4b3905ed2100957f4740d3fc5d2f6095c412865e))
+
 ## [1.2.0](https://github.com/akpmohan07/claude-family/compare/v1.1.0...v1.2.0) (2026-12-09)
 
 
