@@ -1,0 +1,25 @@
+src/lib/copy.js
+  s_aea5366d221ed6::t_db35931ce547ca 65-70,78
+src/ui/explainer.css
+  s_aea5366d221ed6::t_f8935b861f057f 82-83
+src/ui/risks.js
+  s_aea5366d221ed6::t_84daa4d0953b0c 26-30
+test/risks.test.js
+  s_aea5366d221ed6::t_781d4914eee964 47-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ac44e1aaca634487d50d81b7cf3ede3a6433dab7",
+  "prompts": {},
+  "sessions": {
+    "s_aea5366d221ed6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "664a3fc9-3fee-49af-9ff9-8fde4ab58b54",
+        "model": "unknown"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
