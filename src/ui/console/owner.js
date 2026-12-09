@@ -4,7 +4,7 @@ import * as copy from '../../lib/copy.js';
 import { encodeInvite } from '../../lib/invite.js';
 import { FAMILY_PROJECT_NAMES } from '../../lib/family-store.js';
 import { askConfirm } from '../confirm.js';
-import { renderExplainer } from '../explainer.js';
+import { openExplainer } from './explainer-overlay.js';
 import { renderAddMember } from '../add-member.js';
 import { renderShell } from './shell.js';
 import { h, day, when } from './dom.js';
@@ -299,20 +299,16 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
   }
 
   function settings(main) {
-    const explainerBox = el('div');
     const card = (title, sub, action) => el('div', 'cf-card-row', el('div', null, el('b', null, title), el('p', 'cf-muted', sub)), action);
     main.append(
       header('Settings', 'Family-wide options.'),
       card('Replay the explainer', "How spaces work, and the Owner's agreement.", button('Replay', () => {
-        explainerBox.replaceChildren();
-        renderExplainer(explainerBox, {
+          openExplainer(doc, {
           rooms: [{ label: config.ownerName, self: true }, ...fam().members.map((m) => ({ label: m.name }))],
           agreement: copy.ownerAgreement(),
           notice: copy.termsNotice(),
-          onAgree: () => explainerBox.replaceChildren(),
         });
       })),
-      explainerBox,
       rulesCard(),
       card('Leave owner role', 'Ends the family. Members see a notice; then you log out of all devices.', button('Leave owner role', async () => {
         const active = fam().members.filter((m) => m.status === 'active').map((m) => m.name);

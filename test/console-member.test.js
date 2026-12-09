@@ -83,3 +83,10 @@ test('Leave member mode: double check, sign-out while configured, then cleared',
   assert.equal(await t.store.load(), null);
   assert.match(t.box.textContent, /Not set up on this browser yet/);
 });
+
+test('Member Replay opens the explainer full screen', async () => {
+  const t = await setup();
+  await t.click('Settings');
+  await t.click('Replay');
+  assert.ok(t.doc.querySelector('.cf-overlay .cf-agreement'));
+});

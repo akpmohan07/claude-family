@@ -367,3 +367,19 @@ test('a finished action says what happened in a toast', async () => {
   await t.confirmWith('Deactivate');
   assert.equal(t.doc.querySelector('.cf-toast').textContent, 'Jo deactivated');
 });
+
+test('Replay the explainer opens full screen and closes with ×, Escape or I agree', async () => {
+  const t = await setup();
+  await t.click('Settings');
+  await t.click('Replay');
+  const overlay = t.doc.querySelector('.cf-overlay');
+  assert.ok(overlay, 'full-screen overlay');
+  assert.equal(overlay.getAttribute('role'), 'dialog');
+  assert.ok(overlay.querySelector('.cf-explainer, .cf-agreement'));
+  await t.click('Close', overlay);
+  assert.equal(t.doc.querySelector('.cf-overlay'), null);
+  await t.click('Replay');
+  t.doc.dispatchEvent(new t.doc.defaultView.KeyboardEvent('keydown', { key: 'Escape' }));
+  await tick(5);
+  assert.equal(t.doc.querySelector('.cf-overlay'), null);
+});

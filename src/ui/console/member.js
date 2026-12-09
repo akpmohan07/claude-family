@@ -2,7 +2,7 @@
 import * as F from '../../lib/family.js';
 import * as copy from '../../lib/copy.js';
 import { askConfirm } from '../confirm.js';
-import { renderExplainer } from '../explainer.js';
+import { openExplainer } from './explainer-overlay.js';
 import { renderShell } from './shell.js';
 import { h, day, when } from './dom.js';
 
@@ -48,18 +48,14 @@ export async function renderMemberConsole(box, deps) {
   }
 
   function settings(main) {
-    const explainerBox = el('div');
     main.append(
       header('Settings'),
       card('Replay the explainer', null, button('Replay', () => {
-        explainerBox.replaceChildren();
-        renderExplainer(explainerBox, {
+          openExplainer(doc, {
           rooms: [{ label: config.ownerName }, { label: config.memberName, self: true }, { label: copy.otherMembers(), others: true }],
           agreement: copy.memberAgreement(),
-          onAgree: () => explainerBox.replaceChildren(),
         });
       })),
-      explainerBox,
       card('Leave member mode', 'Signs this browser out. Tell the Owner first.', button('Leave member mode', async () => {
         if (!(await askConfirm(doc, copy.leaveMemberConfirm(config.ownerName)))) return;
         try {
