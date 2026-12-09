@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://akpmohan07.github.io/claude-family/sitemap.xml

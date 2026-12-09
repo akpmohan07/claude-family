@@ -61,10 +61,11 @@ https://github.com/akpmohan07/claude-family/blob/main/PRIVACY.md
 - Store icon: `store-icon-128.png` (96×96 artwork, 16 px transparent padding, per Chrome's image guidelines)
 - Screenshots (1280×800): `screenshots/1-…6-….png` (`npm run screenshots`); claude.ai views taken by hand
 - Small promo tile: `promo-small-440x280.jpg` (no alpha)
-- Marquee tile, promo video: not used
+- Marquee promo tile: `promo-marquee-1400x560.jpg` (source `assets/promo-marquee.svg`)
+- Promo video: not used
 
 ## Additional fields
-- Homepage URL: https://github.com/akpmohan07/claude-family
+- Homepage URL: https://akpmohan07.github.io/claude-family/
 - Support URL: https://github.com/akpmohan07/claude-family/issues
 - Official URL: none (no owned website)
 - Mature content: No
