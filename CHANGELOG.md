@@ -2,6 +2,18 @@
 
 All notable changes to Family Spaces for Claude (repo: claude-family). Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.0](https://github.com/akpmohan07/claude-family/compare/v1.1.0...v1.2.0) (2026-12-09)
+
+
+### Features
+
+* build and submit for Edge and Firefox ([956cc35](https://github.com/akpmohan07/claude-family/commit/956cc359362c5ad83b68de57af646923f8845cbf))
+
+
+### Bug Fixes
+
+* Firefox 140 minimum and listing updates ([b701a7e](https://github.com/akpmohan07/claude-family/commit/b701a7e5b524c2516c53481a82f0e9d5c533f5b9)), closes [#16](https://github.com/akpmohan07/claude-family/issues/16)
+
 ## [1.1.0](https://github.com/akpmohan07/claude-family/compare/v1.0.0...v1.1.0) (2026-12-09)
 
 
