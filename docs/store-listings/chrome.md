@@ -50,5 +50,5 @@ https://github.com/akpmohan07/claude-family/blob/main/PRIVACY.md
 
 ## Images
 - Icon: public/icons/128.png
-- Screenshots (1280×800): TODO
+- Screenshots (1280×800): `screenshots/1-…6-….png` (`npm run screenshots`); claude.ai views taken by hand
 - Small promo tile (440×280): TODO
