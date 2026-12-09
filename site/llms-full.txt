@@ -37,6 +37,9 @@ The owner's view hides members' chats and asks "Have you asked them?" before ope
 Does it work in the Claude app or on my phone?
 No. Family Spaces works only in desktop Chrome, Edge and Firefox with the extension installed. The Claude desktop and mobile apps, and phone browsers, show the whole account.
 
+Can the owner and members use different browsers?
+Yes. Family settings live in your claude.ai account, so the owner can use Chrome while a member uses Firefox or Edge. Each person installs Family Spaces in the browser they use.
+
 Does each member need their own Claude plan?
 No. Everyone uses the one shared account. Each member installs Family Spaces in their own browser and enters the invite code from the owner.
 
