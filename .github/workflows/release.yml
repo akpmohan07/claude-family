@@ -1,6 +1,8 @@
 name: release
 
-# Submits the built extension to the Chrome Web Store (API v2, service account).
+# Submits the built extension to the Chrome Web Store (API v2, service account), Edge Add-ons
+# (same zip) and Firefox Add-ons (Firefox MV3 zip + sources zip). Each store is skipped until
+# its secrets are set.
 # Runs automatically when release-please publishes a release (release-please.yml calls it),
 # or by hand from the Actions tab: dry_run first whenever credentials are new or changed.
 on:
@@ -18,7 +20,7 @@ on:
         required: false
 
 permissions:
-  contents: write # attach the zip to the GitHub release
+  contents: write # attach the zips to the GitHub release
 
 jobs:
   # A release clears the same bar as a merge.
@@ -34,6 +36,13 @@ jobs:
       CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
       CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
       CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
+      # Job-level so each step's `if` can see them (a step's own env isn't visible to its `if`).
+      EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+      EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+      EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+      FIREFOX_EXTENSION_ID: family-spaces@claude-family
+      FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
+      FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,16 +51,18 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - name: Build + zip (Chrome)
+      - name: Build + zip (Chrome and Edge)
         run: npm run zip
+      - name: Build + zip (Firefox, plus the sources zip AMO requires)
+        run: npm run zip:firefox
       - name: Permission audit
         run: npm run check:permissions
 
-      - name: Attach the zip to the GitHub release
+      - name: Attach the zips to the GitHub release
         if: inputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ inputs.tag }}" .output/*-chrome.zip --clobber
+        run: gh release upload "${{ inputs.tag }}" .output/*-chrome.zip .output/*-firefox.zip --clobber
 
       # The first listing is created by hand in the dashboard (no store API can create one), so until
       # CHROME_EXTENSION_ID is set this step is skipped and the zip above is what you upload.
@@ -59,8 +70,21 @@ jobs:
         if: env.CHROME_EXTENSION_ID != ''
         run: npx wxt submit --chrome-zip .output/*-chrome.zip ${{ inputs.dry_run && '--dry-run' || '' }}
 
+      # Edge takes the Chrome zip. Credentials: Partner Center → Publish API.
+      - name: Submit to Edge Add-ons
+        if: env.EDGE_PRODUCT_ID != ''
+        run: npx wxt submit --edge-zip .output/*-chrome.zip ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      # The id is the fixed gecko id in wxt.config.ts. Credentials: AMO → Developer Hub → API keys.
+      - name: Submit to Firefox Add-ons
+        if: env.FIREFOX_JWT_ISSUER != ''
+        run: npx wxt submit --firefox-zip .output/*-firefox.zip --firefox-sources-zip .output/*-sources.zip ${{ inputs.dry_run && '--dry-run' || '' }}
+
       - uses: actions/upload-artifact@v4
         with:
           name: extension-zip
-          path: .output/*-chrome.zip
+          path: |
+            .output/*-chrome.zip
+            .output/*-firefox.zip
+            .output/*-sources.zip
           retention-days: 90

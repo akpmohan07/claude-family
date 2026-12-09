@@ -50,4 +50,4 @@ Where is my data stored?
 No servers, no analytics, no ads. Settings stay in your browser and in your own claude.ai account. The code is open source, so you can check.
 
 BROWSERS
-Chrome, Edge and Firefox (128 or later). Store links are on the home page.
+Chrome, Edge and Firefox (140 or later). Store links are on the home page.
