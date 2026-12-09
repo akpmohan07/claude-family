@@ -180,3 +180,14 @@ test('validateFamily checks projects, access, activity and family fields', () =>
   const noLists = { ...structuredClone(doc), members: null, projects: null, activity: null, family: null };
   assert.equal(F.validateFamily(noLists).length, 4);
 });
+
+test('setFamilyRules stores the Owner\'s rules (or null for the default) and logs rules.changed', () => {
+  const { ctx, doc } = base();
+  const custom = F.setFamilyRules(doc, 'Be kind.\n- No connectors.', ctx);
+  assert.equal(custom.family.rules, 'Be kind.\n- No connectors.');
+  assert.equal(custom.activity.at(-1).action, 'rules.changed');
+  assert.deepEqual(F.validateFamily(custom), []);
+  assert.equal(F.setFamilyRules(custom, null, ctx).family.rules, null);
+  assert.ok(F.validateFamily({ ...custom, family: { ...custom.family, rules: 'x'.repeat(4001) } }).some((e) => e.includes('family.rules')));
+  assert.throws(() => F.setFamilyRules(doc, '   ', ctx), /empty/i);
+});

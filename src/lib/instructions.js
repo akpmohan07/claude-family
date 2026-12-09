@@ -17,7 +17,9 @@ export function withoutFamilyBlock(text = '') {
   return rest.trim();
 }
 
-export function withFamilyBlock(text = '') {
+// rules: the Owner's text from owner.json, or the built-in rules when they haven't changed them.
+export function withFamilyBlock(text = '', rules = undefined) {
   const rest = withoutFamilyBlock(text);
-  return rest ? `${spaceInstructions()}\n\n${rest}` : spaceInstructions();
+  const block = spaceInstructions(rules ?? undefined);
+  return rest ? `${block}\n\n${rest}` : block;
 }

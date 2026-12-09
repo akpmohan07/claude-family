@@ -102,6 +102,7 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
         ownerName: config.ownerName,
         existing: fam().members.map((m) => ({ name: m.name, projectId: null })),
         excludeProjectIds: [service.familyId],
+        rules: F.familyRulesOf(fam()),
         onAdded: async ({ name, projectId, projectName: pname }) => {
           let id;
           await service.apply((d, c) => {
@@ -156,7 +157,7 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
           pick.replaceChildren(
             ...(shared.length ? [el('p', 'cf-muted', 'Shared projects:'), el('div', 'cf-row', shared.map((p) => button(p.name, () => act((d, c) => F.grantAccess(d, m.id, p.projectId, c), again))))] : []),
             ...(own.length ? [el('p', 'cf-muted', 'Or share one of your Projects:'), el('div', 'cf-row', own.map((p) => button(p.name, async () => {
-              await callClaude('cf:protectSpace', { projectId: p.uuid });
+              await callClaude('cf:protectSpace', { projectId: p.uuid, rules: F.familyRulesOf(fam()) });
               await act((d, c) => F.grantAccess(F.shareProject(d, { projectId: p.uuid, name: p.name }, c), m.id, p.uuid, c), again);
             })))] : []),
             ...(shared.length || own.length ? [] : [el('p', 'cf-muted', 'No other Projects to add.')]),
@@ -194,7 +195,7 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
         const shared = new Set(fam().projects.map((p) => p.projectId));
         const list = (await callClaude('cf:listProjects')).filter((p) => !shared.has(p.uuid) && p.uuid !== service.familyId && p.name !== FAMILY_PROJECT_NAME);
         picker.replaceChildren(el('h2', null, 'Pick a Project to share'), el('div', 'cf-row', list.map((p) => button(p.name, async () => {
-          await callClaude('cf:protectSpace', { projectId: p.uuid });
+          await callClaude('cf:protectSpace', { projectId: p.uuid, rules: F.familyRulesOf(fam()) });
           await act((d, c) => F.shareProject(d, { projectId: p.uuid, name: p.name }, c), again);
         }))), el('div', 'cf-row', button('Cancel', () => picker.replaceChildren())));
       } catch (e) {
@@ -262,6 +263,34 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
   }
 
   // ---------- Settings ----------
+  // Project instructions: the text inside <claude-family-instruction> in every shared Project.
+  function rulesCard() {
+    const box = el('textarea', 'cf-input cf-rules');
+    box.rows = 7;
+    box.maxLength = 4000;
+    box.value = F.familyRulesOf(fam());
+    const status = el('p', 'cf-muted');
+    const rewriteAll = async () => {
+      const rules = F.familyRulesOf(fam());
+      const active = fam().projects.filter((p) => p.status === 'active');
+      for (const p of active) await callClaude('cf:protectSpace', { projectId: p.projectId, rules });
+      status.textContent = copy.rulesSaved(active.length);
+    };
+    const save = async (text) => {
+      errorLine.textContent = '';
+      try {
+        await service.apply((d, c) => F.setFamilyRules(d, text, c));
+        box.value = F.familyRulesOf(fam());
+        await rewriteAll();
+      } catch (e) {
+        errorLine.textContent = e.message;
+      }
+    };
+    return el('div', 'cf-card-row cf-rules-card',
+      el('div', null, el('b', null, 'Project instructions'), el('p', 'cf-muted', copy.rulesHelp()), box, status),
+      el('div', 'cf-actions', button('Save instructions', () => save(box.value), 'primary'), button('Reset to default', () => save(null))));
+  }
+
   function settings(main) {
     const explainerBox = el('div');
     const card = (title, sub, action) => el('div', 'cf-card-row', el('div', null, el('b', null, title), el('p', 'cf-muted', sub)), action);
@@ -276,6 +305,7 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
         });
       })),
       explainerBox,
+      rulesCard(),
       card('Leave owner role', 'Ends the family. Members see a notice; then you log out of all devices.', button('Leave owner role', async () => {
         const active = fam().members.filter((m) => m.status === 'active').map((m) => m.name);
         if (!(await ask(copy.leaveOwnerConfirm(active)))) return;

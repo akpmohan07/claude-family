@@ -418,3 +418,24 @@ test('Sync now skips the gate: family data and chat lists are read at once', asy
     t.handle.stop();
   }
 });
+
+test('the read-only panel and the restore use the Owner\'s custom rules', async () => {
+  const { setFamilyRules } = await import('../src/lib/family.js');
+  const { doc, sam } = familyWith('p1');
+  const custom = setFamilyRules(doc, 'Be kind.', fctx);
+  let prompt = 'My notes';
+  const t = await startAt('/project/p1', {
+    getProject: async () => ({ prompt_template: prompt }),
+    setProjectInstructions: async (_o, _p, text) => { prompt = text; },
+  }, { config: v2(sam), family: custom, ensureDelayMs: 1 });
+  try {
+    t.doc.body.insertAdjacentHTML('beforeend', '<div role="dialog" id="ins"><h2>Set project instructions</h2><textarea id="ta"></textarea><button id="save">Save instructions</button></div>');
+    await tick(20);
+    assert.match(t.doc.querySelector('.cf-instructions-lock').textContent, /Be kind\./);
+    t.doc.getElementById('save').click();
+    await tick(30);
+    assert.equal(prompt, '<claude-family-instruction>\nBe kind.\n</claude-family-instruction>\n\nMy notes');
+  } finally {
+    t.handle.stop();
+  }
+});

@@ -42,12 +42,13 @@ function fakeClaude({ doc = null, projects = [], gone = new Set(), findFamily = 
       case 'cf:writeFamily': families.set(p.familyId, structuredClone(p.doc)); return null;
       case 'cf:createFamily': return `famNew${++created}`;
       case 'cf:listProjects': return projects;
-      case 'cf:protectSpace': return null;
+      case 'cf:protectSpace': fake.lastProtect = p; return null;
       case 'cf:createProject': return { uuid: P3, name: p.name };
       default: throw new Error(`unexpected ${type}`);
     }
   };
-  return { call, families, log };
+  const fake = { call, families, log };
+  return fake;
 }
 
 const ownerCfg = { role: 'owner', ownerName: 'Alex', familyId: 'fam1', browserId: 'b', agreedAt: 't' };
@@ -339,4 +340,21 @@ test("the console brings every shared Project's instructions up to date once per
   const protects = t.fake.log.filter((x) => x === 'cf:protectSpace').length;
   assert.equal(protects, 2, 'both shared Projects');
   assert.equal(await t.store.getInstructionsVersion(), FAMILY_RULES_VERSION);
+});
+
+test('Settings: the Owner edits the Project instructions; every active shared Project is rewritten; Reset goes back to the default', async () => {
+  const { familyRules } = await import('../src/lib/copy.js');
+  const t = await setup();
+  await t.click('Settings');
+  const box = t.box.querySelector('textarea.cf-rules');
+  assert.equal(box.value, familyRules());
+  const before = t.fake.log.filter((x) => x === 'cf:protectSpace').length;
+  box.value = 'Be kind.\n- Never use connectors.';
+  await t.click('Save instructions');
+  assert.equal(t.saved().family.rules, 'Be kind.\n- Never use connectors.');
+  assert.equal(t.fake.log.filter((x) => x === 'cf:protectSpace').length - before, 2);
+  assert.equal(t.fake.lastProtect.rules, 'Be kind.\n- Never use connectors.');
+  await t.click('Reset to default');
+  assert.equal(t.saved().family.rules, null);
+  assert.equal(t.box.querySelector('textarea.cf-rules').value, familyRules());
 });

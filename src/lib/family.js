@@ -1,6 +1,6 @@
 // The family document (owner.json; schema in docs/schema/owner.schema.json). Pure functions:
 // every mutation returns a new document, appends one activity event and never changes its input.
-import { listNames } from './copy.js';
+import { listNames, familyRules } from './copy.js';
 
 export const SCHEMA = 'claude-family/owner';
 const MAX_ACTIVITY = 500;
@@ -125,6 +125,16 @@ export function deleteAccess(doc, memberId, projectId, ctx) {
   return log(d, ctx, 'access.deleted', { memberId, projectId });
 }
 
+// The Owner's Project instructions (the text inside <claude-family-instruction>); null = built-in rules.
+export function setFamilyRules(doc, text, ctx) {
+  if (text !== null && !String(text).trim()) throw new Error("Instructions can't be empty. Use Reset to default instead.");
+  const d = clone(doc);
+  d.family.rules = text === null ? null : String(text).trim();
+  return log(d, ctx, 'rules.changed');
+}
+
+export const familyRulesOf = (doc) => doc?.family?.rules ?? familyRules();
+
 export function endFamily(doc, ctx) {
   const d = clone(doc);
   d.family.status = 'ended';
@@ -195,6 +205,7 @@ export function validateFamily(doc) {
     check(typeof f.ownerName === 'string' && f.ownerName.length >= 1 && f.ownerName.length <= 40, 'family.ownerName invalid');
     check(['active', 'ended'].includes(f.status), 'family.status invalid');
     check(isDate(f.createdAt) && isDateOrNull(f.endedAt), 'family dates invalid');
+    if (f.rules !== undefined) check(f.rules === null || (typeof f.rules === 'string' && f.rules.length <= 4000), 'family.rules must be text of at most 4000 characters');
   }
   if (check(Array.isArray(doc.members), 'members must be an array') === true) {
     doc.members.forEach((m, i) => {

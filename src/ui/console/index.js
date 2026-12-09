@@ -1,6 +1,7 @@
 // Options page entry: no setup → link to welcome; Owner → owner console; Member → member console.
 import * as copy from '../../lib/copy.js';
 import { migrateOwner } from '../../lib/migrate.js';
+import { familyRulesOf } from '../../lib/family.js';
 import { createFamilyService, liveCtx } from './family-service.js';
 import { renderOwnerConsole } from './owner.js';
 import { renderMemberConsole } from './member.js';
@@ -9,7 +10,7 @@ import { h } from './dom.js';
 // When the Claude Family rules change, rewrite the block in every active shared Project once.
 async function upgradeInstructions(doc, { store, callClaude }) {
   if ((await store.getInstructionsVersion()) >= copy.FAMILY_RULES_VERSION) return;
-  for (const p of doc.projects.filter((x) => x.status === 'active')) await callClaude('cf:protectSpace', { projectId: p.projectId });
+  for (const p of doc.projects.filter((x) => x.status === 'active')) await callClaude('cf:protectSpace', { projectId: p.projectId, rules: familyRulesOf(doc) });
   await store.setInstructionsVersion(copy.FAMILY_RULES_VERSION);
 }
 

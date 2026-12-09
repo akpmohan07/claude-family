@@ -38,7 +38,9 @@ export const familyRules = () => [
 // Raise when the rules change: the Owner console then rewrites every shared Project's block once.
 export const FAMILY_RULES_VERSION = 2;
 export const FAMILY_TAG = 'claude-family-instruction';
-export const spaceInstructions = () => `<${FAMILY_TAG}>\n${familyRules()}\n</${FAMILY_TAG}>`;
+export const spaceInstructions = (rules = familyRules()) => `<${FAMILY_TAG}>\n${rules}\n</${FAMILY_TAG}>`;
+export const rulesHelp = () => 'Added at the top of every shared Project, between <claude-family-instruction> tags. Members see it read-only and can add their own instructions below.';
+export const rulesSaved = (n) => `Saved. Updated ${n} shared Project${n === 1 ? '' : 's'}.`;
 export const syncLabels = () => ({ idle: 'Sync now', busy: 'Syncing…', done: 'Synced', failed: "Couldn't sync" });
 export const instructionsLockLabel = () => "🔒 Added by Claude Family · can't be edited";
 export const pausedNotice = () => 'The Owner has paused your access. Ask the Owner.';
@@ -168,6 +170,7 @@ export function ownerEventText(e, names) {
     'access.deactivated': `${m}'s access to ${p} paused`,
     'access.reactivated': `${m}'s access to ${p} resumed`,
     'access.deleted': `${m}'s access to ${p} removed`,
+    'rules.changed': 'Project instructions updated',
   }[e.action];
   return text ?? e.action;
 }

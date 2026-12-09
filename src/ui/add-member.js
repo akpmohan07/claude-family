@@ -4,7 +4,7 @@ import { validateNewMember } from '../lib/members.js';
 import { encodeLegacyInvite as encodeInvite } from '../lib/invite.js';
 import { projectLabel, inviteMessage, signedOutRetry } from '../lib/copy.js';
 
-export function renderAddMember(container, { callClaude, ownerName, existing, onAdded, excludeProjectIds = [] }) {
+export function renderAddMember(container, { callClaude, ownerName, existing, onAdded, excludeProjectIds = [], rules = undefined }) {
   const doc = container.ownerDocument;
   const el = (tag, cls, text) => {
     const n = doc.createElement(tag);
@@ -80,7 +80,7 @@ export function renderAddMember(container, { callClaude, ownerName, existing, on
   async function useProject(projectId, projectName) {
     const error = validateNewMember({ name, projectId }, existing);
     if (error) throw new Error(error);
-    await callClaude('cf:protectSpace', { projectId });
+    await callClaude('cf:protectSpace', { projectId, ...(rules ? { rules } : {}) });
     // The caller records the member in the family data and returns their invite code.
     const inviteCode = (await onAdded({ name, projectId, projectName, member: { name, projectId } })) ?? encodeInvite({ ownerName, memberName: name, projectId });
     root.replaceChildren(

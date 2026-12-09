@@ -24,6 +24,7 @@ erDiagram
 
   FAMILY {
     string ownerName
+    string rules "Project instructions; null = built-in"
     enum status "active | ended"
     datetime createdAt
     datetime endedAt

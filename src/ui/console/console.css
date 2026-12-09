@@ -46,3 +46,6 @@
 .cf-tabs .cf-btn { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 12px; color: var(--cf-muted); }
 .cf-tabs .cf-btn.cf-on { color: var(--cf-ink); border-bottom-color: var(--cf-accent); }
 .cf-main h1 .cf-pill { vertical-align: middle; font-family: var(--cf-sans); }
+.cf-rules-card { align-items: flex-start; }
+.cf-rules-card > div:first-child { flex: 1; min-width: 0; }
+.cf-rules { width: 100%; margin-top: 8px; font: 13px/1.5 var(--cf-sans); }

@@ -41,3 +41,8 @@ test('the rules forbid connectors such as Gmail even when asked', async () => {
   assert.match(familyRules(), /Gmail/);
   assert.match(familyRules(), /even if asked/);
 });
+
+test('a custom rules text goes inside the tags instead of the default', () => {
+  assert.equal(withFamilyBlock('My notes', 'Be kind.'), '<claude-family-instruction>\nBe kind.\n</claude-family-instruction>\n\nMy notes');
+  assert.equal(withoutFamilyBlock('<claude-family-instruction>\nBe kind.\n</claude-family-instruction>\n\nMy notes'), 'My notes');
+});

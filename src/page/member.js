@@ -3,8 +3,8 @@
 import { createChatCache } from '../lib/cache.js';
 import { memberDecision, isAuthPath, parsePath } from '../lib/paths.js';
 import { watchNavigation } from '../lib/router.js';
-import { startupFailed, signedOutNotice, openSettingsLabel, pausedNotice, endedNotice, instructionsLockLabel, familyRules } from '../lib/copy.js';
-import { memberState, allowedProjectIds, resolveLegacyMember } from '../lib/family.js';
+import { startupFailed, signedOutNotice, openSettingsLabel, pausedNotice, endedNotice, instructionsLockLabel } from '../lib/copy.js';
+import { memberState, allowedProjectIds, resolveLegacyMember, familyRulesOf } from '../lib/family.js';
 import { findFamilyProject, readFamily } from '../lib/family-store.js';
 import { openGate } from '../lib/gate.js';
 import { LANDMARKS } from './landmarks.js';
@@ -173,7 +173,7 @@ export async function startMember({ config, family = null, store = null, getApi,
         const label = doc.createElement('b');
         label.textContent = instructionsLockLabel();
         const rules = doc.createElement('div');
-        rules.textContent = familyRules();
+        rules.textContent = familyRulesOf(family);
         panel.append(label, rules);
         box.before(panel);
       }
@@ -244,7 +244,7 @@ export async function startMember({ config, family = null, store = null, getApi,
     win.setTimeout(async () => {
       try {
         const { prompt_template: text = '' } = await api.getProject(orgId, id);
-        const next = withFamilyBlock(text);
+        const next = withFamilyBlock(text, familyRulesOf(family));
         if (next !== text) await api.setProjectInstructions(orgId, id, next);
       } catch (err) {
         console.warn('[Claude Family] could not restore the instructions', err);

@@ -27,7 +27,7 @@ export async function handleRelay(msg, { api }) {
     'cf:protectSpace': () => withOrg(async (org) => {
       await api.setProjectMemorySharing(org, msg.projectId, false);
       const { prompt_template: existing = '' } = await api.getProject(org, msg.projectId);
-      const next = withFamilyBlock(existing);
+      const next = withFamilyBlock(existing, msg.rules);
       if (next !== existing) await api.setProjectInstructions(org, msg.projectId, next);
       return null;
     }),
