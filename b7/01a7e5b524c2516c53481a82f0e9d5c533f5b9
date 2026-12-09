@@ -1,0 +1,23 @@
+docs/store-listings/firefox.md
+  s_e30495d3b86a2e::t_3766b40053ee78 29,63
+site/llms-full.txt
+  s_e30495d3b86a2e::t_a9331aedfe4206 50
+wxt.config.ts
+  s_e30495d3b86a2e::t_069243677ff5f5 18-19,25,28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b701a7e5b524c2516c53481a82f0e9d5c533f5b9",
+  "prompts": {},
+  "sessions": {
+    "s_e30495d3b86a2e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3637dee5-0242-4e77-a1f5-59ef08c73ee9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
