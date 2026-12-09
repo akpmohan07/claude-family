@@ -268,7 +268,7 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
   }
 
   // ---------- Settings ----------
-  // Project instructions: the text inside <claude-family-instruction> in every shared Project.
+  // Project instructions: the text inside <profile-instructions> in every shared Project.
   function rulesCard() {
     const box = el('textarea', 'cf-input cf-rules');
     box.rows = 7;

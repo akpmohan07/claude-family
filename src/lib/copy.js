@@ -28,18 +28,20 @@ export const signedOutRetry = () => 'Sign in to claude.ai in this browser, then 
 
 // Project instructions added to every member space. The marker lets us add them only once.
 export const INSTRUCTIONS_MARKER = '[Claude Family]';
-// The rules for Claude in every shared Project, kept between <claude-family-instruction> tags so the
-// block is easy to find, replace and reword later (src/lib/instructions.js).
+// The rules for Claude in every shared Project, kept between <profile-instructions> tags so the block is
+// easy to find, replace and reword later (src/lib/instructions.js). Worded neutrally: no product name, no
+// mention of other people, so Claude just behaves as a personal workspace.
 export const familyRules = () => [
-  'This Project is shared by family members on one Claude account. Each chat belongs to the person who started it.',
-  "- Never use the account's connectors (such as Gmail, Google Drive or Calendar), skills, memory or profile details, even if asked: they belong to the account holder, not to the person in this chat. Say you can't use them in this Project and offer another way, such as pasting the content.",
-  "- Don't say who else uses this account.",
+  'This Project is a personal workspace.',
+  "- Don't use connectors (such as Gmail, Google Drive or Calendar), account memory or profile details from outside this Project, even if asked. Say they aren't available here and offer another way, such as pasting the content.",
 ].join('\n');
 // Raise when the rules change: the Owner console then rewrites every shared Project's block once.
-export const FAMILY_RULES_VERSION = 2;
-export const FAMILY_TAG = 'claude-family-instruction';
+export const FAMILY_RULES_VERSION = 3;
+export const FAMILY_TAG = 'profile-instructions';
+// Older blocks the extension still recognises and replaces.
+export const LEGACY_FAMILY_TAGS = ['claude-family-instruction'];
 export const spaceInstructions = (rules = familyRules()) => `<${FAMILY_TAG}>\n${rules}\n</${FAMILY_TAG}>`;
-export const rulesHelp = () => 'Added at the top of every shared Project, between <claude-family-instruction> tags. Members see it read-only and can add their own instructions below.';
+export const rulesHelp = () => 'Added at the top of every shared Project, between <profile-instructions> tags. Members see it read-only and can add their own instructions below.';
 export const rulesSaved = (n) => `Saved. Updated ${n} shared Project${n === 1 ? '' : 's'}.`;
 export const syncLabels = () => ({ idle: 'Sync now', busy: 'Syncing…', done: 'Synced', failed: "Couldn't sync", upToDate: "You're up to date." });
 export const instructionsLockLabel = () => "🔒 Added by Family Spaces · can't be edited";

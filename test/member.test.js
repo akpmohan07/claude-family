@@ -435,7 +435,7 @@ test('the read-only panel and the restore use the Owner\'s custom rules', async 
     assert.match(t.doc.querySelector('.cf-instructions-lock').textContent, /Be kind\./);
     t.doc.getElementById('save').click();
     await tick(30);
-    assert.equal(prompt, '<claude-family-instruction>\nBe kind.\n</claude-family-instruction>\n\nMy notes');
+    assert.equal(prompt, '<profile-instructions>\nBe kind.\n</profile-instructions>\n\nMy notes');
   } finally {
     t.handle.stop();
   }

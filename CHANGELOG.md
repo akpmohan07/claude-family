@@ -16,7 +16,7 @@ First public release (GitHub and Chrome Web Store).
   Activity, Settings (Project instructions, replay explainer, leave owner role). Member — Your projects,
   Activity, Settings.
 - **Welcome flow** for Owners and Members with a curtain explainer and agreements; invite codes.
-- **Project instructions** block (`<claude-family-instruction>`), editable by the Owner, shown read-only
+- **Project instructions** block (`<profile-instructions>`, worded neutrally), editable by the Owner, shown read-only
   to Members and restored if removed.
 - **Member account menu:** Sync now, Settings, Leave member mode (verified sign-out).
 - Busy buttons and toasts for every action.

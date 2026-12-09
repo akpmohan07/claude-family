@@ -54,7 +54,7 @@
           "format": "date-time"
         },
         "rules": {
-          "description": "The Owner's Project instructions (inside <claude-family-instruction> in every shared Project). null or absent = the built-in rules.",
+          "description": "The Owner's Project instructions (inside <profile-instructions> in every shared Project). null or absent = the built-in rules.",
           "type": [
             "string",
             "null"
