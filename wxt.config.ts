@@ -13,5 +13,6 @@ export default defineConfig({
     // welcome/settings/logout pages and reach the claude.ai tab that relays API calls.
     permissions: ['storage', 'tabs'],
     host_permissions: ['https://claude.ai/*'],
+    icons: { 16: 'icons/16.png', 32: 'icons/32.png', 48: 'icons/48.png', 128: 'icons/128.png' },
   },
 });
