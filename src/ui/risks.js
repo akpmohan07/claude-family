@@ -23,6 +23,11 @@ export function renderRisks(container, { onContinue, onBack }) {
       p.append(' ', a);
     }
     li.append(el('h3', null, r.title), p);
+    if (r.helps) {
+      const help = el('p', 'cf-risk-helps');
+      help.append(el('strong', null, `${risksIntro().helpsLabel} `), r.helps);
+      li.append(help);
+    }
     list.append(li);
   }
   const box = el('input');

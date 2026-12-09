@@ -62,9 +62,12 @@ export const termsNotice = () => ({
 // "Before you share your account": what can actually go wrong, so the Owner decides with the facts.
 export const ownerRisks = () => [
   { title: 'Account sharing and Anthropic\'s terms', body: "Anthropic's Consumer Terms may restrict sharing a single Claude account. Doing so could lead to the account being limited or suspended.", linkText: 'Review the Consumer Terms', href: CONSUMER_TERMS_URL },
-  { title: 'Privacy is not enforced', body: 'Family Spaces separates views in this browser only. Anyone signed in to the account can see all chats through the Claude apps, another browser, or by disabling the extension.' },
-  { title: 'Connected apps and memory are shared', body: "Connectors such as Gmail, Google Drive and Calendar, along with account memory and profile details, apply to the whole account and may be reachable from a member's chats." },
-  { title: 'Members have full account access', body: 'Anyone signed in can view settings and billing, and can change or delete chats and Projects.' },
+  { title: 'Privacy is not enforced', body: 'Family Spaces separates views in this browser only. Anyone signed in to the account can see all chats through the Claude apps, another browser, or by disabling the extension.',
+    helps: "In browsers with Family Spaces, members see only their shared Projects, and the Owner's view hides members' chats and asks before opening one." },
+  { title: 'Connected apps and memory are shared', body: "Connectors such as Gmail, Google Drive and Calendar, along with account memory and profile details, apply to the whole account and may be reachable from a member's chats.",
+    helps: "Family Spaces turns off account memory for each shared Project and instructs Claude not to use connectors, memory or profile details there. This reduces the risk but is guidance to Claude, not a hard block." },
+  { title: 'Members have full account access', body: 'Anyone signed in can view settings and billing, and can change or delete chats and Projects.',
+    helps: "In a member's browser, Family Spaces keeps them within their shared Projects: settings, billing, other chats and Projects are not reachable, and creating, moving or pinning Projects and changing memory are disabled." },
 ];
 export const risksIntro = () => ({
   title: 'Before you share your account',
@@ -72,6 +75,7 @@ export const risksIntro = () => ({
   check: 'I understand these risks.',
   next: 'Continue',
   back: 'Not for me',
+  helpsLabel: 'How Family Spaces helps:',
 });
 
 export const ownerAgreement = () => [

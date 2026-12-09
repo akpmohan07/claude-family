@@ -44,3 +44,11 @@ test('only the critical risks: terms, privacy, connectors and memory, full accou
   for (const word of [/terms/i, /privacy/i, /Gmail/, /memory/i, /billing/i]) assert.match(text, word);
   assert.doesNotMatch(text, /claude\.ai update|own pages/i);
 });
+
+test('risks Family Spaces can reduce say how, without claiming a hard block', () => {
+  const t = setup();
+  const helps = [...t.box.querySelectorAll('.cf-risk-helps')].map((p) => p.textContent);
+  assert.equal(helps.length, 3, 'privacy, connectors and memory, account access');
+  assert.ok(helps.every((h) => h.startsWith('How Family Spaces helps:')));
+  assert.ok(helps.some((h) => /not a hard block/.test(h)));
+});
