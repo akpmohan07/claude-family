@@ -32,6 +32,7 @@ HOW IT WORKS
 3. In the member's browser, claude.ai shows only their shared Projects. The owner manages everything from the extension's settings page.
 
 WHAT TO KNOW BEFORE INSTALLING
+- Works only in desktop Chrome, Edge and Firefox. The Claude desktop and mobile apps don't have it.
 - It's a curtain, not a lock. Anyone signed in to the account can still see all chats in the Claude app, another browser, or by turning the extension off.
 - Connectors (such as Gmail or Google Drive), memory and profile details belong to the whole account.
 - Sharing one login may conflict with Anthropic's Consumer Terms: https://www.anthropic.com/legal/consumer-terms
