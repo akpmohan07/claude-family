@@ -70,3 +70,12 @@
 .cf-agreement .cf-notice { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #faeeda; color: #633806; font-size: 14px; }
 .cf-agreement .cf-notice a, .cf-agreement label a { color: inherit; font-weight: 600; text-decoration: underline; }
 @media (prefers-color-scheme: dark) { .cf-agreement .cf-notice { background: #633806; color: #fac775; } }
+
+/* Before you share your account */
+.cf-risks h1 { margin-top: 0; }
+.cf-risk-list { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 10px; }
+.cf-risk { padding: 12px 14px; border: 1px solid var(--cf-line); border-left: 4px solid #b4463a; border-radius: 0; background: var(--cf-surface); }
+.cf-risk h3 { margin: 0 0 4px; font-size: 15px; }
+.cf-risk p { margin: 0; color: var(--cf-muted); }
+.cf-risk a { color: var(--cf-ink); font-weight: 600; }
+.cf-risks-check { display: flex; gap: 8px; align-items: center; font-weight: 600; margin: 8px 0; cursor: pointer; }

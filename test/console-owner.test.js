@@ -375,11 +375,25 @@ test('Replay the explainer opens full screen and closes with ×, Escape or I agr
   const overlay = t.doc.querySelector('.cf-overlay');
   assert.ok(overlay, 'full-screen overlay');
   assert.equal(overlay.getAttribute('role'), 'dialog');
-  assert.ok(overlay.querySelector('.cf-explainer, .cf-agreement'));
+  assert.ok(overlay.querySelector('.cf-risks, .cf-agreement'));
   await t.click('Close', overlay);
   assert.equal(t.doc.querySelector('.cf-overlay'), null);
   await t.click('Replay');
   t.doc.dispatchEvent(new t.doc.defaultView.KeyboardEvent('keydown', { key: 'Escape' }));
   await tick(5);
   assert.equal(t.doc.querySelector('.cf-overlay'), null);
+});
+
+test('the Owner replay starts with the risks screen, then the explainer', async () => {
+  const t = await setup();
+  await t.click('Settings');
+  await t.click('Replay');
+  const overlay = t.doc.querySelector('.cf-overlay');
+  assert.ok(overlay.querySelector('.cf-risks'));
+  const tickBox = overlay.querySelector('.cf-risks input[type="checkbox"]');
+  tickBox.checked = true;
+  tickBox.dispatchEvent(new t.doc.defaultView.Event('change'));
+  await t.click('Continue', overlay);
+  assert.ok(overlay.querySelector('.cf-agreement'));
+  assert.equal(overlay.querySelector('.cf-risks'), null);
 });

@@ -11,6 +11,7 @@ import { callClaude, reloadClaudeTabs } from '../../src/lib/relay.js';
 import { decodeInvite } from '../../src/lib/invite.js';
 import { requestSignOut } from '../../src/lib/signout.js';
 import { renderExplainer } from '../../src/ui/explainer.js';
+import { renderRisks } from '../../src/ui/risks.js';
 import { renderAddMember } from '../../src/ui/add-member.js';
 import * as copy from '../../src/lib/copy.js';
 import { busyButton, toast } from '../../src/ui/busy.js';
@@ -92,6 +93,12 @@ const steps = {
       el('button', { type: 'button', class: 'cf-choice', onclick: () => go({ type: 'chooseMember' }) },
         el('strong', {}, "I'm a Member"), 'I have an invite code from the owner.')),
   ],
+
+  risks: () => {
+    const holder = el('div');
+    renderRisks(holder, { onContinue: () => go({ type: 'acceptRisks' }), onBack: () => go({ type: 'back' }) });
+    return [holder];
+  },
 
   ownerName: () => {
     const input = el('input', { class: 'cf-input', id: 'name', autocomplete: 'off', maxlength: '40', value: state.ownerName ?? '' });

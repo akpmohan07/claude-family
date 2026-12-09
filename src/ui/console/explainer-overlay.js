@@ -1,7 +1,8 @@
 // Replay the explainer full screen over the console. Closes with ×, Escape, or "I agree".
 import { renderExplainer } from '../explainer.js';
+import { renderRisks } from '../risks.js';
 
-export function openExplainer(doc, { rooms, agreement, notice = null }) {
+export function openExplainer(doc, { rooms, agreement, notice = null, risks = false }) {
   doc.querySelector('.cf-overlay')?.remove();
   const overlay = doc.createElement('div');
   overlay.className = 'cf-overlay';
@@ -27,7 +28,12 @@ export function openExplainer(doc, { rooms, agreement, notice = null }) {
   }
   close.addEventListener('click', done);
   doc.addEventListener('keydown', onKey);
-  explainer = renderExplainer(body, { rooms, agreement, notice, onAgree: done });
+  const showExplainer = () => {
+    body.replaceChildren();
+    explainer = renderExplainer(body, { rooms, agreement, notice, onAgree: done });
+  };
+  if (risks) renderRisks(body, { onContinue: showExplainer, onBack: done });
+  else showExplainer();
   close.focus();
   return { close: done };
 }

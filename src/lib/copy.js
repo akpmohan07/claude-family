@@ -59,6 +59,23 @@ export const termsNotice = () => ({
   href: CONSUMER_TERMS_URL,
 });
 
+// "Before you share your account": what can actually go wrong, so the Owner decides with the facts.
+export const ownerRisks = () => [
+  { title: "Anthropic's terms", body: "Anthropic's Consumer Terms may not allow sharing one Claude login. If Anthropic treats this as account sharing, the account could be limited or closed, and everyone's chats with it.", linkText: 'Read the Consumer Terms', href: CONSUMER_TERMS_URL },
+  { title: 'A curtain, not a lock', body: 'Anyone signed in can see every chat in the Claude app, in another browser, or by turning this extension off. Hiding works only in browsers with Family Spaces installed.' },
+  { title: 'Gmail, Drive and other connectors are shared', body: "Connectors you've set up (Gmail, Google Drive, Calendar…), account memory and profile details belong to the whole account. A member's chat can reach them. The Project instructions ask Claude not to use them, but that isn't a block." },
+  { title: 'One set of usage limits', body: "Everyone uses this plan's limits. One heavy user can use them up for everyone until they reset." },
+  { title: 'Full access to the account', body: 'Anyone signed in can open settings and billing, change or delete chats and Projects, and sign out other devices.' },
+  { title: "Built on claude.ai's own pages", body: 'Family Spaces depends on how claude.ai works today. A claude.ai update can break it, and hidden chats could show until it is fixed.' },
+];
+export const risksIntro = () => ({
+  title: 'Before you share your account',
+  sub: 'Read what can go wrong. Separate Pro accounts or a Team plan keep chats, memory and logins truly apart.',
+  check: 'I understand these risks.',
+  next: 'Continue',
+  back: 'Not for me',
+});
+
 export const ownerAgreement = () => [
   "I won't open a member's chats without asking them first.",
   "I won't use the phone app, another browser, or turn the extension off to read them.",

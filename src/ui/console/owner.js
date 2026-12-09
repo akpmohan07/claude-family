@@ -307,6 +307,7 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
           rooms: [{ label: config.ownerName, self: true }, ...fam().members.map((m) => ({ label: m.name }))],
           agreement: copy.ownerAgreement(),
           notice: copy.termsNotice(),
+          risks: true,
         });
       })),
       rulesCard(),
