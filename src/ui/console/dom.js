@@ -1,4 +1,5 @@
-// Small DOM helpers for the console pages.
+// Small DOM helpers for the console pages. Every button shows a busy state while its action runs.
+import { busyButton } from '../busy.js';
 export function h(doc) {
   const el = (tag, cls, ...kids) => {
     const n = doc.createElement(tag);
@@ -7,12 +8,7 @@ export function h(doc) {
     return n;
   };
   // kind: 'primary' (main action), 'good' (reactivate), 'warn' (deactivate), 'danger' (delete, leave), or none.
-  const button = (text, onClick, kind) => {
-    const b = el('button', kind ? `cf-btn cf-${kind}` : 'cf-btn', text);
-    b.type = 'button';
-    b.addEventListener('click', onClick);
-    return b;
-  };
+  const button = (text, onClick, kind) => busyButton(doc, text, onClick, kind ? `cf-btn cf-${kind}` : 'cf-btn');
   const pill = (text, kind) => el('span', `cf-pill cf-pill-${kind}`, text);
   const chip = (text, dim = false) => el('span', dim ? 'cf-chip cf-dim' : 'cf-chip', text);
   return { el, button, pill, chip };

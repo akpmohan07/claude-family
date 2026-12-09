@@ -358,3 +358,12 @@ test('Settings: the Owner edits the Project instructions; every active shared Pr
   assert.equal(t.saved().family.rules, null);
   assert.equal(t.box.querySelector('textarea.cf-rules').value, familyRules());
 });
+
+test('a finished action says what happened in a toast', async () => {
+  const t = await setup();
+  await t.click('Members');
+  await t.open('Jo');
+  await t.click('Deactivate');
+  await t.confirmWith('Deactivate');
+  assert.equal(t.doc.querySelector('.cf-toast').textContent, 'Jo deactivated');
+});

@@ -1,6 +1,7 @@
 // "Add a member" panel, used by the welcome page and the settings page.
 // 1. name → 2. pick an existing Project or create "{name}'s space" → memory sharing off → invite code.
 import { validateNewMember } from '../lib/members.js';
+import { busyButton } from './busy.js';
 import { encodeLegacyInvite as encodeInvite } from '../lib/invite.js';
 import { projectLabel, inviteMessage, signedOutRetry } from '../lib/copy.js';
 
@@ -12,12 +13,7 @@ export function renderAddMember(container, { callClaude, ownerName, existing, on
     if (text != null) n.textContent = text;
     return n;
   };
-  const button = (text, onClick, primary = false) => {
-    const b = el('button', primary ? 'cf-btn cf-primary' : 'cf-btn', text);
-    b.type = 'button';
-    b.addEventListener('click', onClick);
-    return b;
-  };
+  const button = (text, onClick, primary = false) => busyButton(doc, text, onClick, primary ? 'cf-btn cf-primary' : 'cf-btn');
 
   const row = (...kids) => {
     const r = el('div', 'cf-row');

@@ -8,6 +8,7 @@ import { renderExplainer } from '../explainer.js';
 import { renderAddMember } from '../add-member.js';
 import { renderShell } from './shell.js';
 import { h, day, when } from './dom.js';
+import { toast } from '../busy.js';
 import { liveCtx } from './family-service.js';
 
 export function renderOwnerConsole(box, { config, service, store, callClaude, openLogoutAll, ctx = liveCtx, notice = null }) {
@@ -24,12 +25,15 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
   let shell;
 
   // Run an Owner action on the family data, then redraw the current section.
+  // A toast says what happened, worded from the activity event the action just logged.
   const act = async (mutator, again) => {
     errorLine.textContent = '';
     try {
-      await service.apply(mutator);
+      const next = await service.apply(mutator);
+      toast(doc, copy.ownerEventText(next.activity.at(-1), names));
     } catch (e) {
       errorLine.textContent = e.message;
+      toast(doc, e.message, { kind: 'error' });
     }
     again();
   };
@@ -110,6 +114,7 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
             id = r.memberId;
             return F.grantAccess(F.shareProject(r.doc, { projectId, name: pname ?? copy.projectLabel(name) }, c), id, projectId, c);
           });
+          toast(doc, copy.ownerEventText({ action: 'member.added', refs: { memberId: id } }, names));
           return encodeInvite({ familyId: service.familyId, memberId: id, ownerName: config.ownerName, memberName: name });
         },
       });
@@ -282,8 +287,10 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
         await service.apply((d, c) => F.setFamilyRules(d, text, c));
         box.value = F.familyRulesOf(fam());
         await rewriteAll();
+        toast(doc, status.textContent);
       } catch (e) {
         errorLine.textContent = e.message;
+        toast(doc, e.message, { kind: 'error' });
       }
     };
     return el('div', 'cf-card-row cf-rules-card',

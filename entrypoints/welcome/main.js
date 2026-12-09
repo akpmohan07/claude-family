@@ -13,6 +13,7 @@ import { requestSignOut } from '../../src/lib/signout.js';
 import { renderExplainer } from '../../src/ui/explainer.js';
 import { renderAddMember } from '../../src/ui/add-member.js';
 import * as copy from '../../src/lib/copy.js';
+import { busyButton, toast } from '../../src/ui/busy.js';
 
 const store = createStore(chrome.storage.local);
 const box = document.getElementById('box');
@@ -30,7 +31,7 @@ const el = (tag, attrs = {}, ...kids) => {
   n.append(...kids.filter((k) => k != null));
   return n;
 };
-const button = (text, onclick, primary = false) => el('button', { type: 'button', class: primary ? 'cf-btn cf-primary' : 'cf-btn', onclick }, text);
+const button = (text, onclick, primary = false) => busyButton(document, text, onclick, primary ? 'cf-btn cf-primary' : 'cf-btn');
 const backButton = () => button('Back', () => go({ type: 'back' }));
 
 async function go(event) {
@@ -144,6 +145,7 @@ const steps = {
         });
         const inviteCode = encodeInvite({ familyId: state.familyId, memberId, ownerName: state.ownerName, memberName: name });
         await go({ type: 'memberAdded', member: { name, projectId }, inviteCode });
+        toast(document, `${name} added`);
         return inviteCode;
       },
     });
