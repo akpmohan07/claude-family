@@ -4,6 +4,7 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  workflow_call: # release.yml gates a release on this same suite
 
 jobs:
   unit:
@@ -17,6 +18,8 @@ jobs:
       # Tests plus the coverage floors in vitest.config.js: the merge gate.
       - run: npm run test:coverage
       - run: npm run build
+      # Every declared permission must have a call site (stores flag unused ones).
+      - run: npm run check:permissions
 
   e2e:
     runs-on: ubuntu-latest

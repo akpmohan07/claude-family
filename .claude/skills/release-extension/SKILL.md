@@ -5,6 +5,19 @@ description: Use when the user asks to "cut a release", "ship v<X.Y.Z>", "releas
 
 # Releasing Claude Family
 
+> **How releases run here (overrides the phases below where they differ):**
+> 1. Merge feature PRs into `main` with conventional commits (`feat:`, `fix:`).
+> 2. `release-please.yml` keeps a "chore(main): release x.y.z" PR up to date (version, CHANGELOG).
+>    For 1.0.0, put `Release-As: 1.0.0` in the body of one commit on `main`.
+> 3. Merging that PR is the go-ahead: it tags, publishes the GitHub release and calls `release.yml`,
+>    which runs CI, the permission audit (`npm run check:permissions`), builds, attaches the zip to the
+>    release, and submits with `wxt submit` (Chrome Web Store **API v2**, service account).
+> 4. API v1.1 (OAuth refresh tokens) stopped working on 15 October 2026 (WXT docs); ignore the v1.1
+>    secrets named below. Secrets: `CHROME_EXTENSION_ID`, `CHROME_PUBLISHER_ID`,
+>    `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL`, `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` (`npm run submit:init`).
+> 5. First listing: upload the zip from the GitHub release by hand; until `CHROME_EXTENSION_ID` is set the
+>    submit step is skipped. Listing text lives in `docs/store-listings/chrome.md` (approved by Mohan first).
+>
 > **v1 scope:** Chrome Web Store only. Sections about Edge, Firefox (AMO) and a connected-tier E2E run
 > come from ai-context-bridge; skip them until those listings or test tiers exist here. The store
 > listing must state the limits plainly (a curtain, not a lock; memory and connectors are account-wide;
