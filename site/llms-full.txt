@@ -1,0 +1,46 @@
+# Family Spaces for Claude
+
+Source: https://akpmohan07.github.io/claude-family/
+
+Family Spaces gives each person in your household their own space on a shared claude.ai account.
+
+When a family shares one plan, everyone's chats and Projects end up in one list. Family Spaces separates them: each member sees only the Projects shared with them, and the account owner keeps members' chats out of view.
+
+WHY INSTALL IT
+- One plan for the household, with a personal space for each person
+- Less clutter: members see only their own Projects and chats
+- Everyday privacy: the owner is asked "Have you asked them?" before opening a member's chat
+- You stay in control: share Projects, pause or remove access, and see every change in an activity log
+
+HOW IT WORKS
+1. The owner installs Family Spaces and adds each member, choosing or creating a Project for them.
+2. Each member installs it in their own browser and enters their invite code.
+3. In the member's browser, claude.ai shows only their shared Projects. The owner manages everything from the extension's settings page.
+
+WHAT TO KNOW BEFORE INSTALLING
+- It's a curtain, not a lock. Anyone signed in to the account can still see all chats in the Claude app, another browser, or by turning the extension off.
+- Connectors (such as Gmail or Google Drive), memory and profile details belong to the whole account.
+- Sharing one login may conflict with Anthropic's Consumer Terms: https://www.anthropic.com/legal/consumer-terms
+- For fully separate accounts, use individual plans or a Team plan.
+
+PRIVACY
+No servers, no analytics, no ads. Settings stay in your browser and in your own claude.ai account. The code is open source: https://github.com/akpmohan07/claude-family
+
+Not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.
+
+FREQUENTLY ASKED QUESTIONS
+
+Can the owner see my chats?
+The owner's view hides members' chats and asks "Have you asked them?" before opening one. But anyone signed in to the account can see every chat in the Claude app, another browser, or by turning the extension off. It's a curtain, not a lock.
+
+Does each member need their own Claude plan?
+No. Everyone uses the one shared account. Each member installs Family Spaces in their own browser and enters the invite code from the owner.
+
+Can a member use the owner's Gmail or Google Drive?
+Connectors and memory belong to the whole account, so a member can reach them by asking Claude in their chat. Family Spaces asks Claude not to use them in shared Projects.
+
+Where is my data stored?
+No servers, no analytics, no ads. Settings stay in your browser and in your own claude.ai account. The code is open source, so you can check.
+
+BROWSERS
+Chrome, Edge and Firefox (128 or later). Store links are on the home page.
