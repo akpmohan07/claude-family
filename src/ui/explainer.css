@@ -81,3 +81,4 @@
 .cf-risks-check { display: flex; gap: 8px; align-items: center; font-weight: 600; margin: 8px 0; cursor: pointer; }
 .cf-risk p.cf-risk-helps { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #eaf3de; color: #27500a; }
 @media (prefers-color-scheme: dark) { .cf-risk p.cf-risk-helps { background: #27500a; color: #c0dd97; } }
+.cf-risks-bridge { margin: 4px 0 8px; color: var(--cf-ink); }

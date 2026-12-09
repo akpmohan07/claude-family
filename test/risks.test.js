@@ -38,17 +38,19 @@ test('Continue waits for "I understand these risks"; Not for me goes back', asyn
   assert.deepEqual(t.log, ['continue', 'back']);
 });
 
-test('only the critical risks: terms, privacy, connectors and memory, full account access', () => {
+test('only the critical risks: terms, not a lock, connectors and memory, full account access', () => {
   const text = ownerRisks().map((r) => `${r.title} ${r.body}`).join(' ');
   assert.equal(ownerRisks().length, 4);
-  for (const word of [/terms/i, /privacy/i, /Gmail/, /memory/i, /billing/i]) assert.match(text, word);
+  for (const word of [/terms/i, /lock/i, /Gmail/, /memory/i, /billing/i]) assert.match(text, word);
   assert.doesNotMatch(text, /claude\.ai update|own pages/i);
 });
 
-test('risks Family Spaces can reduce say how, without claiming a hard block', () => {
+test('risks only, each saying how it can happen, then a line pointing to the explainer', () => {
   const t = setup();
-  const helps = [...t.box.querySelectorAll('.cf-risk-helps')].map((p) => p.textContent);
-  assert.equal(helps.length, 3, 'privacy, connectors and memory, account access');
-  assert.ok(helps.every((h) => h.startsWith('How Family Spaces helps:')));
-  assert.ok(helps.some((h) => /not a hard block/.test(h)));
+  assert.equal(t.box.querySelector('.cf-risk-helps'), null);
+  assert.match(t.box.querySelector('.cf-risks-bridge').textContent, /Next, see what Family Spaces does/);
+  assert.match(ownerRisks()[1].body, /Claude app|another browser|turning off/);
+  assert.match(ownerRisks()[2].body, /asking Claude/);
+  const words = ownerRisks().map((r) => `${r.title} ${r.body}`).join(' ').split(/\s+/).length;
+  assert.ok(words < 90, `short: ${words} words`);
 });

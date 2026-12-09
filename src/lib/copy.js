@@ -61,21 +61,18 @@ export const termsNotice = () => ({
 
 // "Before you share your account": what can actually go wrong, so the Owner decides with the facts.
 export const ownerRisks = () => [
-  { title: 'Account sharing and Anthropic\'s terms', body: "Anthropic's Consumer Terms may restrict sharing a single Claude account. Doing so could lead to the account being limited or suspended.", linkText: 'Review the Consumer Terms', href: CONSUMER_TERMS_URL },
-  { title: 'Privacy is not enforced', body: 'Family Spaces separates views in this browser only. Anyone signed in to the account can see all chats through the Claude apps, another browser, or by disabling the extension.',
-    helps: "In browsers with Family Spaces, members see only their shared Projects, and the Owner's view hides members' chats and asks before opening one." },
-  { title: 'Connected apps and memory are shared', body: "Connectors such as Gmail, Google Drive and Calendar, along with account memory and profile details, apply to the whole account and may be reachable from a member's chats.",
-    helps: "Family Spaces turns off account memory for each shared Project and instructs Claude not to use connectors, memory or profile details there. This reduces the risk but is guidance to Claude, not a hard block." },
-  { title: 'Members have full account access', body: 'Anyone signed in can view settings and billing, and can change or delete chats and Projects.',
-    helps: "In a member's browser, Family Spaces keeps them within their shared Projects: settings, billing, other chats and Projects are not reachable, and creating, moving or pinning Projects and changing memory are disabled." },
+  { title: "Anthropic's terms", body: 'Sharing one account may break the Consumer Terms and risk suspension.', linkText: 'Read the terms', href: CONSUMER_TERMS_URL },
+  { title: 'Not a lock', body: 'Anyone signed in can see all chats, by opening the Claude app, using another browser, or turning off this extension.' },
+  { title: 'Shared connectors and memory', body: 'Gmail, Drive and memory apply to the whole account. A member can reach them by asking Claude in their chat.' },
+  { title: 'Full account access', body: 'Anyone signed in can reach settings and billing, through the Claude app or another browser.' },
 ];
 export const risksIntro = () => ({
   title: 'Before you share your account',
-  sub: 'Please review these points before continuing. For fully separate chats, memory and sign-ins, use individual Claude accounts or a Team plan.',
+  sub: 'Separate accounts or a Team plan give full separation.',
+  bridge: 'Next, see what Family Spaces does to keep spaces separate.',
   check: 'I understand these risks.',
   next: 'Continue',
   back: 'Not for me',
-  helpsLabel: 'How Family Spaces helps:',
 });
 
 export const ownerAgreement = () => [

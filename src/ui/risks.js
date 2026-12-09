@@ -23,11 +23,6 @@ export function renderRisks(container, { onContinue, onBack }) {
       p.append(' ', a);
     }
     li.append(el('h3', null, r.title), p);
-    if (r.helps) {
-      const help = el('p', 'cf-risk-helps');
-      help.append(el('strong', null, `${risksIntro().helpsLabel} `), r.helps);
-      li.append(help);
-    }
     list.append(li);
   }
   const box = el('input');
@@ -46,7 +41,7 @@ export function renderRisks(container, { onContinue, onBack }) {
   back.addEventListener('click', () => onBack());
   const row = el('div', 'cf-row');
   row.append(back, next);
-  root.append(el('h1', null, c.title), el('p', 'cf-muted', c.sub), list, label, row);
+  root.append(el('h1', null, c.title), el('p', 'cf-muted', c.sub), list, el('p', 'cf-risks-bridge', c.bridge), label, row);
   container.replaceChildren(root);
   return root;
 }
