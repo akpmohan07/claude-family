@@ -19,8 +19,8 @@
 <body>
 
 <header class="site">
-  <div class="wrap">
-    <a class="brand" href="./"><img src="assets/icons/32.png" alt="">Family Spaces</a>
+  <div class="wrap bar">
+    <a class="brand" href="./"><img src="assets/icons/32.png" alt="" width="28" height="28">Family Spaces</a>
     <nav>
       <a href="#how-it-works">How it works</a>
       <a href="#faq">FAQ</a>
@@ -32,56 +32,78 @@
 
 <main>
   <section class="hero">
-    <div class="wrap">
-      <img class="hero-icon" src="assets/icons/128.png" alt="" width="96" height="96">
-      <p class="eyebrow">Family Spaces for Claude</p>
-      <h1>A space for everyone on one shared account</h1>
-      <p class="sub">Give each person their own space on a shared claude.ai account. Members see only their Projects; the owner manages access.</p>
-      <div class="install" data-install></div>
-      <img class="hero-shot" src="assets/screenshots/1-owner-overview.png" alt="The owner's settings page in Family Spaces" width="1280" height="800">
-    </div>
-  </section>
-
-  <section class="alt">
-    <div class="wrap">
-      <h2>Why install it</h2>
-      <ul class="cards">
-        <li>One plan for the household, with a personal space for each person</li>
-        <li>Less clutter: members see only their own Projects and chats</li>
-        <li>Everyday privacy: the owner is asked "Have you asked them?" before opening a member's chat</li>
-        <li>You stay in control: share Projects, pause or remove access, and see every change in an activity log</li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="how-it-works">
-    <div class="wrap">
-      <h2>How it works</h2>
-      <ol class="steps">
-        <li>The owner installs Family Spaces and adds each member, choosing or creating a Project for them.</li>
-        <li>Each member installs it in their own browser and enters their invite code.</li>
-        <li>In the member's browser, claude.ai shows only their shared Projects. The owner manages everything from the extension's settings page.</li>
-      </ol>
-      <div class="shots">
-        <figure><img src="assets/screenshots/6-member-your-projects.png" alt="A member's view: only their shared Projects" width="1280" height="800" loading="lazy"><figcaption>A member's space</figcaption></figure>
-        <figure><img src="assets/screenshots/5-owner-before-you-share.png" alt="The Before you share your account screen" width="1280" height="800" loading="lazy"><figcaption>Before you share your account</figcaption></figure>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><img src="assets/icons/32.png" alt="" width="20" height="20">Family Spaces for Claude</p>
+        <h1>A space for everyone on <em>one shared account</em></h1>
+        <p class="lede">Give each person their own space on a shared claude.ai account. Members see only their Projects; the owner manages access.</p>
+        <div class="install" data-install></div>
+        <ul class="facts">
+          <li>Open source</li><li>No servers</li><li>No analytics</li>
+        </ul>
+      </div>
+      <div class="hero-visual">
+        <div class="browser tilt">
+          <div class="browser-bar"><i></i><i></i><i></i><span>claude.ai</span></div>
+          <img src="assets/screenshots/6-member-your-projects.png" alt="A member's view of claude.ai: only their shared Projects" width="1280" height="800">
+        </div>
+        <div class="browser tilt back">
+          <div class="browser-bar"><i></i><i></i><i></i><span>Family Spaces</span></div>
+          <img src="assets/screenshots/1-owner-overview.png" alt="" width="1280" height="800">
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="alt">
+  <section class="why">
     <div class="wrap">
-      <h2>Before you share your account</h2>
-      <ul class="cards warn">
-        <li>It's a curtain, not a lock. Anyone signed in to the account can still see all chats in the Claude app, another browser, or by turning the extension off.</li>
-        <li>Connectors (such as Gmail or Google Drive), memory and profile details belong to the whole account.</li>
-        <li>Sharing one login may conflict with Anthropic's <a href="https://www.anthropic.com/legal/consumer-terms" target="_blank" rel="noopener">Consumer Terms</a>.</li>
-        <li>For fully separate accounts, use individual plans or a Team plan.</li>
+      <h2>Why install it</h2>
+      <ul class="features">
+        <li><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg></span>One plan for the household, with a personal space for each person</li>
+        <li><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2" opacity=".35"/></svg></span>Less clutter: members see only their own Projects and chats</li>
+        <li><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20 20 4"/></svg></span>Everyday privacy: the owner is asked "Have you asked them?" before opening a member's chat</li>
+        <li><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 17h14"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></svg></span>You stay in control: share Projects, pause or remove access, and see every change in an activity log</li>
       </ul>
     </div>
   </section>
 
-  <section id="faq">
+  <section id="how-it-works" class="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol class="timeline">
+        <li>The owner installs Family Spaces and adds each member, choosing or creating a Project for them.</li>
+        <li>Each member installs it in their own browser and enters their invite code.</li>
+        <li>In the member's browser, claude.ai shows only their shared Projects. The owner manages everything from the extension's settings page.</li>
+      </ol>
+      <div class="gallery">
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-shot="0">A member's space</button>
+          <button role="tab" aria-selected="false" data-shot="1">The owner's settings</button>
+          <button role="tab" aria-selected="false" data-shot="2">Before you share your account</button>
+        </div>
+        <div class="browser wide">
+          <div class="browser-bar"><i></i><i></i><i></i><span data-shot-url>claude.ai</span></div>
+          <img data-shot-img src="assets/screenshots/6-member-your-projects.png" alt="A member's space" width="1280" height="800" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="caution">
+    <div class="wrap">
+      <div class="panel">
+        <h2><span class="ico warn"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>Before you share your account</h2>
+        <ul>
+          <li>It's a curtain, not a lock. Anyone signed in to the account can still see all chats in the Claude app, another browser, or by turning the extension off.</li>
+          <li>Connectors (such as Gmail or Google Drive), memory and profile details belong to the whole account.</li>
+          <li>Sharing one login may conflict with Anthropic's <a href="https://www.anthropic.com/legal/consumer-terms" target="_blank" rel="noopener">Consumer Terms</a>.</li>
+          <li>For fully separate accounts, use individual plans or a Team plan.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="faq-section">
     <div class="wrap">
       <h2>Questions</h2>
       <div class="faq">
@@ -93,10 +115,11 @@
     </div>
   </section>
 
-  <section class="alt final">
+  <section class="final">
     <div class="wrap">
+      <img src="assets/icons/128.png" alt="" width="72" height="72">
       <h2>Get Family Spaces</h2>
-      <p class="sub">No servers, no analytics, no ads. Settings stay in your browser and in your own claude.ai account.</p>
+      <p>No servers, no analytics, no ads. Settings stay in your browser and in your own claude.ai account.</p>
       <div class="install" data-install></div>
     </div>
   </section>

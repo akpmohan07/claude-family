@@ -41,3 +41,21 @@ const ordered = [...STORES].sort((a, b) => (b.id === mine) - (a.id === mine));
 for (const slot of document.querySelectorAll('[data-install]')) {
   ordered.forEach((store, i) => slot.append(badge(store, i === 0)));
 }
+
+// Screenshot tabs in "How it works".
+const SHOTS = [
+  { src: 'assets/screenshots/6-member-your-projects.png', url: 'claude.ai', alt: "A member's space" },
+  { src: 'assets/screenshots/1-owner-overview.png', url: 'Family Spaces', alt: "The owner's settings" },
+  { src: 'assets/screenshots/5-owner-before-you-share.png', url: 'Family Spaces', alt: 'Before you share your account' },
+];
+const shotImg = document.querySelector('[data-shot-img]');
+const shotUrl = document.querySelector('[data-shot-url]');
+for (const tab of document.querySelectorAll('[data-shot]')) {
+  tab.addEventListener('click', () => {
+    const shot = SHOTS[Number(tab.dataset.shot)];
+    shotImg.src = shot.src;
+    shotImg.alt = shot.alt;
+    shotUrl.textContent = shot.url;
+    for (const t of document.querySelectorAll('[data-shot]')) t.setAttribute('aria-selected', String(t === tab));
+  });
+}
