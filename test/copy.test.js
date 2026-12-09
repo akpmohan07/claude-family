@@ -29,10 +29,10 @@ test('labels, sidebar and notes use the exact spec copy', () => {
   assert.match(copy.leaveMemberConfirm('Alex').points[1], /This signs this browser out of Claude\. Signing back in needs Alex's sign-in code\./);
   assert.equal(copy.leaveOwnerConfirm(['Sam', 'Jo', 'Riya']).check, "I've told Sam, Jo and Riya.");
   assert.equal(copy.inviteIntro('Alex'), 'Alex invited you to your own space.');
-  assert.equal(copy.inviteMessage(), 'Install Claude Family before opening Claude, then paste this code.');
+  assert.equal(copy.inviteMessage(), 'Install Family Spaces before opening Claude, then paste this code.');
   assert.equal(copy.signInHint('Alex'), 'Alex will type the sign-in code from their email.');
   assert.equal(copy.memberDeleteConfirm('Jo').title, 'Delete Jo?');
-  assert.equal(copy.startupFailed(), "Claude Family couldn't load. Reload the page.");
+  assert.equal(copy.startupFailed(), "Family Spaces couldn't load. Reload the page.");
   assert.equal(copy.signedOutRetry(), 'Sign in to claude.ai in this browser, then press Retry.');
 });
 
@@ -85,7 +85,7 @@ test('ownerEventText words every action, falling back to the event note for dele
     [ev('member.added', { memberId: 'm-1' }), 'Sam added'], [ev('member.deactivated', { memberId: 'm-1' }), 'Sam deactivated'],
     [ev('member.reactivated', { memberId: 'm-1' }), 'Sam reactivated'], [ev('member.deleted', { memberId: 'm-9' }, 'Jo'), 'Jo deleted'],
     [ev('project.shared', { projectId: 'p1' }), 'Trip shared'], [ev('project.deactivated', { projectId: 'p1' }), 'Trip deactivated'],
-    [ev('project.reactivated', { projectId: 'p1' }), 'Trip reactivated'], [ev('project.deleted', { projectId: 'p9' }, 'Old'), 'Old removed from Claude Family'],
+    [ev('project.reactivated', { projectId: 'p1' }), 'Trip reactivated'], [ev('project.deleted', { projectId: 'p9' }, 'Old'), 'Old removed from Family Spaces'],
     [ev('access.granted', { memberId: 'm-1', projectId: 'p1' }), 'Sam can open Trip'], [ev('access.deactivated', { memberId: 'm-1', projectId: 'p1' }), "Sam's access to Trip paused"],
     [ev('access.reactivated', { memberId: 'm-1', projectId: 'p1' }), "Sam's access to Trip resumed"], [ev('access.deleted', { memberId: 'm-9', projectId: 'p9' }), "A member's access to a Project removed"],
     [ev('space.opened'), 'space.opened'],
@@ -110,7 +110,7 @@ test('memberEventText words a Member\'s events and falls back to the Owner wordi
 });
 
 test('leaving with no members, and the offline notice in both cases', () => {
-  assert.deepEqual(copy.leaveOwnerConfirm([]).points, ['Claude Family stops on this browser.']);
+  assert.deepEqual(copy.leaveOwnerConfirm([]).points, ['Family Spaces stops on this browser.']);
   assert.equal(copy.leaveOwnerConfirm([]).check, 'I understand.');
   assert.match(copy.offlineNotice(true), /sign in to claude\.ai/);
   assert.match(copy.offlineNotice(false), /couldn't be reached/);

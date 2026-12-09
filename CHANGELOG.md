@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Claude Family. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+All notable changes to Family Spaces for Claude (repo: claude-family). Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased] — 1.0.0
 
@@ -10,7 +10,7 @@ First public release (GitHub and Chrome Web Store).
 - **Owner and Member spaces on one claude.ai login.** The Owner shares Projects with Members; a Member's
   browser shows only the Projects shared with them, and the Owner's view hides Members' chats behind a
   "have you asked them?" pause.
-- **Family data** (`owner.json` in a "Claude Family" Project): members, shared Projects, access
+- **Family data** (`owner.json` in a "Family Spaces" Project): members, shared Projects, access
   (many-to-many), and an activity log. Deactivate, reactivate and delete for members, Projects and access.
 - **Options console:** Owner — Overview, Members and Shared projects (list and detail pages with tabs),
   Activity, Settings (Project instructions, replay explainer, leave owner role). Member — Your projects,

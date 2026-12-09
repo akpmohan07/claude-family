@@ -2,7 +2,7 @@
 :root { --cf-ink: #141413; --cf-bg: #f5f4ed; --cf-surface: #ffffff; --cf-line: #e8e6dc; --cf-muted: #73726c; --cf-accent: #d97757; }
 @media (prefers-color-scheme: dark) { :root { --cf-ink: #f5f4ef; --cf-bg: #262624; --cf-surface: #30302e; --cf-line: #3e3e38; --cf-muted: #a6a39a; } }
 
-/* No flash: keep the sidebar and page hidden until Claude Family has filtered them. */
+/* No flash: keep the sidebar and page hidden until Family Spaces has filtered them. */
 html:not(.cf-ready) aside[aria-label="Sidebar"],
 html:not(.cf-ready) [data-testid="sidebar"],
 html:not(.cf-ready) nav[aria-label="Sidebar"],
@@ -46,7 +46,7 @@ html.cf-checking main[role="main"] { visibility: hidden !important; }
 @keyframes cf-look { 0%, 28% { transform: translateX(0); } 36%, 46% { transform: translateX(-5px); } 52%, 100% { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { #cf-pause .cf-peeker, #cf-pause .cf-eye { animation: none; transform: translateX(0) rotate(-8deg); } }
 
-/* Member: account button, bottom-left, opens Claude Family settings */
+/* Member: account button, bottom-left, opens Family Spaces settings */
 #cf-account { position: fixed; left: 12px; bottom: 12px; z-index: 2147483000; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 12px; border: 1px solid var(--cf-line); background: var(--cf-surface); color: var(--cf-ink); font: 14px/1.2 ui-sans-serif, system-ui, sans-serif; cursor: pointer; text-align: left; }
 #cf-account:hover { border-color: var(--cf-muted); }
 #cf-account .cf-avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--cf-accent); color: #fff; font-weight: 600; }

@@ -7,7 +7,7 @@ import { renderOwnerConsole } from './owner.js';
 import { renderMemberConsole } from './member.js';
 import { h } from './dom.js';
 
-// When the Claude Family rules change, rewrite the block in every active shared Project once.
+// When the Family Spaces rules change, rewrite the block in every active shared Project once.
 async function upgradeInstructions(doc, { store, callClaude }) {
   if ((await store.getInstructionsVersion()) >= copy.FAMILY_RULES_VERSION) return;
   for (const p of doc.projects.filter((x) => x.status === 'active')) await callClaude('cf:protectSpace', { projectId: p.projectId, rules: familyRulesOf(doc) });
@@ -19,7 +19,7 @@ export async function renderConsole(box, deps) {
   const { el, button } = h(box.ownerDocument);
   const config = await store.load();
   if (!config) {
-    box.replaceChildren(el('div', 'cf-done', el('h1', null, 'Claude Family'), el('p', 'cf-muted', 'Not set up on this browser yet.'), el('div', 'cf-row', button('Start setup', openWelcome, 'primary'))));
+    box.replaceChildren(el('div', 'cf-done', el('h1', null, 'Family Spaces'), el('p', 'cf-muted', 'Not set up on this browser yet.'), el('div', 'cf-row', button('Start setup', openWelcome, 'primary'))));
     return;
   }
   if (config.role === 'member') return renderMemberConsole(box, { ...deps, config });
@@ -69,6 +69,6 @@ export async function renderConsole(box, deps) {
   } catch (e) {
     return message("Couldn't reach claude.ai", e.signedOut ? copy.signedOutRetry() : e.message, button('Retry', () => renderConsole(box, deps), 'primary'));
   }
-  if (!notice) upgradeInstructions(service.doc(), { store, callClaude }).catch((e) => console.warn('[Claude Family] instructions upgrade failed', e));
+  if (!notice) upgradeInstructions(service.doc(), { store, callClaude }).catch((e) => console.warn('[Family Spaces] instructions upgrade failed', e));
   return renderOwnerConsole(box, { ...deps, ctx, config: await store.load(), service, notice });
 }

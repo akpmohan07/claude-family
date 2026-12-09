@@ -4,8 +4,8 @@
 
 export class InviteError extends Error {}
 
-const NOT_INVITE = "This isn't a Claude Family invite code.";
-const NEWER = 'This invite needs a newer version of Claude Family.';
+const NOT_INVITE = "This isn't a Family Spaces invite code.";
+const NEWER = 'This invite needs a newer version of Family Spaces.';
 const FIELDS = { 1: ['ownerName', 'memberName', 'projectId'], 2: ['familyId', 'memberId', 'ownerName', 'memberName'] };
 
 export function encodeInvite({ familyId, memberId, ownerName, memberName }) {

@@ -2,7 +2,7 @@
 import * as F from '../../lib/family.js';
 import * as copy from '../../lib/copy.js';
 import { encodeInvite } from '../../lib/invite.js';
-import { FAMILY_PROJECT_NAME } from '../../lib/family-store.js';
+import { FAMILY_PROJECT_NAMES } from '../../lib/family-store.js';
 import { askConfirm } from '../confirm.js';
 import { renderExplainer } from '../explainer.js';
 import { renderAddMember } from '../add-member.js';
@@ -158,7 +158,7 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
         try {
           const shared = fam().projects.filter((p) => p.status === 'active' && !p.access.some((a) => a.memberId === m.id));
           const sharedIds = new Set(fam().projects.map((p) => p.projectId));
-          const own = (await callClaude('cf:listProjects')).filter((p) => !sharedIds.has(p.uuid) && p.uuid !== service.familyId && p.name !== FAMILY_PROJECT_NAME);
+          const own = (await callClaude('cf:listProjects')).filter((p) => !sharedIds.has(p.uuid) && p.uuid !== service.familyId && !FAMILY_PROJECT_NAMES.includes(p.name));
           pick.replaceChildren(
             ...(shared.length ? [el('p', 'cf-muted', 'Shared projects:'), el('div', 'cf-row', shared.map((p) => button(p.name, () => act((d, c) => F.grantAccess(d, m.id, p.projectId, c), again))))] : []),
             ...(own.length ? [el('p', 'cf-muted', 'Or share one of your Projects:'), el('div', 'cf-row', own.map((p) => button(p.name, async () => {
@@ -198,7 +198,7 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
       picker.replaceChildren(el('p', 'cf-muted', 'Loading Projects…'));
       try {
         const shared = new Set(fam().projects.map((p) => p.projectId));
-        const list = (await callClaude('cf:listProjects')).filter((p) => !shared.has(p.uuid) && p.uuid !== service.familyId && p.name !== FAMILY_PROJECT_NAME);
+        const list = (await callClaude('cf:listProjects')).filter((p) => !shared.has(p.uuid) && p.uuid !== service.familyId && !FAMILY_PROJECT_NAMES.includes(p.name));
         picker.replaceChildren(el('h2', null, 'Pick a Project to share'), el('div', 'cf-row', list.map((p) => button(p.name, async () => {
           await callClaude('cf:protectSpace', { projectId: p.uuid, rules: F.familyRulesOf(fam()) });
           await act((d, c) => F.shareProject(d, { projectId: p.uuid, name: p.name }, c), again);
@@ -331,7 +331,7 @@ export function renderOwnerConsole(box, { config, service, store, callClaude, op
   }
 
   shell = renderShell(box, {
-    title: 'Claude Family',
+    title: 'Family Spaces',
     subtitle: `Owner · ${config.ownerName}`,
     footer: 'Members see changes the next time they open or return to Claude.',
     notice,

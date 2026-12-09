@@ -54,7 +54,7 @@ async function saveOwner() {
   await reloadClaudeTabs(chrome); // tabs opened before install have no content script yet
 }
 
-// First time on the members step: make the "Claude Family" data Project and owner.json.
+// First time on the members step: make the "Family Spaces" data Project and owner.json.
 async function ensureFamily() {
   if (!needsFamily(state)) return;
   const svc = family();
@@ -84,7 +84,7 @@ async function openSettingsTab() {
 
 const steps = {
   role: () => [
-    el('h1', {}, 'Welcome to Claude Family'),
+    el('h1', {}, 'Welcome to Family Spaces for Claude'),
     el('p', { class: 'cf-muted' }, 'Your own space on a shared Claude account. Which are you?'),
     el('div', { class: 'cf-choices' },
       el('button', { type: 'button', class: 'cf-choice', onclick: () => go({ type: 'chooseOwner' }) },
@@ -251,7 +251,7 @@ async function start() {
   const [flow, config] = await Promise.all([store.getFlow(), store.load()]);
   if (!flow && config) {
     box.replaceChildren(
-      el('h1', {}, 'Claude Family is set up'),
+      el('h1', {}, 'Family Spaces is set up'),
       el('p', {}, config.role === 'owner' ? 'You are the Owner on this browser.' : copy.sidebar(config.memberName, config.ownerName).title),
       el('div', { class: 'cf-row' }, button('Open settings', () => chrome.runtime.openOptionsPage(), true)));
     return;

@@ -76,7 +76,7 @@ export async function renderMemberConsole(box, deps) {
   }
 
   return renderShell(box, {
-    title: 'Claude Family',
+    title: 'Family Spaces',
     subtitle: `Member · ${config.memberName}`,
     footer: `Owner: ${config.ownerName}`,
     sections: [

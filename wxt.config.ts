@@ -7,7 +7,7 @@ export default defineConfig({
     excludeSources: ['coverage/**', 'test-results/**', 'playwright-report/**', 'e2e/.auth/**', 'test/.private-names.txt', '.superpowers/**'],
   },
   manifest: {
-    name: 'Claude Family',
+    name: 'Family Spaces for Claude',
     description: 'Share one claude.ai account as a family: an Owner and Members, each with their own space.',
     // Every permission has a real call site: storage = settings and family role; tabs = open the
     // welcome/settings/logout pages and reach the claude.ai tab that relays API calls.

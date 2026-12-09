@@ -31,7 +31,7 @@ export async function handleRelay(msg, { api }) {
       if (next !== existing) await api.setProjectInstructions(org, msg.projectId, next);
       return null;
     }),
-    // Family data (owner.json in the Claude Family data Project).
+    // Family data (owner.json in the Family Spaces data Project).
     'cf:findFamily': () => withOrg((org) => findFamilyProject(api, org)),
     'cf:createFamily': () => withOrg((org) => createFamilyProject(api, org)),
     'cf:readFamily': () => withOrg((org) => readFamily(api, org, msg.familyId)),

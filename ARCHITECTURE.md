@@ -1,6 +1,6 @@
 # Architecture
 
-Architecture reference and contribution guide for Claude Family. This file is the source of truth;
+Architecture reference and contribution guide for Family Spaces for Claude (repo: claude-family). This file is the source of truth;
 `CLAUDE.md` points here.
 
 ## What it is
@@ -52,7 +52,7 @@ e2e/      Playwright: loads .output/chrome-mv3 into Chromium
 - **Owner view** fails open (claude.ai keeps working if the extension can't start); **Member view**
   fails closed (the page stays covered).
 - **Family data** ([`docs/schema/`](docs/schema/README.md)): one `owner.json` knowledge file in a
-  "Claude Family" data Project. `src/lib/family.js` is the pure model (every change returns a new
+  "Family Spaces" data Project (older setups: "Claude Family"). `src/lib/family.js` is the pure model (every change returns a new
   document and logs an activity event); `src/lib/family-store.js` reads the newest valid copy and
   writes by create-then-delete; only the options console writes (`ui/console/family-service.js`
   re-reads before each change). Every browser caches its last copy in `chrome.storage.local`; the

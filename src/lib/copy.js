@@ -21,9 +21,9 @@ export const sidebar = (m, o) => ({
 
 export const memoryNote = (o) => `Only ${o} can change this.`;
 export const inviteIntro = (o) => `${o} invited you to your own space.`;
-export const inviteMessage = () => 'Install Claude Family before opening Claude, then paste this code.';
+export const inviteMessage = () => 'Install Family Spaces before opening Claude, then paste this code.';
 export const signInHint = (o) => `${o} will type the sign-in code from their email.`;
-export const startupFailed = () => "Claude Family couldn't load. Reload the page.";
+export const startupFailed = () => "Family Spaces couldn't load. Reload the page.";
 export const signedOutRetry = () => 'Sign in to claude.ai in this browser, then press Retry.';
 
 // Project instructions added to every member space. The marker lets us add them only once.
@@ -42,11 +42,11 @@ export const spaceInstructions = (rules = familyRules()) => `<${FAMILY_TAG}>\n${
 export const rulesHelp = () => 'Added at the top of every shared Project, between <claude-family-instruction> tags. Members see it read-only and can add their own instructions below.';
 export const rulesSaved = (n) => `Saved. Updated ${n} shared Project${n === 1 ? '' : 's'}.`;
 export const syncLabels = () => ({ idle: 'Sync now', busy: 'Syncing…', done: 'Synced', failed: "Couldn't sync", upToDate: "You're up to date." });
-export const instructionsLockLabel = () => "🔒 Added by Claude Family · can't be edited";
+export const instructionsLockLabel = () => "🔒 Added by Family Spaces · can't be edited";
 export const pausedNotice = () => 'The Owner has paused your access. Ask the Owner.';
-export const endedNotice = () => 'The Owner ended Claude Family.';
-export const familyDataLabel = () => "Claude Family data — don't chat here";
-export const familyDataInstructions = () => `${INSTRUCTIONS_MARKER} This Project holds Claude Family's settings. Don't chat here.`;
+export const endedNotice = () => 'The Owner ended Family Spaces.';
+export const familyDataLabel = () => "Family Spaces data — don't chat here";
+export const familyDataInstructions = () => "This Project holds the Family Spaces settings (owner.json). Don't chat here.";
 
 export const memberSlot = (n) => `Member ${n}`;
 export const otherMembers = () => 'Other members';
@@ -78,11 +78,11 @@ export const leaveOwnerConfirm = (names) => ({
   title: 'Leave owner role?',
   points: names.length
     ? [
-      `${listNames(names)} will each see a notice in their space that you ended Claude Family.`,
+      `${listNames(names)} will each see a notice in their space that you ended Family Spaces.`,
       'Their chats will no longer be hidden from you.',
       "Then, when you're ready, log out of all devices. That signs out every browser on this account, including yours. Members need your sign-in code to come back.",
     ]
-    : ['Claude Family stops on this browser.'],
+    : ['Family Spaces stops on this browser.'],
   check: names.length ? `I've told ${listNames(names)}.` : 'I understand.',
   action: 'Leave owner role',
 });
@@ -124,7 +124,7 @@ export const projectDeactivateConfirm = (p) => ({
   action: 'Deactivate',
 });
 export const projectDeleteConfirm = (p) => ({
-  title: `Delete ${p} from Claude Family?`,
+  title: `Delete ${p} from Family Spaces?`,
   points: ['It stops being shared. The Project and its chats stay on claude.ai.', "This can't be undone."],
   check: 'I understand.',
   action: 'Delete',
@@ -143,13 +143,13 @@ export const accessDeleteConfirm = (m, p) => ({
 });
 export const familyMissing = () => ({
   title: 'Family data is missing',
-  body: "The Claude Family Project isn't on claude.ai any more. This browser still has a copy.",
+  body: "The Family Spaces Project isn't on claude.ai any more. This browser still has a copy.",
   restore: 'Restore from this browser',
   note: 'Members find the new copy by themselves the next time Claude loads for them.',
-  fileBody: 'The family settings file in the Claude Family Project is missing or damaged. This browser still has a copy.',
+  fileBody: 'The family settings file in the Family Spaces Project is missing or damaged. This browser still has a copy.',
 });
 export const familyExistsHint = () => 'Use it to manage its members and Projects from the settings page.';
-export const familyUnreadable = () => "The family settings file is missing and this browser has no copy. Check the Claude Family Project on claude.ai.";
+export const familyUnreadable = () => "The family settings file is missing and this browser has no copy. Check the Family Spaces Project on claude.ai.";
 
 // Activity, as the Owner reads it. names: { member(id), project(id) } with fallbacks to the event note.
 export function ownerEventText(e, names) {
@@ -165,7 +165,7 @@ export function ownerEventText(e, names) {
     'project.shared': `${p} shared`,
     'project.deactivated': `${p} deactivated`,
     'project.reactivated': `${p} reactivated`,
-    'project.deleted': `${p} removed from Claude Family`,
+    'project.deleted': `${p} removed from Family Spaces`,
     'access.granted': `${m} can open ${p}`,
     'access.deactivated': `${m}'s access to ${p} paused`,
     'access.reactivated': `${m}'s access to ${p} resumed`,

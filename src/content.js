@@ -36,7 +36,7 @@ export async function main({
   // A sign-out the extension asked for: click Log out on /logout, then confirm on the next page.
   getApi()
     .then((api) => runPendingSignOut({ doc, win, api, store }))
-    .catch((e) => console.warn('[Claude Family] sign-out step failed', e));
+    .catch((e) => console.warn('[Family Spaces] sign-out step failed', e));
 
   const config = await store.load();
   if (!config) return markReady(doc);
@@ -68,7 +68,7 @@ export async function main({
       const members = family ? ownerTargets(family) : (config.members ?? []);
       await startOwner({ config: { ...config, members }, api, orgId, win, doc, nav, dataProjectId: config.familyId ?? null, store, gate: createGate(chromeApi.storage.local, 'chats') });
     } catch (e) {
-      console.warn('[Claude Family] owner view failed to start', e);
+      console.warn('[Family Spaces] owner view failed to start', e);
       markReady(doc); // the owner view fails open
     }
     return;
