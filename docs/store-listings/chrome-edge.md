@@ -62,7 +62,7 @@ https://github.com/akpmohan07/claude-family/blob/main/PRIVACY.md
 
 ## Images
 - Store icon: `store-icon-128.png` (96×96 artwork, 16 px transparent padding, per Chrome's image guidelines)
-- Screenshots (1280×800): `screenshots/1-…6-….png` (`npm run screenshots`); claude.ai views taken by hand
+- Screenshots (1280×800): `screenshots/1-…6-….png` (`npm run screenshots`); `7-member-claude.jpg` is claude.ai in member mode (names replaced with the test name Sam)
 - Small promo tile: `promo-small-440x280.jpg` (no alpha)
 - Marquee promo tile: `promo-marquee-1400x560.jpg` (source `assets/promo-marquee.svg`)
 - Promo video: not used
