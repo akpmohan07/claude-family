@@ -1,4 +1,4 @@
-# Chrome Web Store listing — DRAFT, not approved
+# Chrome Web Store listing — approved 2026-12-09
 
 Source of truth for the dashboard: edit here, then paste. The Chrome long description is plain text
 (no Markdown rendering).

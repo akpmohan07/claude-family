@@ -13,6 +13,12 @@ easy path.
 
 Status: in development. Not affiliated with or endorsed by Anthropic. "Claude" is Anthropic's trademark.
 
+## Limits
+
+- **A curtain, not a lock.** Anyone signed in can see every chat in the Claude app, another browser, or by turning the extension off.
+- **Connectors and memory are account-wide.** Gmail, Google Drive, Calendar and account memory belong to the whole account; a member can reach them by asking Claude in their chat. Family Spaces asks Claude not to use them in shared Projects.
+- **Anthropic's terms.** Sharing one login may conflict with Anthropic's [Consumer Terms](https://www.anthropic.com/legal/consumer-terms).
+
 ## Development
 
 See [ARCHITECTURE.md](ARCHITECTURE.md). Quick start: `npm install`, `npm run build`, then load
