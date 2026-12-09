@@ -2,6 +2,22 @@
 
 All notable changes to Family Spaces for Claude (repo: claude-family). Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.0](https://github.com/akpmohan07/claude-family/compare/v1.0.0...v1.1.0) (2026-12-09)
+
+
+### Features
+
+* landing page on GitHub Pages ([ebd82bf](https://github.com/akpmohan07/claude-family/commit/ebd82bf17e93d179fa6e94c18618ceb7552738f0))
+* landing page on GitHub Pages and marquee promo tile ([874b5db](https://github.com/akpmohan07/claude-family/commit/874b5dbf978aedf6b425952edb0e6a0d3bd32fd2)), closes [#15](https://github.com/akpmohan07/claude-family/issues/15)
+* **site:** files for AI agents and search ([366d6d4](https://github.com/akpmohan07/claude-family/commit/366d6d41d48117f3da939d95454cfc361fdcd1cb)), closes [#15](https://github.com/akpmohan07/claude-family/issues/15)
+* **site:** own design for the landing page ([b54401e](https://github.com/akpmohan07/claude-family/commit/b54401e7ee59eda99f0fe57fcb3b5970879cea72)), closes [#15](https://github.com/akpmohan07/claude-family/issues/15)
+
+
+### Bug Fixes
+
+* **brand:** clay house-and-asterisk icon and promo tile ([8aaf998](https://github.com/akpmohan07/claude-family/commit/8aaf99868aac96f06a863bc8fd6c6cf711dfa443)), closes [#5](https://github.com/akpmohan07/claude-family/issues/5)
+* **store:** approved listing summary and description; manifest short description ([5c3383e](https://github.com/akpmohan07/claude-family/commit/5c3383e5e1442072f0586602d39b728d72b14cbe)), closes [#5](https://github.com/akpmohan07/claude-family/issues/5)
+
 ## [1.0.0](https://github.com/akpmohan07/claude-family/compare/v0.2.0...v1.0.0) (2026-12-09)
 
 
