@@ -18,6 +18,7 @@ HOW IT WORKS
 3. In the member's browser, claude.ai shows only their shared Projects. The owner manages everything from the extension's settings page.
 
 WHAT TO KNOW BEFORE INSTALLING
+- Works only in desktop Chrome, Edge and Firefox. The Claude desktop and mobile apps don't have it.
 - It's a curtain, not a lock. Anyone signed in to the account can still see all chats in the Claude app, another browser, or by turning the extension off.
 - Connectors (such as Gmail or Google Drive), memory and profile details belong to the whole account.
 - Sharing one login may conflict with Anthropic's Consumer Terms: https://www.anthropic.com/legal/consumer-terms
@@ -32,6 +33,9 @@ FREQUENTLY ASKED QUESTIONS
 
 Can the owner see my chats?
 The owner's view hides members' chats and asks "Have you asked them?" before opening one. But anyone signed in to the account can see every chat in the Claude app, another browser, or by turning the extension off. It's a curtain, not a lock.
+
+Does it work in the Claude app or on my phone?
+No. Family Spaces works only in desktop Chrome, Edge and Firefox with the extension installed. The Claude desktop and mobile apps, and phone browsers, show the whole account.
 
 Does each member need their own Claude plan?
 No. Everyone uses the one shared account. Each member installs Family Spaces in their own browser and enters the invite code from the owner.

@@ -55,6 +55,7 @@ header nav a:hover { color: var(--text); }
 .hero h1 { font-size: clamp(40px, 5.6vw, 66px); margin: 22px 0 20px; }
 .hero h1 em { font-style: italic; color: var(--clay); }
 .lede { font-size: 19px; color: var(--muted); max-width: 520px; }
+.where { margin-top: 14px; font-size: 14px; color: var(--muted); }
 .facts { list-style: none; display: flex; gap: 18px; margin-top: 18px; font-size: 13.5px; color: var(--muted); }
 .facts li::before { content: '✓'; color: var(--clay); font-weight: 700; margin-right: 6px; }
 
