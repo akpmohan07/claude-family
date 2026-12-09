@@ -1,6 +1,6 @@
 {
   "name": "claude-family",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "description": "Share one claude.ai account as a family: an Owner and Members, each with their own space.",
