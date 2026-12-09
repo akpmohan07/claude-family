@@ -1,0 +1,23 @@
+assets/promo-small.svg
+  s_e30495d3b86a2e::t_7d4f5d9ce5204e 1-16
+assets/store-icon.svg
+  s_e30495d3b86a2e::t_41946a820cf1c5 1-8
+docs/store-listings/chrome.md
+  s_e30495d3b86a2e::t_3b6c9e1c6c06e0 52,54-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f09f710efbb6e2ca6a4f1faedb3339e05f51b280",
+  "prompts": {},
+  "sessions": {
+    "s_e30495d3b86a2e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3637dee5-0242-4e77-a1f5-59ef08c73ee9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
