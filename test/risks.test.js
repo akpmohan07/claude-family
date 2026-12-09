@@ -38,7 +38,9 @@ test('Continue waits for "I understand these risks"; Not for me goes back', asyn
   assert.deepEqual(t.log, ['continue', 'back']);
 });
 
-test('the risks cover terms, privacy, connectors, usage, account access and breakage', () => {
-  const titles = ownerRisks().map((r) => r.title).join(' | ');
-  for (const word of [/terms/i, /lock/i, /Gmail|connectors/i, /limits/i, /settings|billing/i, /break/i]) assert.match(titles + ownerRisks().map((r) => r.body).join(' '), word);
+test('only the critical risks: terms, privacy, connectors and memory, full account access', () => {
+  const text = ownerRisks().map((r) => `${r.title} ${r.body}`).join(' ');
+  assert.equal(ownerRisks().length, 4);
+  for (const word of [/terms/i, /privacy/i, /Gmail/, /memory/i, /billing/i]) assert.match(text, word);
+  assert.doesNotMatch(text, /claude\.ai update|own pages/i);
 });

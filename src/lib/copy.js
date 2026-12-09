@@ -61,16 +61,14 @@ export const termsNotice = () => ({
 
 // "Before you share your account": what can actually go wrong, so the Owner decides with the facts.
 export const ownerRisks = () => [
-  { title: "Anthropic's terms", body: "Anthropic's Consumer Terms may not allow sharing one Claude login. If Anthropic treats this as account sharing, the account could be limited or closed, and everyone's chats with it.", linkText: 'Read the Consumer Terms', href: CONSUMER_TERMS_URL },
-  { title: 'A curtain, not a lock', body: 'Anyone signed in can see every chat in the Claude app, in another browser, or by turning this extension off. Hiding works only in browsers with Family Spaces installed.' },
-  { title: 'Gmail, Drive and other connectors are shared', body: "Connectors you've set up (Gmail, Google Drive, Calendar…), account memory and profile details belong to the whole account. A member's chat can reach them. The Project instructions ask Claude not to use them, but that isn't a block." },
-  { title: 'One set of usage limits', body: "Everyone uses this plan's limits. One heavy user can use them up for everyone until they reset." },
-  { title: 'Full access to the account', body: 'Anyone signed in can open settings and billing, change or delete chats and Projects, and sign out other devices.' },
-  { title: "Built on claude.ai's own pages", body: 'Family Spaces depends on how claude.ai works today. A claude.ai update can break it, and hidden chats could show until it is fixed.' },
+  { title: 'Account sharing and Anthropic\'s terms', body: "Anthropic's Consumer Terms may restrict sharing a single Claude account. Doing so could lead to the account being limited or suspended.", linkText: 'Review the Consumer Terms', href: CONSUMER_TERMS_URL },
+  { title: 'Privacy is not enforced', body: 'Family Spaces separates views in this browser only. Anyone signed in to the account can see all chats through the Claude apps, another browser, or by disabling the extension.' },
+  { title: 'Connected apps and memory are shared', body: "Connectors such as Gmail, Google Drive and Calendar, along with account memory and profile details, apply to the whole account and may be reachable from a member's chats." },
+  { title: 'Members have full account access', body: 'Anyone signed in can view settings and billing, and can change or delete chats and Projects.' },
 ];
 export const risksIntro = () => ({
   title: 'Before you share your account',
-  sub: 'Read what can go wrong. Separate Pro accounts or a Team plan keep chats, memory and logins truly apart.',
+  sub: 'Please review these points before continuing. For fully separate chats, memory and sign-ins, use individual Claude accounts or a Team plan.',
   check: 'I understand these risks.',
   next: 'Continue',
   back: 'Not for me',
