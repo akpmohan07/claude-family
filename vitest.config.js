@@ -12,7 +12,12 @@ export default defineConfig({
       include: [
         'src/lib/cache.js',
         'src/lib/copy.js',
+        'src/lib/family.js',
+        'src/lib/family-sync.js',
+        'src/lib/family-store.js',
         'src/lib/flow.js',
+        'src/lib/gate.js',
+        'src/lib/instructions.js',
         'src/lib/invite.js',
         'src/lib/members.js',
         'src/lib/paths.js',

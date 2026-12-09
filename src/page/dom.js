@@ -86,3 +86,21 @@ export function showBanner(doc, text, action = null) {
   b.addEventListener('click', action.onClick);
   el.replaceChildren(span, b);
 }
+
+// Member view: a full-page cover when they can't use any Project (paused, removed, family ended).
+export function showBlocked(doc, text, action) {
+  let el = doc.getElementById('cf-blocked');
+  if (!el) {
+    el = doc.createElement('div');
+    el.id = 'cf-blocked';
+    el.setAttribute('role', 'alertdialog');
+    doc.body.append(el);
+  }
+  const p = doc.createElement('p');
+  p.textContent = text;
+  const b = doc.createElement('button');
+  b.type = 'button';
+  b.textContent = action.label;
+  b.addEventListener('click', action.onClick);
+  el.replaceChildren(p, b);
+}

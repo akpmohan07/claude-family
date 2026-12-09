@@ -1,14 +1,14 @@
 // Per-browser settings in chrome.storage.local. Never holds chat content, cookies or session keys.
 
-const OWNER_KEYS = ['role', 'ownerName', 'members', 'browserId', 'agreedAt'];
-const MEMBER_KEYS = ['role', 'ownerName', 'memberName', 'memberProjectId', 'browserId', 'agreedAt'];
+const OWNER_KEYS = ['role', 'ownerName', 'familyId', 'members', 'browserId', 'agreedAt'];
+const MEMBER_KEYS = ['role', 'ownerName', 'memberName', 'familyId', 'memberId', 'memberProjectId', 'browserId', 'agreedAt'];
 const CONFIG_KEYS = [...new Set([...OWNER_KEYS, ...MEMBER_KEYS])];
 
 export function createStore(area) {
   const str = (v) => typeof v === 'string' && v.length > 0;
   const isValid = (d) =>
-    d.role === 'owner' ? str(d.ownerName) && Array.isArray(d.members)
-      : d.role === 'member' ? str(d.ownerName) && str(d.memberName) && str(d.memberProjectId)
+    d.role === 'owner' ? str(d.ownerName) && (str(d.familyId) || Array.isArray(d.members))
+      : d.role === 'member' ? str(d.ownerName) && str(d.memberName) && ((str(d.familyId) && str(d.memberId)) || str(d.memberProjectId))
         : false;
 
   // Settings that don't match v1 (e.g. left by the POC under the same extension ID) count as "not set up".
@@ -26,13 +26,13 @@ export function createStore(area) {
 
   async function save(cfg) {
     const keys = cfg.role === 'owner' ? OWNER_KEYS : MEMBER_KEYS;
-    const stale = CONFIG_KEYS.filter((k) => !keys.includes(k));
+    const stale = CONFIG_KEYS.filter((k) => !keys.includes(k) || cfg[k] === undefined);
     await area.remove(stale);
-    await area.set(Object.fromEntries(keys.filter((k) => k in cfg).map((k) => [k, cfg[k]])));
+    await area.set(Object.fromEntries(keys.filter((k) => cfg[k] !== undefined).map((k) => [k, cfg[k]])));
   }
 
   async function clear() {
-    await area.remove(CONFIG_KEYS.filter((k) => k !== 'browserId'));
+    await area.remove([...CONFIG_KEYS.filter((k) => k !== 'browserId'), 'family', 'chatIds']);
   }
 
   async function getBrowserId() {
@@ -52,6 +52,30 @@ export function createStore(area) {
 
   return {
     load,
+    async setConfig(partial) {
+      await save({ ...(await load()), ...partial });
+    },
+    // Last owner.json this browser read (family data cache).
+    async getFamily() {
+      return (await area.get('family')).family ?? null;
+    },
+    async setFamily(doc) {
+      await area.set({ family: doc });
+    },
+    async getInstructionsVersion() {
+      return (await area.get('instructionsVersion')).instructionsVersion ?? 0;
+    },
+    async setInstructionsVersion(v) {
+      await area.set({ instructionsVersion: v });
+    },
+    // Chat IDs per Project, so a page load inside the 5-minute gate needn't re-fetch chat lists.
+    async getChatIds(projectId) {
+      return (await area.get('chatIds')).chatIds?.[projectId] ?? null;
+    },
+    async setChatIds(projectId, ids) {
+      const all = (await area.get('chatIds')).chatIds ?? {};
+      await area.set({ chatIds: { ...all, [projectId]: ids } });
+    },
     hasLeftovers,
     save,
     clear,

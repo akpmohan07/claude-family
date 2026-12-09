@@ -52,5 +52,24 @@ html.cf-checking main[role="main"] { visibility: hidden !important; }
 #cf-account .cf-avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--cf-accent); color: #fff; font-weight: 600; }
 #cf-account .cf-account-text { display: flex; flex-direction: column; gap: 2px; }
 #cf-account small { color: var(--cf-muted); font-size: 12px; }
+#cf-account-menu { position: fixed; left: 12px; bottom: 70px; z-index: 2147483000; display: flex; flex-direction: column; min-width: 200px; padding: 6px; border-radius: 12px; border: 1px solid var(--cf-line); background: var(--cf-surface); font: 14px/1.2 ui-sans-serif, system-ui, sans-serif; }
+#cf-account-menu[hidden] { display: none; }
+#cf-account-menu button { text-align: left; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--cf-ink); font: inherit; cursor: pointer; }
+#cf-account-menu button:hover { background: var(--cf-line); }
+#cf-account-menu button:last-child { color: #b4463a; }
+.cf-instructions-lock { margin: 0 0 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--cf-line); background: var(--cf-line); color: var(--cf-muted); font: 13px/1.45 ui-sans-serif, system-ui, sans-serif; white-space: pre-wrap; user-select: none; }
+.cf-instructions-lock b { display: block; margin-bottom: 4px; color: var(--cf-ink); font-size: 12px; }
 #cf-banner span { margin-right: 12px; }
 #cf-banner button { font: inherit; padding: 4px 10px; border-radius: 8px; border: 0; background: var(--cf-bg); color: var(--cf-ink); cursor: pointer; }
+
+/* Member: nothing to open (paused, removed, family ended) */
+#cf-blocked { position: fixed; inset: 0; z-index: 2147483646; display: grid; place-content: center; gap: 16px; padding: 24px; text-align: center; background: var(--cf-bg); color: var(--cf-ink); font: 16px/1.5 ui-sans-serif, system-ui, sans-serif; }
+#cf-blocked button { justify-self: center; font: inherit; padding: 8px 16px; border-radius: 8px; border: 0; background: #b4463a; color: #fff; cursor: pointer; }
+
+/* Busy menu item and toasts on claude.ai (same look as the extension pages) */
+#cf-account-menu button.cf-busy { opacity: 0.7; cursor: progress; }
+#cf-account-menu button.cf-busy::after { content: ''; display: inline-block; width: 10px; height: 10px; margin-left: 8px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -1px; animation: cf-spin 0.7s linear infinite; }
+@keyframes cf-spin { to { transform: rotate(360deg); } }
+#cf-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 2147483001; display: flex; flex-direction: column; gap: 8px; max-width: min(360px, calc(100vw - 32px)); }
+.cf-toast { padding: 10px 14px; border-radius: 10px; background: var(--cf-ink); color: var(--cf-bg); font: 14px/1.4 ui-sans-serif, system-ui, sans-serif; box-shadow: 0 6px 20px rgb(0 0 0 / 0.15); }
+.cf-toast-error { background: #b4463a; color: #fff; }

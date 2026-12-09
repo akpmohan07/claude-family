@@ -24,7 +24,10 @@ Base below = `/api/organizations/{orgId}`.
 | Chats in a Project (simple) | GET `/projects/{projectId}/conversations` | `[{ uuid, project_uuid, … }]` | Confirmed 200 (pagination unknown) |
 | One chat | GET `/chat_conversations/{chatId}` | `{ uuid, project_uuid, chat_messages, … }` | Confirmed 200; `project_uuid` = Project ID for a Project chat |
 | Recent chats | GET `/chat_conversations_v2?limit=30&offset=0` | `{ data: [{ uuid, project: {uuid,name}|null, … }], has_more }` | Confirmed 200 |
-| Knowledge files | `/projects/{projectId}/docs` | — | From the spec; not used in the POC |
+| List knowledge files | GET `/projects/{projectId}/docs` | `[{ uuid, file_name, content, content_length, created_at, origin, project_uuid, … }]` | Confirmed 200 (2026-12-08): content and `created_at` are included |
+| One knowledge file | GET `/projects/{projectId}/docs/{docId}` | same shape | Confirmed 200 |
+| Create knowledge file | POST `/projects/{projectId}/docs` with `{ file_name, content, origin: "typed_text" }` | the new file | From the spec (confirmed there) |
+| Delete knowledge file | DELETE `/projects/{projectId}/docs/{docId}` | 204 | From the spec (confirmed there) |
 
 Notes:
 - `GET /chat_conversations?project_uuid=…` does **not** filter; it returns all recent chats. Don't use it.

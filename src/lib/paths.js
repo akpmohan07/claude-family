@@ -24,10 +24,11 @@ export function ownerDecision(pathname, { members, memberOfChat, allowedOnce }) 
   return member ? { action: 'pause', member } : { action: 'allow' };
 }
 
-export function memberDecision(pathname, { projectId, hasChat }) {
+export function memberDecision(pathname, { projectIds, hasChat }) {
   if (isAuthPath(pathname)) return 'allow';
   const p = parsePath(pathname);
-  if (p.kind === 'project') return p.id === projectId ? 'allow' : 'redirect';
+  if (pathname === '/projects') return 'allow'; // claude.ai's Projects list; other members' Projects are hidden there
+  if (p.kind === 'project') return projectIds.includes(p.id) ? 'allow' : 'redirect';
   if (p.kind === 'chat') return hasChat(p.id) ? 'allow' : 'check';
   return 'redirect';
 }

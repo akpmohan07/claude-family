@@ -34,3 +34,11 @@ test('opens the settings page when the member account button asks', async () => 
   for (const fn of f.listeners.message) fn({ type: 'cf:openSettings' }, {}, () => {});
   assert.equal(opened, 1);
 });
+
+test('cf:openSettings with a section opens the console at that section', async () => {
+  const f = fakeChrome();
+  f.chromeApi.runtime.getURL = (p) => `chrome-extension://id/${p}`;
+  wireBackground(f.chromeApi);
+  for (const l of f.listeners.message ?? []) l({ type: 'cf:openSettings', section: 'settings' });
+  assert.ok(f.calls.created.some((c) => c.url === 'chrome-extension://id/options.html#settings'));
+});

@@ -48,7 +48,8 @@ export function fakeFetch(routes) {
       route = route[Math.min(i, route.length - 1)];
     }
     if (!route) return new Response(JSON.stringify({ error: 'no route ' + key }), { status: 599 });
-    return new Response(JSON.stringify(route.body ?? null), { status: route.status ?? 200, headers: { 'content-type': 'application/json' } });
+    const status = route.status ?? 200;
+    return new Response(status === 204 ? null : JSON.stringify(route.body ?? null), { status, headers: { 'content-type': 'application/json' } });
   };
   f.calls = calls;
   return f;

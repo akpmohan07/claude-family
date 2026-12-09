@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Options preview</title>
+<style>
+:root{--bg:#faf9f5;--surface:#fff;--ink:#1f1e1d;--muted:#73726c;--line:#e8e6dc;--accent:#c96442;--ok:#3b6d11;--okbg:#eaf3de;--off:#854f0b;--offbg:#faeeda;--sel:#f0eee6}
+@media (prefers-color-scheme:dark){:root{--bg:#262624;--surface:#30302e;--ink:#f5f4ef;--muted:#a6a39a;--line:#3e3e38;--okbg:#27500a;--ok:#c0dd97;--offbg:#633806;--off:#fac775;--sel:#3a3a37}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 ui-sans-serif,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+nav{border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.brand{font-weight:600;padding:4px 8px 14px}.brand small{display:block;font-weight:400;color:var(--muted)}
+nav a{padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;cursor:pointer}nav a.on{background:var(--sel);font-weight:500}
+nav .foot{margin-top:auto;color:var(--muted);font-size:12px;padding:8px}
+main{padding:28px 36px;max-width:980px}h1{font:500 22px/1.3 Georgia,serif;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 20px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}.card b{display:block;font-size:22px;font-weight:500}.card span{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}th{font-weight:500;color:var(--muted);font-size:12px}tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px}.ok{background:var(--okbg);color:var(--ok)}.offp{background:var(--offbg);color:var(--off)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin:2px 4px 2px 0;font-size:12px}.chip.dim{opacity:.55;text-decoration:line-through}
+button{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 10px;cursor:pointer}button{background:var(--sel);border-color:transparent}button:hover{filter:brightness(.95)}button.primary{background:var(--accent);color:#fff}button.danger{background:#b4463a;color:#fff}button.warn{background:var(--offbg);color:var(--off)}button.good{background:var(--okbg);color:var(--ok)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}h2{font-size:16px;font-weight:500;margin:28px 0 10px}
+.log li{padding:8px 0;border-bottom:1px solid var(--line);list-style:none;display:flex;gap:12px}.log{padding:0;margin:0}.log time{color:var(--muted);min-width:120px;font-size:12px}
+.filters{display:flex;gap:6px;margin-bottom:10px}.filters button.on{background:var(--sel)}
+.switch{position:fixed;top:12px;right:16px;display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}.switch button{border:0}.switch button.on{background:var(--sel)}
+.space{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.note{background:var(--offbg);color:var(--off);border-radius:10px;padding:12px 14px;margin-bottom:20px}
+section{display:none}section.on{display:block}
+</style>
+</head>
+<body>
+<div class="switch"><button class="on" data-view="owner">Owner view</button><button data-view="member">Member view</button></div>
+
+<div class="app" id="owner">
+  <nav>
+    <div class="brand">Claude Family<small>Owner · Alex</small></div>
+    <a class="on" data-tab="o-overview">Overview</a><a data-tab="o-members">Members</a><a data-tab="o-projects">Shared projects</a><a data-tab="o-activity">Activity</a><a data-tab="o-settings">Settings</a>
+    <div class="foot">Family data synced 2 min ago</div>
+  </nav>
+  <main>
+    <section id="o-overview" class="on">
+      <h1>Overview</h1><p class="sub">Your family on this Claude account.</p>
+      <div class="cards"><div class="card"><b>3</b><span>Active members</span></div><div class="card"><b>1</b><span>Deactivated</span></div><div class="card"><b>4</b><span>Shared projects</span></div><div class="card"><b>12</b><span>Events this week</span></div></div>
+      <h2>Recent activity</h2>
+      <ul class="log"><li><time>Today 14:20</time>Access to Family trip deactivated for Jo</li><li><time>Today 10:02</time>Riya added · Riya's space shared</li><li><time>Yesterday</time>Sam deactivated</li></ul>
+    </section>
+
+    <section id="o-members">
+      <div class="bar"><div><h1>Members</h1><p class="sub">Who's in the family and which projects they can open.</p></div><button class="primary">Add member</button></div>
+      <table>
+        <tr><th>Member</th><th>Status</th><th>Projects</th><th>Added</th><th></th></tr>
+        <tr><td>Sam</td><td><span class="pill offp">Deactivated</span></td><td><span class="chip">Sam's space</span><span class="chip">Family trip</span></td><td>3 Dec</td><td><button class="good">Reactivate</button> <button class="danger">Delete</button></td></tr>
+        <tr><td>Jo</td><td><span class="pill ok">Active</span></td><td><span class="chip">Jo's space</span><span class="chip dim">Family trip</span></td><td>5 Dec</td><td><button>Invite code</button> <button class="warn">Deactivate</button></td></tr>
+        <tr><td>Riya</td><td><span class="pill ok">Active</span></td><td><span class="chip">Riya's space</span></td><td>Today</td><td><button>Invite code</button> <button class="warn">Deactivate</button></td></tr>
+      </table>
+    </section>
+
+    <section id="o-projects">
+      <div class="bar"><div><h1>Shared projects</h1><p class="sub">Only projects shared with members. Your own projects aren't listed.</p></div><button class="primary">Share a project</button></div>
+      <table>
+        <tr><th>Project</th><th>Status</th><th>Members with access</th><th></th></tr>
+        <tr><td>Family trip</td><td><span class="pill ok">Active</span></td><td><span class="chip">Sam</span><span class="chip dim">Jo</span></td><td><button>Manage access</button> <button class="warn">Deactivate</button></td></tr>
+        <tr><td>Sam's space</td><td><span class="pill ok">Active</span></td><td><span class="chip">Sam</span></td><td><button>Manage access</button> <button class="warn">Deactivate</button></td></tr>
+        <tr><td>Jo's space</td><td><span class="pill ok">Active</span></td><td><span class="chip">Jo</span></td><td><button>Manage access</button> <button class="warn">Deactivate</button></td></tr>
+        <tr><td>Old homework</td><td><span class="pill offp">Deactivated</span></td><td>—</td><td><button class="good">Reactivate</button> <button class="danger">Delete</button></td></tr>
+      </table>
+    </section>
+
+    <section id="o-activity">
+      <h1>Activity</h1><p class="sub">Everything that happened in the family.</p>
+      <div class="filters"><button class="on">All</button><button>Member: Jo ▾</button><button>Project: Family trip ▾</button></div>
+      <ul class="log"><li><time>Today 14:20</time>access.deactivated · Jo × Family trip</li><li><time>Today 10:02</time>project.shared · Riya's space</li><li><time>Today 10:02</time>member.added · Riya</li><li><time>Yesterday</time>member.deactivated · Sam</li><li><time>5 Dec</time>access.granted · Jo × Family trip</li><li><time>3 Dec</time>family.created</li></ul>
+    </section>
+
+    <section id="o-settings">
+      <h1>Settings</h1><p class="sub">Family-wide options.</p>
+      <div class="space"><div><b>Replay the explainer</b><br><span class="sub">How spaces work, and the Owner's agreement.</span></div><button>Replay</button></div>
+      <div class="space"><div><b>Leave owner role</b><br><span class="sub">Ends the family. Members see a notice; then log out of all devices.</span></div><button class="danger">Leave owner role</button></div>
+    </section>
+  </main>
+</div>
+
+<div class="app" id="member" style="display:none">
+  <nav>
+    <div class="brand">Claude Family<small>Member · Jo</small></div>
+    <a class="on" data-tab="m-spaces">Your projects</a><a data-tab="m-activity">Activity</a><a data-tab="m-settings">Settings</a>
+    <div class="foot">Owner: Alex</div>
+  </nav>
+  <main>
+    <section id="m-spaces" class="on">
+      <h1>Your projects</h1><p class="sub">The Owner has agreed not to open these without asking you.</p>
+      <div class="space"><div><b>Jo's space</b><br><span class="sub">Shared 5 Dec</span></div><button class="primary">Open in Claude</button></div>
+      <div class="space"><div><b>Family trip</b><br><span class="sub">Access paused by the Owner</span></div><span class="pill offp">Paused</span></div>
+    </section>
+    <section id="m-activity">
+      <h1>Activity</h1><p class="sub">Changes that involve you.</p>
+      <ul class="log"><li><time>Today 14:20</time>The Owner paused your access to Family trip</li><li><time>5 Dec</time>You were given Family trip</li><li><time>5 Dec</time>You joined the family</li></ul>
+    </section>
+    <section id="m-settings">
+      <h1>Settings</h1>
+      <div class="space"><div><b>Replay the explainer</b></div><button>Replay</button></div>
+      <div class="space"><div><b>Leave member mode</b><br><span class="sub">Signs this browser out. Tell the Owner first.</span></div><button class="danger">Leave member mode</button></div>
+    </section>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.switch button').forEach(x=>x.classList.toggle('on',x===b));owner.style.display=b.dataset.view==='owner'?'':'none';member.style.display=b.dataset.view==='member'?'':'none'});
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{const app=a.closest('.app');app.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x===a));app.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===a.dataset.tab))});
+</script>
+</body>
+</html>

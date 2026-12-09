@@ -1,7 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { renderAddMember } from '../src/ui/add-member.js';
-import { decodeInvite } from '../src/lib/invite.js';
 import { RelayError } from '../src/lib/relay.js';
 import { makeDom, tick } from './helpers/dom.js';
 
@@ -24,7 +23,7 @@ function setup({ existing = [], relay = {} } = {}) {
     if (type === 'cf:protectSpace') return null;
     throw new Error('unexpected ' + type);
   };
-  renderAddMember(box, { callClaude, ownerName: 'Alex', existing, onAdded: (r) => added.push(r) });
+  renderAddMember(box, { callClaude, ownerName: 'Alex', existing, onAdded: async (r) => { added.push(r); return `code-for-${r.name}`; } });
   const buttons = () => [...box.querySelectorAll('button')];
   const click = async (text) => {
     const b = buttons().find((x) => x.textContent === text);
@@ -42,10 +41,10 @@ test('pick path switches memory sharing off, then hands back a working invite', 
   await t.click('Next');
   await t.click('Sam Professional Development');
   assert.deepEqual(t.calls.map((c) => c.type), ['cf:listProjects', 'cf:protectSpace']);
-  assert.deepEqual(t.calls[1], { type: 'cf:protectSpace', projectId: 'p1', memberName: 'Sam' });
+  assert.deepEqual(t.calls[1], { type: 'cf:protectSpace', projectId: 'p1' });
   assert.equal(t.added.length, 1);
-  assert.deepEqual(t.added[0].member, { name: 'Sam', projectId: 'p1' });
-  assert.deepEqual(decodeInvite(t.added[0].inviteCode), { ownerName: 'Alex', memberName: 'Sam', projectId: 'p1' });
+  assert.deepEqual({ name: t.added[0].name, projectId: t.added[0].projectId, projectName: t.added[0].projectName }, { name: 'Sam', projectId: 'p1', projectName: 'Sam Professional Development' });
+  assert.equal(t.box.querySelector('.cf-code').textContent, 'code-for-Sam');
   assert.match(t.box.textContent, /Install Claude Family before opening Claude, then paste this code\./);
 });
 

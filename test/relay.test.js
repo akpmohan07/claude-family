@@ -102,7 +102,7 @@ test('review#2: reloadClaudeTabs reloads every open claude.ai tab', async () => 
 
 test('cf:protectSpace switches memory off and adds the privacy instructions once, keeping existing ones', async () => {
   const calls = [];
-  let prompt = 'Existing notes';
+  let prompt = "[Claude Family] This Project is Jo's private space on a shared Claude account.\n- You are talking with Jo.\n\nExisting notes";
   const api = fakeApi({
     getProject: async () => ({ uuid: 'p1', prompt_template: prompt }),
     setProjectMemorySharing: async (o, id, on) => calls.push(['memory', id, on]),
@@ -110,21 +110,11 @@ test('cf:protectSpace switches memory off and adds the privacy instructions once
   });
   await handleRelay({ type: 'cf:protectSpace', projectId: 'p1', memberName: 'Jo' }, { api });
   assert.deepEqual(calls, [['memory', 'p1', false], ['instructions', 'p1']]);
-  assert.match(prompt, /^\[Claude Family\]/);
-  assert.match(prompt, /Jo's private space/);
+  assert.match(prompt, /^<claude-family-instruction>/);
+  assert.match(prompt, /shared by family members on one Claude account/);
   assert.match(prompt, /Existing notes$/);
+  assert.doesNotMatch(prompt, /talking with Jo/, 'the old one-member block is upgraded');
   await handleRelay({ type: 'cf:protectSpace', projectId: 'p1', memberName: 'Jo' }, { api });
   assert.equal(calls.filter(([k]) => k === 'instructions').length, 1);
 });
 
-test('cf:markSpace writes a status line and keeps the instructions; cf:spaceStatus reads it', async () => {
-  let text = '[Claude Family] private space';
-  const api = fakeApi({
-    getProject: async () => ({ prompt_template: text }),
-    setProjectInstructions: async (_o, _id, t) => { text = t; },
-  });
-  assert.deepEqual(await handleRelay({ type: 'cf:spaceStatus', projectId: 'p1' }, { api }), { ok: true, data: 'active' });
-  await handleRelay({ type: 'cf:markSpace', projectId: 'p1', status: 'ended', note: 'Alex ended Claude Family.' }, { api });
-  assert.equal(text, '[Claude Family ended] Alex ended Claude Family.\n\n[Claude Family] private space');
-  assert.deepEqual(await handleRelay({ type: 'cf:spaceStatus', projectId: 'p1' }, { api }), { ok: true, data: 'ended' });
-});

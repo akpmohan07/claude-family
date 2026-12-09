@@ -10,8 +10,8 @@ export class RelayError extends Error {
 
 const isSignedOutError = (e) => e?.code === 'account_session_invalid';
 
-import { INSTRUCTIONS_MARKER, spaceInstructions } from './copy.js';
-import { spaceStatus, withStatus } from './space-status.js';
+import { withFamilyBlock } from './instructions.js';
+import { readFamily, writeFamily, findFamilyProject, createFamilyProject } from './family-store.js';
 
 // ---------- content-script side ----------
 export async function handleRelay(msg, { api }) {
@@ -27,17 +27,16 @@ export async function handleRelay(msg, { api }) {
     'cf:protectSpace': () => withOrg(async (org) => {
       await api.setProjectMemorySharing(org, msg.projectId, false);
       const { prompt_template: existing = '' } = await api.getProject(org, msg.projectId);
-      if (!existing.includes(INSTRUCTIONS_MARKER)) {
-        const text = spaceInstructions(msg.memberName);
-        await api.setProjectInstructions(org, msg.projectId, existing.trim() ? `${text}\n\n${existing}` : text);
-      }
+      const next = withFamilyBlock(existing, msg.rules);
+      if (next !== existing) await api.setProjectInstructions(org, msg.projectId, next);
       return null;
     }),
-    // Tell the other side something happened (ended / removed / left) via the Project's instructions.
-    'cf:spaceStatus': () => withOrg(async (org) => spaceStatus((await api.getProject(org, msg.projectId)).prompt_template)),
-    'cf:markSpace': () => withOrg(async (org) => {
-      const { prompt_template: existing = '' } = await api.getProject(org, msg.projectId);
-      await api.setProjectInstructions(org, msg.projectId, withStatus(existing, msg.status, msg.note));
+    // Family data (owner.json in the Claude Family data Project).
+    'cf:findFamily': () => withOrg((org) => findFamilyProject(api, org)),
+    'cf:createFamily': () => withOrg((org) => createFamilyProject(api, org)),
+    'cf:readFamily': () => withOrg((org) => readFamily(api, org, msg.familyId)),
+    'cf:writeFamily': () => withOrg(async (org) => {
+      await writeFamily(api, org, msg.familyId, msg.doc);
       return null;
     }),
   };

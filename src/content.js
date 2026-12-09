@@ -7,8 +7,12 @@ import { markReady } from './page/dom.js';
 import { createApi } from './lib/api.js';
 import { startOwner } from './page/owner.js';
 import { startMember } from './page/member.js';
+import { syncFamily, viewKey, watchFamily, watchStoredFamily } from './lib/family-sync.js';
+import { ownerTargets } from './lib/family.js';
+import { createGate } from './lib/gate.js';
 
-const RELOAD_KEYS = ['role', 'members', 'memberProjectId'];
+// Family data changes reload the page through watchFamily; these config keys reload it directly.
+const RELOAD_KEYS = ['role', 'familyId', 'memberId', 'members', 'memberProjectId'];
 
 export async function main({
   chromeApi = chrome,
@@ -42,12 +46,27 @@ export async function main({
     reload: () => win.location.reload(),
   };
 
+  // owner.json: start from this browser's copy. Members re-read it on load, when the tab comes back into view
+  // and on window focus; Owner tabs watch this browser's copy. Either way the page reloads when its view changes.
+  let family = config.familyId ? await store.getFamily() : null;
+  if (config.familyId) {
+    const sync = async () => {
+      const api = await getApi();
+      return syncFamily({ api, orgId: await api.getOrgId(), store, familyId: config.familyId });
+    };
+    if (!family) family = await sync().catch(() => null);
+    const watch = { initial: family, key: (d) => viewKey(d, config), onChange: () => win.location.reload() };
+    if (config.role === 'owner') watchStoredFamily({ ...watch, storage: chromeApi.storage });
+    else watchFamily({ ...watch, sync, win, gate: createGate(chromeApi.storage.local, 'family') });
+  }
+
   if (config.role === 'owner') {
     try {
       const api = await getApi();
       const orgId = await api.getOrgId();
       const startOwner = await loadOwner();
-      await startOwner({ config, api, orgId, win, doc, nav });
+      const members = family ? ownerTargets(family) : (config.members ?? []);
+      await startOwner({ config: { ...config, members }, api, orgId, win, doc, nav, dataProjectId: config.familyId ?? null, store, gate: createGate(chromeApi.storage.local, 'chats') });
     } catch (e) {
       console.warn('[Claude Family] owner view failed to start', e);
       markReady(doc); // the owner view fails open
@@ -56,5 +75,11 @@ export async function main({
   }
 
   const startMember = await loadMember();
-  await startMember({ config, getApi, win, doc, nav, openSettings: () => chromeApi.runtime.sendMessage({ type: 'cf:openSettings' }) });
+  const onSync = async () => {
+    if (!config.familyId) return;
+    const api = await getApi();
+    const next = await syncFamily({ api, orgId: await api.getOrgId(), store, familyId: config.familyId });
+    if (viewKey(next, config) !== viewKey(family, config)) win.location.reload();
+  };
+  await startMember({ config, family, store, onSync, gate: createGate(chromeApi.storage.local, 'chats'), getApi, win, doc, nav, openSettings: (section) => chromeApi.runtime.sendMessage({ type: 'cf:openSettings', section }) });
 }

@@ -87,5 +87,17 @@ export function createApi({ fetchImpl = (...a) => fetch(...a) } = {}) {
     async setProjectMemorySharing(orgId, projectId, enabled) {
       await request('PUT', `${org(orgId)}/projects/${projectId}/settings`, { memory_general_enabled: !!enabled });
     },
+    // Knowledge files: the family data store (docs/schema). The list includes each file's content.
+    async listDocs(orgId, projectId) {
+      const docs = await get(`${org(orgId)}/projects/${projectId}/docs`);
+      return docs.map(({ uuid, file_name, content, created_at }) => ({ uuid, file_name, content, created_at }));
+    },
+    async createDoc(orgId, projectId, { file_name, content }) {
+      const d = await request('POST', `${org(orgId)}/projects/${projectId}/docs`, { file_name, content, origin: 'typed_text' });
+      return { uuid: d.uuid };
+    },
+    async deleteDoc(orgId, projectId, docId) {
+      await request('DELETE', `${org(orgId)}/projects/${projectId}/docs/${docId}`);
+    },
   };
 }

@@ -3,6 +3,7 @@
 //   member: role → invite → explain → signingOut → signIn → done
 
 export const initialState = () => ({ step: 'role' });
+export const MAX_NAME = 40; // owner.json allows names of 1–40 characters
 
 const BACK = {
   ownerName: () => 'role',
@@ -15,6 +16,7 @@ export function next(state, event) {
   const s = state;
   const to = (step, extra = {}) => ({ ...s, ...extra, step });
   if (event.type === 'back') return BACK[s.step] ? to(BACK[s.step](s)) : s;
+  if (event.type === 'familyCreated') return s.role === 'owner' ? { ...s, familyId: event.familyId } : s;
 
   switch (`${s.step}:${event.type}`) {
     case 'role:chooseOwner':
@@ -23,7 +25,7 @@ export function next(state, event) {
       return { step: 'invite', role: 'member' };
     case 'ownerName:setName': {
       const name = String(event.name ?? '').trim();
-      return name ? to('explain', { ownerName: name }) : s;
+      return name && name.length <= MAX_NAME ? to('explain', { ownerName: name }) : s;
     }
     case 'invite:inviteOk':
       return to('explain', { invite: event.invite });
@@ -40,4 +42,14 @@ export function next(state, event) {
     default:
       return s;
   }
+}
+
+// The Owner's family data is created once, when they first reach the members step.
+export const needsFamily = (s) => s.role === 'owner' && s.step === 'members' && !s.familyId;
+
+// What a Member's browser saves when they agree: v2 codes name the family and member; v1 codes only a Project.
+export function memberConfigFrom(invite, { browserId, at }) {
+  const base = { role: 'member', ownerName: invite.ownerName, memberName: invite.memberName };
+  const where = invite.v === 2 ? { familyId: invite.familyId, memberId: invite.memberId } : { memberProjectId: invite.projectId };
+  return { ...base, ...where, browserId, agreedAt: at };
 }

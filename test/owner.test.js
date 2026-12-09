@@ -69,7 +69,7 @@ async function startAt(path, over = {}) {
   const { win, doc } = makeDom(claudePage, 'https://claude.ai' + path);
   const nav = { backs: 0, back() { this.backs++; } };
   const config = { role: 'owner', ownerName: 'Alex', members };
-  const handle = await startOwner({ config, api: ownerApi(over), orgId: 'org1', win, doc, nav, refreshMs: 20, pollMs: 10 });
+  const handle = await startOwner({ config, api: ownerApi(over), orgId: 'org1', win, doc, nav, pollMs: 10 });
   const go = async (p) => { win.history.pushState({}, '', p); win.dispatchEvent(new win.Event('cf:navigate')); await tick(15); };
   return { win, doc, nav, handle, go };
 }
@@ -194,4 +194,51 @@ test('the pause shows an original peeking character, and owner rules are install
   } finally {
     t.handle.stop();
   }
+});
+
+test('the family data Project gets its own label', () => {
+  const { doc } = makeDom(claudePage, 'https://claude.ai/projects');
+  labelMemberProjects(doc, [...members, { projectId: 'p9', label: "Claude Family data — don't chat here", tooltip: "Claude Family data — don't chat here" }]);
+  assert.equal(doc.querySelector('#card-p9 a .cf-badge').textContent, "Claude Family data — don't chat here");
+  assert.equal(doc.querySelector('#card-p9 a').title, "Claude Family data — don't chat here");
+});
+
+test('with saved chat lists and a closed gate, start-up makes no list calls, but an unknown chat is still checked', async () => {
+  const { createStore } = await import('../src/lib/storage.js');
+  const { fakeArea } = await import('./helpers/fakes.js');
+  const store = createStore(fakeArea());
+  for (const m of members) await store.setChatIds(m.projectId, chatsByProject[m.projectId] ?? []);
+  const calls = [];
+  const api = ownerApi({
+    listProjectChats: async (_o, pid) => (calls.push(['list', pid]), []),
+    listRecentChats: async () => (calls.push(['recent']), []),
+    getChatProject: async (_o, id) => (calls.push(['check', id]), id === 'm7' ? 'p1' : null),
+  });
+  const { win, doc } = makeDom(claudePage, 'https://claude.ai/new');
+  const handle = await startOwner({ config: { role: 'owner', ownerName: 'Alex', members }, api, orgId: 'org1', win, doc, nav: { back() {} }, store, gate: { pass: async () => false }, pollMs: 10 });
+  try {
+    assert.ok(hidden(doc, 'sb-m1'), 'saved IDs hide known member chats at once');
+    assert.deepEqual(calls.filter((c) => c[0] !== 'check'), []);
+    doc.querySelector('[data-testid="sidebar-recents"] ul').insertAdjacentHTML('beforeend', '<li id="late-m7"><a href="/chat/m7">new</a></li>');
+    await tick(40);
+    assert.ok(doc.getElementById('late-m7').classList.contains('cf-hidden'));
+  } finally {
+    handle.stop();
+  }
+});
+
+test('tab back into view refreshes chat lists only through the gate', async () => {
+  let lists = 0;
+  let open = false;
+  const { win, doc } = makeDom(claudePage, 'https://claude.ai/new');
+  const handle = await startOwner({ config: { role: 'owner', ownerName: 'Alex', members }, api: ownerApi({ listProjectChats: async () => (lists++, []) }), orgId: 'org1', win, doc, nav: { back() {} }, gate: { pass: async () => open }, pollMs: 10 });
+  const before = lists;
+  doc.dispatchEvent(new win.Event('visibilitychange'));
+  await tick(20);
+  assert.equal(lists, before, 'gate closed');
+  open = true;
+  win.dispatchEvent(new win.Event('focus'));
+  await tick(20);
+  assert.ok(lists > before, 'gate open');
+  handle.stop();
 });

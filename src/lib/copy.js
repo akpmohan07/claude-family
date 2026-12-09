@@ -28,12 +28,25 @@ export const signedOutRetry = () => 'Sign in to claude.ai in this browser, then 
 
 // Project instructions added to every member space. The marker lets us add them only once.
 export const INSTRUCTIONS_MARKER = '[Claude Family]';
-export const spaceInstructions = (m) => [
-  `${INSTRUCTIONS_MARKER} This Project is ${m}'s private space on a shared Claude account.`,
-  `- You are talking with ${m}.`,
-  "- Don't use or mention account-wide skills, connectors, memory, or profile details: they may belong to someone else on this account.",
+// The rules for Claude in every shared Project, kept between <claude-family-instruction> tags so the
+// block is easy to find, replace and reword later (src/lib/instructions.js).
+export const familyRules = () => [
+  'This Project is shared by family members on one Claude account. Each chat belongs to the person who started it.',
+  "- Never use the account's connectors (such as Gmail, Google Drive or Calendar), skills, memory or profile details, even if asked: they belong to the account holder, not to the person in this chat. Say you can't use them in this Project and offer another way, such as pasting the content.",
   "- Don't say who else uses this account.",
 ].join('\n');
+// Raise when the rules change: the Owner console then rewrites every shared Project's block once.
+export const FAMILY_RULES_VERSION = 2;
+export const FAMILY_TAG = 'claude-family-instruction';
+export const spaceInstructions = (rules = familyRules()) => `<${FAMILY_TAG}>\n${rules}\n</${FAMILY_TAG}>`;
+export const rulesHelp = () => 'Added at the top of every shared Project, between <claude-family-instruction> tags. Members see it read-only and can add their own instructions below.';
+export const rulesSaved = (n) => `Saved. Updated ${n} shared Project${n === 1 ? '' : 's'}.`;
+export const syncLabels = () => ({ idle: 'Sync now', busy: 'Syncing…', done: 'Synced', failed: "Couldn't sync", upToDate: "You're up to date." });
+export const instructionsLockLabel = () => "🔒 Added by Claude Family · can't be edited";
+export const pausedNotice = () => 'The Owner has paused your access. Ask the Owner.';
+export const endedNotice = () => 'The Owner ended Claude Family.';
+export const familyDataLabel = () => "Claude Family data — don't chat here";
+export const familyDataInstructions = () => `${INSTRUCTIONS_MARKER} This Project holds Claude Family's settings. Don't chat here.`;
 
 export const memberSlot = (n) => `Member ${n}`;
 export const otherMembers = () => 'Other members';
@@ -58,19 +71,8 @@ export const scenes = () => [
   { words: "Respect each other's space." },
 ];
 
-// Critical actions: a double check, then the other side is told through the Project (src/lib/space-status.js).
+// Critical actions: a double check before acting.
 export const listNames = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
-
-export const removeConfirm = (m) => ({
-  title: `Remove ${m}?`,
-  points: [
-    `${m} will see a notice in their space that you removed them.`,
-    `${m}'s chats will show in your view again.`,
-    'Their browser stays in member mode until they leave it.',
-  ],
-  check: `I've told ${m}.`,
-  action: 'Remove',
-});
 
 export const leaveOwnerConfirm = (names) => ({
   title: 'Leave owner role?',
@@ -78,7 +80,7 @@ export const leaveOwnerConfirm = (names) => ({
     ? [
       `${listNames(names)} will each see a notice in their space that you ended Claude Family.`,
       'Their chats will no longer be hidden from you.',
-      "Then claude.ai Settings opens so you can log out of all devices. That signs out every browser on this account, including yours. Members need your sign-in code to come back.",
+      "Then, when you're ready, log out of all devices. That signs out every browser on this account, including yours. Members need your sign-in code to come back.",
     ]
     : ['Claude Family stops on this browser.'],
   check: names.length ? `I've told ${listNames(names)}.` : 'I understand.',
@@ -92,19 +94,100 @@ export const leaveMemberConfirm = (o) => ({
   action: 'Leave member mode',
 });
 
-export const endedNote = (o) => `${o} ended Claude Family. Chats here are no longer hidden from ${o}.`;
-export const removedNote = (o, m) => `${o} removed ${m} from Claude Family. Chats here are no longer hidden from ${o}.`;
-export const leftNote = (m) => `${m} left member mode.`;
-
 export const leaveOwnerDone = () => ({
   title: 'Last step: log out of all devices',
-  body: 'Your members have been told. On the claude.ai Settings tab that opened, click "Log out of all devices". That signs everyone out, including you.',
+  body: 'Members see that the family ended the next time Claude loads for them. When you\'re ready, open claude.ai Settings and click "Log out of all devices". That signs everyone out, including you.',
   open: 'Open claude.ai settings',
 });
 
 // Member view notices.
-export const memberNotice = (status, o) => (status === 'removed'
-  ? `${o} removed you from Claude Family. Your chats here are no longer hidden from ${o}.`
-  : `${o} ended Claude Family. Your chats here are no longer hidden from ${o}.`);
 export const signedOutNotice = (o) => `Signed out. Ask ${o} to type the sign-in code, or leave member mode.`;
 export const openSettingsLabel = () => 'Leave member mode';
+
+// Console: deactivate (undoable) and delete (not) for members, shared Projects and access.
+export const memberDeactivateConfirm = (m) => ({
+  title: `Deactivate ${m}?`,
+  points: [`${m} can't open any Project until you reactivate them.`, `${m}'s chats show in your view again.`],
+  check: `I've told ${m}.`,
+  action: 'Deactivate',
+});
+export const memberDeleteConfirm = (m) => ({
+  title: `Delete ${m}?`,
+  points: [`${m} leaves the family and every Project's access.`, 'Their Projects and chats stay on claude.ai.', "This can't be undone. Adding them again needs a new invite code."],
+  check: `I've told ${m}.`,
+  action: 'Delete',
+});
+export const projectDeactivateConfirm = (p) => ({
+  title: `Deactivate ${p}?`,
+  points: ['No member can open it until you reactivate it.', 'Its chats show in your view again.'],
+  check: "I've told the members who use it.",
+  action: 'Deactivate',
+});
+export const projectDeleteConfirm = (p) => ({
+  title: `Delete ${p} from Claude Family?`,
+  points: ['It stops being shared. The Project and its chats stay on claude.ai.', "This can't be undone."],
+  check: 'I understand.',
+  action: 'Delete',
+});
+export const accessDeactivateConfirm = (m, p) => ({
+  title: `Pause ${m}'s access to ${p}?`,
+  points: [`${m} can't open ${p} until you reactivate it.`],
+  check: `I've told ${m}.`,
+  action: 'Deactivate',
+});
+export const accessDeleteConfirm = (m, p) => ({
+  title: `Remove ${m}'s access to ${p}?`,
+  points: [`${m} loses ${p}. You can give access again later.`],
+  check: `I've told ${m}.`,
+  action: 'Delete',
+});
+export const familyMissing = () => ({
+  title: 'Family data is missing',
+  body: "The Claude Family Project isn't on claude.ai any more. This browser still has a copy.",
+  restore: 'Restore from this browser',
+  note: 'Members find the new copy by themselves the next time Claude loads for them.',
+  fileBody: 'The family settings file in the Claude Family Project is missing or damaged. This browser still has a copy.',
+});
+export const familyExistsHint = () => 'Use it to manage its members and Projects from the settings page.';
+export const familyUnreadable = () => "The family settings file is missing and this browser has no copy. Check the Claude Family Project on claude.ai.";
+
+// Activity, as the Owner reads it. names: { member(id), project(id) } with fallbacks to the event note.
+export function ownerEventText(e, names) {
+  const m = e.refs.memberId ? names.member(e.refs.memberId) ?? e.note ?? 'A member' : '';
+  const p = e.refs.projectId ? names.project(e.refs.projectId) ?? e.note ?? 'a Project' : '';
+  const text = {
+    'family.created': 'Family created',
+    'family.ended': 'Family ended',
+    'member.added': `${m} added`,
+    'member.deactivated': `${m} deactivated`,
+    'member.reactivated': `${m} reactivated`,
+    'member.deleted': `${m} deleted`,
+    'project.shared': `${p} shared`,
+    'project.deactivated': `${p} deactivated`,
+    'project.reactivated': `${p} reactivated`,
+    'project.deleted': `${p} removed from Claude Family`,
+    'access.granted': `${m} can open ${p}`,
+    'access.deactivated': `${m}'s access to ${p} paused`,
+    'access.reactivated': `${m}'s access to ${p} resumed`,
+    'access.deleted': `${m}'s access to ${p} removed`,
+    'rules.changed': 'Project instructions updated',
+  }[e.action];
+  return text ?? e.action;
+}
+
+// Activity, as a Member reads it (only events that name them).
+export function memberEventText(e, names) {
+  const p = e.refs.projectId ? names.project(e.refs.projectId) ?? e.note ?? 'a Project' : '';
+  const text = {
+    'member.added': 'You joined the family',
+    'member.deactivated': 'The Owner paused your access',
+    'member.reactivated': 'The Owner restored your access',
+    'access.granted': `You were given ${p}`,
+    'access.deactivated': `The Owner paused your access to ${p}`,
+    'access.reactivated': `The Owner restored your access to ${p}`,
+    'access.deleted': `You no longer have ${p}`,
+  }[e.action];
+  return text ?? ownerEventText(e, { member: () => 'You', project: names.project });
+}
+export const memberProjectsIntro = () => 'The Owner has agreed not to open these without asking you.';
+export const offlineNotice = (signedOut) => `Showing this browser's copy: ${signedOut ? 'sign in to claude.ai in this browser' : "claude.ai couldn't be reached"}, then reload to make changes.`;

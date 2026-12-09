@@ -20,3 +20,7 @@ test('refuses a Project that is already a member space', () => {
 test('refuses a name that already has a space, ignoring case and spaces', () => {
   assert.equal(validateNewMember({ name: ' sam ', projectId: 'p2' }, existing), 'sam already has a space.');
 });
+
+test('a member name over 40 characters is refused', () => {
+  assert.equal(validateNewMember({ name: 'x'.repeat(41) }, []), 'Use a name of 40 characters or fewer.');
+});
