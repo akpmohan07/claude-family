@@ -44,7 +44,7 @@ for (const slot of document.querySelectorAll('[data-install]')) {
 
 // Screenshot tabs in "How it works".
 const SHOTS = [
-  { src: 'assets/screenshots/6-member-your-projects.png', url: 'Family Spaces', alt: "A member's space" },
+  { src: 'assets/screenshots/7-member-claude.jpg', url: 'claude.ai/projects', alt: "A member's space" },
   { src: 'assets/screenshots/1-owner-overview.png', url: 'Family Spaces', alt: "The owner's settings" },
   { src: 'assets/screenshots/5-owner-before-you-share.png', url: 'Family Spaces', alt: 'Before you share your account' },
 ];
