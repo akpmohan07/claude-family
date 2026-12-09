@@ -1,0 +1,31 @@
+.claude/skills/release-extension/SKILL.md
+  s_aea5366d221ed6::t_283ac45876baac 1-348
+.github/workflows/release.yml
+  s_aea5366d221ed6::t_32e60e19a19978 1-57
+CHANGELOG.md
+  s_aea5366d221ed6::t_e5b96826099d27 1-31
+assets/icon.svg
+  s_aea5366d221ed6::t_3fd2e8f189889f 1-8
+package-lock.json
+  s_aea5366d221ed6::t_acb0d69cccfc6f 465-467,482-484,499-501,516-518,533-535,550-552,567-569,584-586,601-603,618-620,635-637,652-654,669-671,686-688,703-705,720-722,737-739,754-756,771-773,788-790,805-807,822-824,839-841,856-858,873-875,890-892,2823-2825,2836-2861
+package.json
+  s_aea5366d221ed6::t_31fde6f0eb8e70 16-17
+wxt.config.ts
+  s_aea5366d221ed6::t_8b48ab58b7588f 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7d61151222b9b10304b66e57741d1d696eea8f6d",
+  "prompts": {},
+  "sessions": {
+    "s_aea5366d221ed6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "664a3fc9-3fee-49af-9ff9-8fde4ab58b54",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mohankumar Muthusamy <akpmohan07@gmail.com>"
+    }
+  }
+}
