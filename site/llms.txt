@@ -1,0 +1,29 @@
+# Family Spaces for Claude
+
+> A free, open-source browser extension (Chrome, Edge, Firefox) that gives each person their own space on a shared claude.ai account. Members see only the Projects shared with them; the account owner manages access. No servers, no analytics: settings stay in the browser and in the user's own claude.ai account. Not affiliated with or endorsed by Anthropic.
+
+## What it does
+
+- Owner adds members and shares Projects with each of them
+- In a member's browser, claude.ai shows only that member's shared Projects and chats
+- Owner is asked "Have you asked them?" before opening a member's chat
+- Owner can pause or remove access; every change is recorded in an activity log
+
+## Limits
+
+- A curtain, not a lock: anyone signed in to the account can still see all chats in the Claude app, another browser, or by turning the extension off
+- Connectors (such as Gmail or Google Drive), memory and profile details belong to the whole account
+- Sharing one login may conflict with Anthropic's Consumer Terms: https://www.anthropic.com/legal/consumer-terms
+- For fully separate accounts, use individual plans or a Team plan
+
+## Key pages
+
+- [Home](https://akpmohan07.github.io/claude-family/): overview, install links, how it works, FAQ
+- [Full text for agents](https://akpmohan07.github.io/claude-family/llms-full.txt): everything on the home page as plain text
+- [Privacy policy](https://github.com/akpmohan07/claude-family/blob/main/PRIVACY.md)
+- [Source code](https://github.com/akpmohan07/claude-family): Apache 2.0
+- [Issues](https://github.com/akpmohan07/claude-family/issues)
+
+## Pricing
+
+Free. No paid tiers, no account with us, no signup.
