@@ -5,7 +5,12 @@
       "release-type": "node",
       "package-name": "family-spaces-for-claude",
       "changelog-path": "CHANGELOG.md",
-      "include-component-in-tag": false
+      "include-component-in-tag": false,
+      "exclude-paths": [
+        "site",
+        "docs",
+        "assets"
+      ]
     }
   }
 }
