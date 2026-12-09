@@ -358,19 +358,29 @@ test('v1 member not found in an existing family sees the paused cover, not their
   t.handle.stop();
 });
 
-test('members can edit instructions; saving puts the Claude Family lines back on top', async () => {
-  const { spaceInstructions } = await import('../src/lib/copy.js');
+test('instructions dialog: the block shows read-only above the box, the box holds only their text, and saving restores the block', async () => {
+  const { spaceInstructions, familyRules } = await import('../src/lib/copy.js');
   const writes = [];
-  let prompt = 'My notes';
+  let prompt = `${spaceInstructions()}\n\nMy notes`;
   const t = await startAt('/project/p1', {
     getProject: async () => ({ prompt_template: prompt }),
     setProjectInstructions: async (_o, pid, text) => { writes.push(pid); prompt = text; },
   }, { ensureDelayMs: 1 });
   try {
-    t.doc.body.insertAdjacentHTML('beforeend', '<div role="dialog" id="ins"><h2>Set project instructions</h2><textarea></textarea><button id="save">Save instructions</button></div>');
+    let typed = null;
+    t.doc.body.insertAdjacentHTML('beforeend', '<div role="dialog" id="ins"><h2>Set project instructions</h2><textarea id="ta"></textarea><button id="save">Save instructions</button></div>');
+    const ta = t.doc.getElementById('ta');
+    ta.value = prompt;
+    ta.addEventListener('input', () => { typed = ta.value; }); // claude.ai's own handler sees the change
     await tick(20);
-    assert.match(t.doc.getElementById('ins').textContent, /added by Claude Family/);
-    assert.equal(t.doc.querySelector('[data-cf-locked]'), null);
+    const lock = t.doc.querySelector('#ins .cf-instructions-lock');
+    assert.ok(lock, 'read-only panel');
+    assert.equal(lock.compareDocumentPosition(ta) & t.win.Node.DOCUMENT_POSITION_FOLLOWING, t.win.Node.DOCUMENT_POSITION_FOLLOWING, 'panel sits above the box');
+    assert.match(lock.textContent, /Added by Claude Family/);
+    assert.ok(lock.textContent.includes(familyRules()));
+    assert.equal(ta.value, 'My notes');
+    assert.equal(typed, 'My notes');
+    prompt = 'My notes'; // what claude.ai saves: only the box
     t.doc.getElementById('save').click();
     await tick(30);
     assert.deepEqual(writes, ['p1']);

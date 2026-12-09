@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instructions options</title>
+<style>
+:root{--bg:#faf9f5;--surface:#fff;--ink:#1f1e1d;--muted:#73726c;--line:#e8e6dc;--lock:#f0eee6;--accent:#c96442}
+@media (prefers-color-scheme:dark){:root{--bg:#262624;--surface:#30302e;--ink:#f5f4ef;--muted:#a6a39a;--line:#3e3e38;--lock:#3a3a37}}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px;background:var(--bg);color:var(--ink);font:14px/1.5 ui-sans-serif,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;display:grid;gap:28px}
+h1{font:500 20px Georgia,serif;margin:0}h2{font-size:15px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 10px}
+.dialog{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.dialog h3{margin:0 0 4px;font-size:17px}.dialog p.d{color:var(--muted);margin:0 0 14px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:110px;width:100%;font:inherit;color:inherit;background:var(--surface)}
+textarea.box{resize:vertical}
+.lock{background:var(--lock);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;color:var(--muted);font-size:13px;white-space:pre-wrap;position:relative}
+.lock b{display:block;color:var(--ink);font-size:12px;margin-bottom:4px}
+.chip{background:var(--lock);color:var(--muted);border-radius:6px;padding:2px 6px;white-space:pre-wrap;display:block;margin-bottom:6px;user-select:none}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+button{font:inherit;border:0;border-radius:8px;padding:7px 14px;background:var(--lock);color:var(--ink);cursor:pointer}button.p{background:var(--accent);color:#fff}
+.saved{margin-top:10px;font:12px ui-monospace,monospace;white-space:pre-wrap;background:var(--lock);border-radius:8px;padding:8px;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:#eaf3de;color:#3b6d11;margin-left:6px}
+.tag.bad{background:#faeeda;color:#854f0b}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Instructions: three ways to keep the Claude Family lines fixed</h1>
+
+<section>
+  <h2>1. Read-only panel above the box <span class="tag">recommended</span></h2>
+  <p class="sub">claude.ai's own text box holds only the member's text; the block sits above it. Save combines them.</p>
+  <div class="dialog">
+    <h3>Set project instructions</h3>
+    <p class="d">Provide Claude with relevant instructions and information for sessions within this Project.</p>
+    <div class="lock"><b>🔒 Added by Claude Family · can't be edited</b>This Project is shared by family members on one Claude account. Each chat belongs to the person who started it.
+- Don't use or mention account-wide skills, connectors, memory, or profile details: they may belong to someone else on this account.
+- Don't say who else uses this account.</div>
+    <textarea class="box" id="o1" placeholder="Your own instructions…">Answer in Tamil when I write in Tamil.</textarea>
+    <div class="row"><button>Cancel</button><button class="p" onclick="save1()">Save instructions</button></div>
+    <div class="saved" id="s1">What claude.ai saves appears here.</div>
+  </div>
+</section>
+
+<section>
+  <h2>2. Our own editor with a locked chip <span class="tag bad">fragile</span></h2>
+  <p class="sub">Replaces claude.ai's box with a contenteditable editor. The locked part can't be typed into, but we'd have to feed claude.ai's Save ourselves.</p>
+  <div class="dialog">
+    <h3>Set project instructions</h3>
+    <div class="box" contenteditable="true" id="o2"><span class="chip" contenteditable="false">&lt;claude-family-instruction&gt; … privacy lines … &lt;/claude-family-instruction&gt;</span>Answer in Tamil when I write in Tamil.</div>
+    <div class="row"><button>Cancel</button><button class="p">Save instructions</button></div>
+  </div>
+</section>
+
+<section>
+  <h2>3. Same box, edits to the block reset <span class="tag bad">clunky</span></h2>
+  <p class="sub">Everything in claude.ai's box; any change to the block snaps back. Try deleting part of the first lines.</p>
+  <div class="dialog">
+    <h3>Set project instructions</h3>
+    <textarea class="box" id="o3" rows="8"></textarea>
+    <div class="row"><button>Cancel</button><button class="p">Save instructions</button></div>
+  </div>
+</section>
+</div>
+<script>
+const BLOCK = `<claude-family-instruction>
+This Project is shared by family members on one Claude account. Each chat belongs to the person who started it.
+- Don't use or mention account-wide skills, connectors, memory, or profile details: they may belong to someone else on this account.
+- Don't say who else uses this account.
+</claude-family-instruction>`;
+function save1() {
+  const own = document.getElementById('o1').value.trim();
+  document.getElementById('s1').textContent = own ? `${BLOCK}\n\n${own}` : BLOCK;
+}
+const o3 = document.getElementById('o3');
+o3.value = `${BLOCK}\n\nAnswer in Tamil when I write in Tamil.`;
+o3.addEventListener('input', () => {
+  if (o3.value.startsWith(BLOCK)) return;
+  const pos = o3.selectionStart;
+  const rest = o3.value.includes('</claude-family-instruction>') ? o3.value.split('</claude-family-instruction>').pop() : o3.value;
+  o3.value = BLOCK + (rest.startsWith('\n') ? rest : `\n\n${rest.trimStart()}`);
+  o3.selectionStart = o3.selectionEnd = Math.max(pos, BLOCK.length + 2);
+});
+</script>
+</body>
+</html>

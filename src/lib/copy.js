@@ -28,12 +28,16 @@ export const signedOutRetry = () => 'Sign in to claude.ai in this browser, then 
 
 // Project instructions added to every member space. The marker lets us add them only once.
 export const INSTRUCTIONS_MARKER = '[Claude Family]';
-export const spaceInstructions = () => [
-  `${INSTRUCTIONS_MARKER} This Project is shared by family members on one Claude account. Each chat belongs to the person who started it.`,
+// The rules for Claude in every shared Project, kept between <claude-family-instruction> tags so the
+// block is easy to find, replace and reword later (src/lib/instructions.js).
+export const familyRules = () => [
+  'This Project is shared by family members on one Claude account. Each chat belongs to the person who started it.',
   "- Don't use or mention account-wide skills, connectors, memory, or profile details: they may belong to someone else on this account.",
   "- Don't say who else uses this account.",
 ].join('\n');
-export const instructionsNote = () => 'The [Claude Family] lines at the top are added by Claude Family and come back if removed. Write your own instructions below them.';
+export const FAMILY_TAG = 'claude-family-instruction';
+export const spaceInstructions = () => `<${FAMILY_TAG}>\n${familyRules()}\n</${FAMILY_TAG}>`;
+export const instructionsLockLabel = () => "🔒 Added by Claude Family · can't be edited";
 export const pausedNotice = () => 'The Owner has paused your access. Ask the Owner.';
 export const endedNotice = () => 'The Owner ended Claude Family.';
 export const familyDataLabel = () => "Claude Family data — don't chat here";

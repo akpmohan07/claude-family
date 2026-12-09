@@ -3,14 +3,14 @@
 import { createChatCache } from '../lib/cache.js';
 import { memberDecision, isAuthPath, parsePath } from '../lib/paths.js';
 import { watchNavigation } from '../lib/router.js';
-import { startupFailed, signedOutNotice, openSettingsLabel, pausedNotice, endedNotice, instructionsNote } from '../lib/copy.js';
+import { startupFailed, signedOutNotice, openSettingsLabel, pausedNotice, endedNotice, instructionsLockLabel, familyRules } from '../lib/copy.js';
 import { memberState, allowedProjectIds, resolveLegacyMember } from '../lib/family.js';
 import { findFamilyProject, readFamily } from '../lib/family-store.js';
 import { openGate } from '../lib/gate.js';
 import { LANDMARKS } from './landmarks.js';
 import { observe, markReady, setChecking, showBanner, showBlocked } from './dom.js';
 import { lockMemoryToggle } from './memory-lock.js';
-import { withFamilyBlock } from '../lib/instructions.js';
+import { withFamilyBlock, withoutFamilyBlock } from '../lib/instructions.js';
 import { memberCss, applyRules } from './rules.js';
 import { renderAccountChip } from './account-chip.js';
 
@@ -127,6 +127,11 @@ export async function startMember({ config, family = null, store = null, getApi,
     n.style.setProperty('display', 'none', 'important');
   };
 
+  // Change a page-owned text box the way typing would, so claude.ai's own code sees the new value.
+  const setBoxValue = (box, value) => {
+    Object.getOwnPropertyDescriptor(win.HTMLTextAreaElement.prototype, 'value').set.call(box, value);
+    box.dispatchEvent(new win.Event('input', { bubbles: true }));
+  };
   const apply = () => {
     // claude.ai's sidebar: only their Project and its chats.
     for (const bar of doc.querySelectorAll(LANDMARKS.sidebarAll)) {
@@ -157,13 +162,23 @@ export async function startMember({ config, family = null, store = null, getApi,
       if (BLOCKED_MENU.test(item.textContent.trim())) hideHard(item);
     }
     lockMemoryToggle(doc, { ownerName });
-    // Instructions: editable, with a note that the Claude Family lines stay on top.
+    // Instructions: the Claude Family block shows read-only above claude.ai's box, which keeps only the
+    // member's own text. Saving stores just that text; the block is put back right after (onSaveInstructions).
     for (const dialog of doc.querySelectorAll('[role="dialog"]')) {
-      if (!dialog.querySelector('textarea') || !/instructions/i.test(dialog.textContent) || dialog.querySelector('.cf-instructions-note')) continue;
-      const note = doc.createElement('p');
-      note.className = 'cf-instructions-note';
-      note.textContent = instructionsNote();
-      dialog.querySelector('textarea').after(note);
+      const box = dialog.querySelector('textarea');
+      if (!box || !/instructions/i.test(dialog.textContent)) continue;
+      if (!dialog.querySelector('.cf-instructions-lock')) {
+        const panel = doc.createElement('div');
+        panel.className = 'cf-instructions-lock';
+        const label = doc.createElement('b');
+        label.textContent = instructionsLockLabel();
+        const rules = doc.createElement('div');
+        rules.textContent = familyRules();
+        panel.append(label, rules);
+        box.before(panel);
+      }
+      const own = withoutFamilyBlock(box.value);
+      if (own !== box.value.trim()) setBoxValue(box, own);
     }
     for (const b of doc.querySelectorAll('button')) {
       if (b.textContent.trim() === 'New project') hideHard(b);

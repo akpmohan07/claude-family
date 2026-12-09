@@ -1,16 +1,23 @@
-// The Claude Family lines at the top of a shared Project's instructions. Members may write their own
-// instructions below; the block itself is put back (and upgraded) whenever it's missing or changed.
-import { INSTRUCTIONS_MARKER, spaceInstructions } from './copy.js';
+// The Claude Family block at the top of a shared Project's instructions. Members write their own
+// instructions; the block is put back (and upgraded) whenever it's missing, changed or moved.
+import { INSTRUCTIONS_MARKER, FAMILY_TAG, spaceInstructions } from './copy.js';
 
-export function withFamilyBlock(text = '') {
-  const block = spaceInstructions();
-  let rest = String(text ?? '');
+const TAGGED = new RegExp(`<${FAMILY_TAG}>[\\s\\S]*?</${FAMILY_TAG}>`, 'g');
+const STRAY_TAG = new RegExp(`</?${FAMILY_TAG}>`, 'g');
+
+// The member's own text: every Claude Family block removed (tagged, or the older "[Claude Family]" lines
+// that ran to the first blank line).
+export function withoutFamilyBlock(text = '') {
+  let rest = String(text ?? '').replace(TAGGED, '').replace(STRAY_TAG, '');
   const at = rest.indexOf(INSTRUCTIONS_MARKER);
   if (at !== -1) {
-    // The old block runs from the marker to the first blank line.
     const end = rest.indexOf('\n\n', at);
     rest = rest.slice(0, at) + (end === -1 ? '' : rest.slice(end));
   }
-  rest = rest.trim();
-  return rest ? `${block}\n\n${rest}` : block;
+  return rest.trim();
+}
+
+export function withFamilyBlock(text = '') {
+  const rest = withoutFamilyBlock(text);
+  return rest ? `${spaceInstructions()}\n\n${rest}` : spaceInstructions();
 }
