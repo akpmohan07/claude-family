@@ -1,0 +1,50 @@
+/* Claude Family theme tokens: close to claude.ai's look, light and dark. */
+:root {
+  --cf-bg: #f5f4ed;
+  --cf-surface: #ffffff;
+  --cf-ink: #141413;
+  --cf-muted: #73726c;
+  --cf-line: #e8e6dc;
+  --cf-accent: #d97757;
+  --cf-accent-ink: #ffffff;
+  --cf-room-a: #d9e4ef;
+  --cf-room-b: #f3d9cd;
+  --cf-serif: ui-serif, Georgia, 'Times New Roman', serif;
+  --cf-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cf-radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cf-bg: #262624;
+    --cf-surface: #30302e;
+    --cf-ink: #f5f4ef;
+    --cf-muted: #a6a39a;
+    --cf-line: #3e3e38;
+    --cf-room-a: #2f3d4b;
+    --cf-room-b: #4b352d;
+  }
+}
+
+.cf-page { margin: 0; min-height: 100vh; background: var(--cf-bg); color: var(--cf-ink); font: 15px/1.5 var(--cf-sans); }
+.cf-page h1, .cf-page h2 { font-family: var(--cf-serif); font-weight: 500; letter-spacing: -0.01em; }
+.cf-brand { position: fixed; top: 16px; left: 20px; font-size: 13px; color: var(--cf-muted); }
+.cf-card { max-width: 640px; margin: 72px auto 40px; padding: 32px; background: var(--cf-surface); border: 1px solid var(--cf-line); border-radius: var(--cf-radius); }
+.cf-btn { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--cf-line); background: var(--cf-surface); color: var(--cf-ink); cursor: pointer; }
+.cf-btn:hover { border-color: var(--cf-muted); }
+.cf-btn.cf-primary { background: var(--cf-ink); color: var(--cf-bg); border-color: var(--cf-ink); }
+.cf-btn:disabled { opacity: 0.5; cursor: default; }
+.cf-input { font: inherit; width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--cf-line); background: var(--cf-bg); color: var(--cf-ink); }
+.cf-muted { color: var(--cf-muted); }
+.cf-error { color: #b4463a; }
+.cf-code { font: 13px/1.4 ui-monospace, Menlo, monospace; word-break: break-all; padding: 12px; background: var(--cf-bg); border-radius: 8px; border: 1px solid var(--cf-line); }
+.cf-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+@media (max-width: 680px) { .cf-card { margin: 56px 16px; padding: 20px; } }
+
+/* Double check before a critical action */
+.cf-confirm { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / 0.4); }
+.cf-confirm-card { max-width: 460px; width: 100%; padding: 24px; border-radius: 14px; background: var(--cf-surface); color: var(--cf-ink); border: 1px solid var(--cf-line); }
+.cf-confirm-card h2 { margin: 0 0 12px; font-size: 18px; }
+.cf-confirm-card ul { margin: 0 0 16px; padding-left: 18px; line-height: 1.5; }
+.cf-confirm-check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.cf-btn.cf-danger { background: #b4463a; border-color: #b4463a; color: #fff; }
+.cf-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--cf-line); color: var(--cf-muted); }

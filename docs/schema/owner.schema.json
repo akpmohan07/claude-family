@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "claude-family/owner",
+  "title": "owner.json",
+  "description": "Written only by the Owner's extension; Member browsers only read it. The one list of members, shared Projects and who can open which.",
+  "type": "object",
+  "required": [
+    "schema",
+    "v",
+    "family",
+    "members",
+    "projects",
+    "activity",
+    "updatedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "claude-family/owner"
+    },
+    "v": {
+      "const": 1
+    },
+    "family": {
+      "type": "object",
+      "required": [
+        "ownerName",
+        "status",
+        "createdAt",
+        "endedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "status": {
+          "enum": [
+            "active",
+            "ended"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    },
+    "members": {
+      "description": "Deactivated members stay listed; deleted members are removed (only their activity remains).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "status",
+          "addedAt",
+          "deactivatedAt"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^m-[0-9a-f]{6,}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "status": {
+            "enum": [
+              "active",
+              "deactivated"
+            ]
+          },
+          "addedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deactivatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "projects": {
+      "description": "Shared Projects. Deactivated ones stay listed (nobody can open them in member mode); deleted ones are removed (the claude.ai Project itself stays). access is the many-to-many link between members and Projects.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "projectId",
+          "name",
+          "status",
+          "sharedAt",
+          "deactivatedAt",
+          "access"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Copy of the claude.ai Project name, for display."
+          },
+          "status": {
+            "enum": [
+              "active",
+              "deactivated"
+            ]
+          },
+          "sharedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deactivatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "access": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "memberId",
+                "status",
+                "grantedAt",
+                "deactivatedAt"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "memberId": {
+                  "type": "string",
+                  "pattern": "^m-[0-9a-f]{6,}$"
+                },
+                "status": {
+                  "enum": [
+                    "active",
+                    "deactivated"
+                  ]
+                },
+                "grantedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "deactivatedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            },
+            "description": "A member can open this Project only while both the access and the Project are active. Deleting access removes the entry."
+          }
+        }
+      }
+    },
+    "activity": {
+      "description": "The family's activity log, newest last, capped at 500.",
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "activity.schema.json"
+      }
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
