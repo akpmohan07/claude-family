@@ -110,8 +110,8 @@ test('cf:protectSpace switches memory off and adds the privacy instructions once
   });
   await handleRelay({ type: 'cf:protectSpace', projectId: 'p1', memberName: 'Jo' }, { api });
   assert.deepEqual(calls, [['memory', 'p1', false], ['instructions', 'p1']]);
-  assert.match(prompt, /^<claude-family-instruction>/);
-  assert.match(prompt, /shared by family members on one Claude account/);
+  assert.match(prompt, /^<profile-instructions>/);
+  assert.match(prompt, /This Project is a personal workspace\./);
   assert.match(prompt, /Existing notes$/);
   assert.doesNotMatch(prompt, /talking with Jo/, 'the old one-member block is upgraded');
   await handleRelay({ type: 'cf:protectSpace', projectId: 'p1', memberName: 'Jo' }, { api });

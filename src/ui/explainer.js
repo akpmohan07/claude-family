@@ -5,6 +5,7 @@ import { scenes } from '../lib/copy.js';
 export function renderExplainer(container, {
   rooms,
   agreement,
+  notice = null,
   onAgree,
   reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
   autoMs = 4000,
@@ -62,11 +63,21 @@ export function renderExplainer(container, {
   agree.type = 'button';
   agree.disabled = true;
   const uid = Math.random().toString(36).slice(2, 8);
+  // External links open in a new tab, without giving that page a handle on this one.
+  const link = (text, href) => {
+    const a = el('a', null, text);
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    return a;
+  };
+  // An agreement line is plain text, or { text, linkText, href } to add a link after it.
   const boxes = agreement.map((line, i) => {
     const box = el('input');
     box.type = 'checkbox';
     box.id = `cf-agree-${uid}-${i}`;
-    const label = el('label', null, line);
+    const label = el('label', null, typeof line === 'string' ? line : line.text);
+    if (typeof line !== 'string' && line.href) label.append(' ', link(line.linkText, line.href));
     label.htmlFor = box.id;
     const li = el('li');
     li.append(box, label);
@@ -76,7 +87,9 @@ export function renderExplainer(container, {
     });
     return box;
   });
-  agreementBox.append(list, agree);
+  if (notice) agreementBox.append(el('p', 'cf-notice', `${notice.text} `), list, agree);
+  else agreementBox.append(list, agree);
+  if (notice) agreementBox.querySelector('.cf-notice').append(link(notice.linkText, notice.href));
 
   root.append(stage, words, dots, controls, agreementBox);
   container.append(root);

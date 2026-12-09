@@ -1,12 +1,13 @@
 // Welcome-page onboarding as a pure state machine. State is plain JSON so it can be saved and resumed.
-//   owner:  role → ownerName → explain → members → done
+//   owner:  role → risks → ownerName → explain → members → done
 //   member: role → invite → explain → signingOut → signIn → done
 
 export const initialState = () => ({ step: 'role' });
 export const MAX_NAME = 40; // owner.json allows names of 1–40 characters
 
 const BACK = {
-  ownerName: () => 'role',
+  risks: () => 'role',
+  ownerName: () => 'risks',
   invite: () => 'role',
   explain: (s) => (s.role === 'owner' ? 'ownerName' : 'invite'),
   members: () => 'explain',
@@ -20,7 +21,9 @@ export function next(state, event) {
 
   switch (`${s.step}:${event.type}`) {
     case 'role:chooseOwner':
-      return { step: 'ownerName', role: 'owner', members: [] };
+      return { step: 'risks', role: 'owner', members: [] };
+    case 'risks:acceptRisks':
+      return to('ownerName');
     case 'role:chooseMember':
       return { step: 'invite', role: 'member' };
     case 'ownerName:setName': {

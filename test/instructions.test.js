@@ -5,8 +5,9 @@ import { spaceInstructions, familyRules } from '../src/lib/copy.js';
 
 const BLOCK = spaceInstructions();
 
-test('the block is wrapped in <claude-family-instruction> tags around the rules', () => {
-  assert.equal(BLOCK, `<claude-family-instruction>\n${familyRules()}\n</claude-family-instruction>`);
+test('the block is wrapped in <profile-instructions> tags around the rules, worded neutrally', () => {
+  assert.equal(BLOCK, `<profile-instructions>\n${familyRules()}\n</profile-instructions>`);
+  assert.doesNotMatch(BLOCK, /family|Claude Family|shared|who else|other people/i);
   assert.doesNotMatch(BLOCK, /You are talking with/);
 });
 
@@ -20,9 +21,15 @@ test('an old [Claude Family] block is replaced with the tagged one, own text kep
   assert.equal(withFamilyBlock(old), `${BLOCK}\n\nAnswer in Tamil.`);
 });
 
+test('an older <claude-family-instruction> block is replaced with the new one', () => {
+  const old = '<claude-family-instruction>\nold rules\n\nmore\n</claude-family-instruction>\n\nMy notes';
+  assert.equal(withFamilyBlock(old), `${BLOCK}\n\nMy notes`);
+  assert.equal(withoutFamilyBlock(old), 'My notes');
+});
+
 test('a removed or edited tagged block is restored; blank lines inside it do not matter; nothing duplicates', () => {
   assert.equal(withFamilyBlock('Answer in Tamil.'), `${BLOCK}\n\nAnswer in Tamil.`);
-  const edited = '<claude-family-instruction>\nsomething else\n\nmore\n</claude-family-instruction>\n\nMy notes';
+  const edited = '<profile-instructions>\nsomething else\n\nmore\n</profile-instructions>\n\nMy notes';
   assert.equal(withFamilyBlock(edited), `${BLOCK}\n\nMy notes`);
   const once = withFamilyBlock('My notes');
   assert.equal(withFamilyBlock(once), once);
@@ -43,6 +50,6 @@ test('the rules forbid connectors such as Gmail even when asked', async () => {
 });
 
 test('a custom rules text goes inside the tags instead of the default', () => {
-  assert.equal(withFamilyBlock('My notes', 'Be kind.'), '<claude-family-instruction>\nBe kind.\n</claude-family-instruction>\n\nMy notes');
-  assert.equal(withoutFamilyBlock('<claude-family-instruction>\nBe kind.\n</claude-family-instruction>\n\nMy notes'), 'My notes');
+  assert.equal(withFamilyBlock('My notes', 'Be kind.'), '<profile-instructions>\nBe kind.\n</profile-instructions>\n\nMy notes');
+  assert.equal(withoutFamilyBlock('<profile-instructions>\nBe kind.\n</profile-instructions>\n\nMy notes'), 'My notes');
 });

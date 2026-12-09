@@ -1,4 +1,4 @@
-// Paste into the DevTools console on claude.ai (signed in). Calls every READ endpoint Claude Family uses
+// Paste into the DevTools console on claude.ai (signed in). Calls every READ endpoint Family Spaces uses
 // and prints a table. No writes. Re-run before each release: these are internal, undocumented calls.
 (async () => {
   const rows = [];

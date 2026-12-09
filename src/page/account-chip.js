@@ -1,5 +1,5 @@
 // Member view: an account button where claude.ai's own account menu would be. A small menu offers
-// Claude Family settings and leaving member mode (both open the settings page).
+// Family Spaces settings and leaving member mode (both open the settings page).
 import { syncLabels } from '../lib/copy.js';
 import { toast } from '../ui/busy.js';
 
@@ -8,7 +8,7 @@ export function renderAccountChip(doc, { memberName, onOpen, onSync = async () =
   const chip = doc.createElement('button');
   chip.type = 'button';
   chip.id = 'cf-account';
-  chip.setAttribute('aria-label', `${memberName}: Claude Family`);
+  chip.setAttribute('aria-label', `${memberName}: Family Spaces`);
   chip.setAttribute('aria-haspopup', 'menu');
   const avatar = doc.createElement('span');
   avatar.className = 'cf-avatar';
@@ -18,7 +18,7 @@ export function renderAccountChip(doc, { memberName, onOpen, onSync = async () =
   const name = doc.createElement('strong');
   name.textContent = memberName;
   const role = doc.createElement('small');
-  role.textContent = 'Member · Claude Family';
+  role.textContent = 'Member · Family Spaces';
   text.append(name, role);
   chip.append(avatar, text);
 

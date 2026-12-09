@@ -22,10 +22,10 @@ export async function syncFamily({ api, orgId, store, familyId }) {
           return doc;
         }
       } catch (e2) {
-        console.warn('[Claude Family] family data lookup failed', e2);
+        console.warn('[Family Spaces] family data lookup failed', e2);
       }
     }
-    console.warn('[Claude Family] family data read failed', e);
+    console.warn('[Family Spaces] family data read failed', e);
   }
   return store.getFamily();
 }
@@ -52,7 +52,7 @@ export function watchFamily({ initial, sync, key, onChange, win = globalThis, ga
         onChange(next);
       }
     } catch (e) {
-      console.warn('[Claude Family] family check failed', e);
+      console.warn('[Family Spaces] family check failed', e);
     }
   };
   const onVisible = () => check();

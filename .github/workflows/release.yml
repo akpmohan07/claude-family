@@ -1,0 +1,66 @@
+name: release
+
+# Submits the built extension to the Chrome Web Store (API v2, service account).
+# Runs automatically when release-please publishes a release (release-please.yml calls it),
+# or by hand from the Actions tab: dry_run first whenever credentials are new or changed.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Check credentials and the package, do not upload or submit'
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag to attach the zip to'
+        type: string
+        required: false
+
+permissions:
+  contents: write # attach the zip to the GitHub release
+
+jobs:
+  # A release clears the same bar as a merge.
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  submit:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      CHROME_API_VERSION: v2
+      CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+      CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+      CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+      CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Build + zip (Chrome)
+        run: npm run zip
+      - name: Permission audit
+        run: npm run check:permissions
+
+      - name: Attach the zip to the GitHub release
+        if: inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ inputs.tag }}" .output/*-chrome.zip --clobber
+
+      # The first listing is created by hand in the dashboard (no store API can create one), so until
+      # CHROME_EXTENSION_ID is set this step is skipped and the zip above is what you upload.
+      - name: Submit to the Chrome Web Store
+        if: env.CHROME_EXTENSION_ID != ''
+        run: npx wxt submit --chrome-zip .output/*-chrome.zip ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-zip
+          path: .output/*-chrome.zip
+          retention-days: 90

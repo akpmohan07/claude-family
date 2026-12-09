@@ -11,6 +11,7 @@ import { callClaude, reloadClaudeTabs } from '../../src/lib/relay.js';
 import { decodeInvite } from '../../src/lib/invite.js';
 import { requestSignOut } from '../../src/lib/signout.js';
 import { renderExplainer } from '../../src/ui/explainer.js';
+import { renderRisks } from '../../src/ui/risks.js';
 import { renderAddMember } from '../../src/ui/add-member.js';
 import * as copy from '../../src/lib/copy.js';
 import { busyButton, toast } from '../../src/ui/busy.js';
@@ -54,7 +55,7 @@ async function saveOwner() {
   await reloadClaudeTabs(chrome); // tabs opened before install have no content script yet
 }
 
-// First time on the members step: make the "Claude Family" data Project and owner.json.
+// First time on the members step: make the "Family Spaces" data Project and owner.json.
 async function ensureFamily() {
   if (!needsFamily(state)) return;
   const svc = family();
@@ -84,7 +85,7 @@ async function openSettingsTab() {
 
 const steps = {
   role: () => [
-    el('h1', {}, 'Welcome to Claude Family'),
+    el('h1', {}, 'Welcome to Family Spaces for Claude'),
     el('p', { class: 'cf-muted' }, 'Your own space on a shared Claude account. Which are you?'),
     el('div', { class: 'cf-choices' },
       el('button', { type: 'button', class: 'cf-choice', onclick: () => go({ type: 'chooseOwner' }) },
@@ -92,6 +93,12 @@ const steps = {
       el('button', { type: 'button', class: 'cf-choice', onclick: () => go({ type: 'chooseMember' }) },
         el('strong', {}, "I'm a Member"), 'I have an invite code from the owner.')),
   ],
+
+  risks: () => {
+    const holder = el('div');
+    renderRisks(holder, { onContinue: () => go({ type: 'acceptRisks' }), onBack: () => go({ type: 'back' }) });
+    return [holder];
+  },
 
   ownerName: () => {
     const input = el('input', { class: 'cf-input', id: 'name', autocomplete: 'off', maxlength: '40', value: state.ownerName ?? '' });
@@ -117,6 +124,7 @@ const steps = {
     explainer = renderExplainer(holder, {
       rooms,
       agreement: owner ? copy.ownerAgreement() : copy.memberAgreement(),
+      notice: owner ? copy.termsNotice() : null,
       onAgree: () => onAgree(),
     });
     return [el('h1', {}, 'How your spaces work'), holder, el('div', { class: 'cf-row' }, backButton())];
@@ -251,7 +259,7 @@ async function start() {
   const [flow, config] = await Promise.all([store.getFlow(), store.load()]);
   if (!flow && config) {
     box.replaceChildren(
-      el('h1', {}, 'Claude Family is set up'),
+      el('h1', {}, 'Family Spaces is set up'),
       el('p', {}, config.role === 'owner' ? 'You are the Owner on this browser.' : copy.sidebar(config.memberName, config.ownerName).title),
       el('div', { class: 'cf-row' }, button('Open settings', () => chrome.runtime.openOptionsPage(), true)));
     return;

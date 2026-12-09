@@ -51,7 +51,7 @@ export async function startMember({ config, family = null, store = null, getApi,
   };
   if (isAuthPath(win.location.pathname)) return waitForSignIn();
   const failed = (e) => {
-    console.warn('[Claude Family] member view failed to start', e);
+    console.warn('[Family Spaces] member view failed to start', e);
     showBanner(doc, startupFailed());
     return stopped; // fail closed: the page stays hidden
   };
@@ -82,7 +82,7 @@ export async function startMember({ config, family = null, store = null, getApi,
         family = doc0;
       }
     } catch (e) {
-      console.warn('[Claude Family] could not find the family data yet', e);
+      console.warn('[Family Spaces] could not find the family data yet', e);
     }
   }
 
@@ -162,7 +162,7 @@ export async function startMember({ config, family = null, store = null, getApi,
       if (BLOCKED_MENU.test(item.textContent.trim())) hideHard(item);
     }
     lockMemoryToggle(doc, { ownerName });
-    // Instructions: the Claude Family block shows read-only above claude.ai's box, which keeps only the
+    // Instructions: the Family Spaces block shows read-only above claude.ai's box, which keeps only the
     // member's own text. Saving stores just that text; the block is put back right after (onSaveInstructions).
     for (const dialog of doc.querySelectorAll('[role="dialog"]')) {
       const box = dialog.querySelector('textarea');
@@ -218,7 +218,7 @@ export async function startMember({ config, family = null, store = null, getApi,
     try {
       mine = await ownChat(id);
     } catch (e) {
-      console.warn('[Claude Family] chat check failed', e);
+      console.warn('[Family Spaces] chat check failed', e);
     }
     if (win.location.pathname !== path) return;
     if (!mine) return nav.replace(home); // fail closed
@@ -235,7 +235,7 @@ export async function startMember({ config, family = null, store = null, getApi,
     if (doc.visibilityState === 'hidden' || !(await gate.pass())) return;
     await cache.refresh().then(apply).catch(() => {});
   };
-  // After a member saves the instructions, put the Claude Family lines back on top if they were changed.
+  // After a member saves the instructions, put the Family Spaces lines back on top if they were changed.
   const onSaveInstructions = (e) => {
     const b = e.target instanceof win.Element && e.target.closest('button');
     if (!b || b.textContent.trim() !== 'Save instructions') return;
@@ -247,7 +247,7 @@ export async function startMember({ config, family = null, store = null, getApi,
         const next = withFamilyBlock(text, familyRulesOf(family));
         if (next !== text) await api.setProjectInstructions(orgId, id, next);
       } catch (err) {
-        console.warn('[Claude Family] could not restore the instructions', err);
+        console.warn('[Family Spaces] could not restore the instructions', err);
       }
     }, ensureDelayMs);
   };

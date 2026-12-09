@@ -125,7 +125,7 @@ export function deleteAccess(doc, memberId, projectId, ctx) {
   return log(d, ctx, 'access.deleted', { memberId, projectId });
 }
 
-// The Owner's Project instructions (the text inside <claude-family-instruction>); null = built-in rules.
+// The Owner's Project instructions (the text inside <profile-instructions>); null = built-in rules.
 export function setFamilyRules(doc, text, ctx) {
   if (text !== null && !String(text).trim()) throw new Error("Instructions can't be empty. Use Reset to default instead.");
   const d = clone(doc);

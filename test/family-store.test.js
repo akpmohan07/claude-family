@@ -68,7 +68,7 @@ test('writeFamily refuses an invalid document and writes nothing', async () => {
 });
 
 test('findFamilyProject matches the exact name', async () => {
-  const api = fakeApi({ projects: [{ uuid: 'x', name: 'Claude Family notes' }, { uuid: 'fam1', name: FAMILY_PROJECT_NAME }] });
+  const api = fakeApi({ projects: [{ uuid: 'x', name: 'Family Spaces notes' }, { uuid: 'fam1', name: FAMILY_PROJECT_NAME }] });
   assert.equal(await findFamilyProject(api, 'org1'), 'fam1');
   assert.equal(await findFamilyProject(fakeApi(), 'org1'), null);
 });
@@ -76,9 +76,9 @@ test('findFamilyProject matches the exact name', async () => {
 test('createFamilyProject turns memory sharing off and adds the data instructions', async () => {
   const api = fakeApi();
   assert.equal(await createFamilyProject(api, 'org1'), 'fam1');
-  assert.deepEqual(api.calls[0], ['createProject', 'Claude Family']);
+  assert.deepEqual(api.calls[0], ['createProject', 'Family Spaces']);
   assert.deepEqual(api.calls[1], ['memory', 'fam1', false]);
-  assert.match(api.calls[2][2], /^\[Claude Family\] This Project holds Claude Family's settings\. Don't chat here\.$/);
+  assert.equal(api.calls[2][2], "This Project holds the Family Spaces settings (owner.json). Don't chat here.");
 });
 
 test('relay cf:readFamily / cf:writeFamily / cf:findFamily / cf:createFamily map to the store with the org id', async () => {

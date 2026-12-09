@@ -98,7 +98,7 @@ test('on sign-in pages while signed out nothing redirects and no failure text sh
 
 test('start-up failure shows the reload message and keeps the page hidden', async () => {
   const t = await startAt('/project/p1', { getOrgId: async () => { throw new Error('offline'); } });
-  assert.match(t.doc.getElementById('cf-banner').textContent, /Claude Family couldn't load\. Reload the page\./);
+  assert.match(t.doc.getElementById('cf-banner').textContent, /Family Spaces couldn't load\. Reload the page\./);
   assert.ok(!t.doc.documentElement.classList.contains('cf-ready'));
   t.handle.stop();
 });
@@ -212,7 +212,7 @@ test('the account button opens a menu with Settings and Leave member mode', asyn
   try {
     const chip = t.doc.getElementById('cf-account');
     assert.match(chip.textContent, /Sam/);
-    assert.match(chip.textContent, /Member · Claude Family/);
+    assert.match(chip.textContent, /Member · Family Spaces/);
     assert.equal(chip.querySelector('.cf-avatar').textContent, 'S');
     chip.click();
     const items = [...t.doc.querySelectorAll('#cf-account-menu button')];
@@ -294,7 +294,7 @@ test('paused or removed member: every page shows the paused cover with Leave mem
 test('ended family shows the ended cover', async () => {
   const { doc, sam } = familyWith('p1');
   const t = await startAt('/project/p1', {}, { config: v2(sam), family: endFamily(doc, fctx) });
-  assert.match(t.doc.getElementById('cf-blocked').textContent, /The Owner ended Claude Family\./);
+  assert.match(t.doc.getElementById('cf-blocked').textContent, /The Owner ended Family Spaces\./);
   t.handle.stop();
 });
 
@@ -376,7 +376,7 @@ test('instructions dialog: the block shows read-only above the box, the box hold
     const lock = t.doc.querySelector('#ins .cf-instructions-lock');
     assert.ok(lock, 'read-only panel');
     assert.equal(lock.compareDocumentPosition(ta) & t.win.Node.DOCUMENT_POSITION_FOLLOWING, t.win.Node.DOCUMENT_POSITION_FOLLOWING, 'panel sits above the box');
-    assert.match(lock.textContent, /Added by Claude Family/);
+    assert.match(lock.textContent, /Added by Family Spaces/);
     assert.ok(lock.textContent.includes(familyRules()));
     assert.equal(ta.value, 'My notes');
     assert.equal(typed, 'My notes');
@@ -435,7 +435,7 @@ test('the read-only panel and the restore use the Owner\'s custom rules', async 
     assert.match(t.doc.querySelector('.cf-instructions-lock').textContent, /Be kind\./);
     t.doc.getElementById('save').click();
     await tick(30);
-    assert.equal(prompt, '<claude-family-instruction>\nBe kind.\n</claude-family-instruction>\n\nMy notes');
+    assert.equal(prompt, '<profile-instructions>\nBe kind.\n</profile-instructions>\n\nMy notes');
   } finally {
     t.handle.stop();
   }

@@ -94,3 +94,19 @@ test('uses no Anthropic or Claude spark artwork', () => {
   const { box } = setup();
   assert.doesNotMatch(box.innerHTML, /spark|anthropic|claude-logo/i);
 });
+
+test('a notice with a link shows above the agreement, and an agreement line can carry a link', async () => {
+  const { termsNotice, ownerAgreement, CONSUMER_TERMS_URL } = await import('../src/lib/copy.js');
+  const t = setup({ agreement: ownerAgreement(), notice: termsNotice() });
+  const notice = t.q('.cf-agreement .cf-notice');
+  assert.ok(notice, 'notice inside the agreement');
+  const links = [...t.box.querySelectorAll('.cf-agreement a')];
+  assert.ok(links.length >= 2);
+  for (const a of links) {
+    assert.equal(a.getAttribute('href'), CONSUMER_TERMS_URL);
+    assert.equal(a.target, '_blank');
+    assert.equal(a.rel, 'noopener noreferrer');
+  }
+  const boxes = [...t.box.querySelectorAll('.cf-agreement input[type="checkbox"]')];
+  assert.equal(boxes.length, ownerAgreement().length);
+});

@@ -29,7 +29,7 @@ export async function startOwner({ config, api, orgId, win, doc, nav, dataProjec
   };
   const refreshAll = async () => {
     const results = await Promise.allSettled([...caches.values()].map((c) => c.refresh()));
-    for (const r of results) if (r.status === 'rejected') console.warn('[Claude Family] chat list failed', r.reason);
+    for (const r of results) if (r.status === 'rejected') console.warn('[Family Spaces] chat list failed', r.reason);
   };
   const record = (id, projectId) => {
     const member = members.find((m) => m.projectId === projectId);
@@ -48,7 +48,7 @@ export async function startOwner({ config, api, orgId, win, doc, nav, dataProjec
       try {
         record(id, await api.getChatProject(orgId, id));
       } catch (e) {
-        console.warn('[Claude Family] chat check failed', e);
+        console.warn('[Family Spaces] chat check failed', e);
         otherChats.add(id); // the owner view fails open
       }
       apply();
@@ -93,7 +93,7 @@ export async function startOwner({ config, api, orgId, win, doc, nav, dataProjec
       if (member) caches.get(member.projectId).add(id);
       else otherChats.add(id);
     } catch (e) {
-      console.warn('[Claude Family] chat check failed', e);
+      console.warn('[Family Spaces] chat check failed', e);
       otherChats.add(id); // fail open for the owner
     }
     setChecking(doc, false);
@@ -123,7 +123,7 @@ export async function startOwner({ config, api, orgId, win, doc, nav, dataProjec
     try {
       for (const c of await api.listRecentChats(orgId)) record(c.uuid, c.projectId);
     } catch (e) {
-      console.warn('[Claude Family] recent chats failed', e);
+      console.warn('[Family Spaces] recent chats failed', e);
     }
     api.listProjects(orgId)
       .then((ps) => {

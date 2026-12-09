@@ -1,11 +1,12 @@
-// The Claude Family block at the top of a shared Project's instructions. Members write their own
+// The Family Spaces block at the top of a shared Project's instructions. Members write their own
 // instructions; the block is put back (and upgraded) whenever it's missing, changed or moved.
-import { INSTRUCTIONS_MARKER, FAMILY_TAG, spaceInstructions } from './copy.js';
+import { INSTRUCTIONS_MARKER, FAMILY_TAG, LEGACY_FAMILY_TAGS, spaceInstructions } from './copy.js';
 
-const TAGGED = new RegExp(`<${FAMILY_TAG}>[\\s\\S]*?</${FAMILY_TAG}>`, 'g');
-const STRAY_TAG = new RegExp(`</?${FAMILY_TAG}>`, 'g');
+const TAGS = [FAMILY_TAG, ...LEGACY_FAMILY_TAGS].join('|');
+const TAGGED = new RegExp(`<(${TAGS})>[\\s\\S]*?</\\1>`, 'g');
+const STRAY_TAG = new RegExp(`</?(${TAGS})>`, 'g');
 
-// The member's own text: every Claude Family block removed (tagged, or the older "[Claude Family]" lines
+// The member's own text: every Family Spaces block removed (tagged, or the older "[Claude Family]" lines
 // that ran to the first blank line).
 export function withoutFamilyBlock(text = '') {
   let rest = String(text ?? '').replace(TAGGED, '').replace(STRAY_TAG, '');

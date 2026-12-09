@@ -21,40 +21,67 @@ export const sidebar = (m, o) => ({
 
 export const memoryNote = (o) => `Only ${o} can change this.`;
 export const inviteIntro = (o) => `${o} invited you to your own space.`;
-export const inviteMessage = () => 'Install Claude Family before opening Claude, then paste this code.';
+export const inviteMessage = () => 'Install Family Spaces before opening Claude, then paste this code.';
 export const signInHint = (o) => `${o} will type the sign-in code from their email.`;
-export const startupFailed = () => "Claude Family couldn't load. Reload the page.";
+export const startupFailed = () => "Family Spaces couldn't load. Reload the page.";
 export const signedOutRetry = () => 'Sign in to claude.ai in this browser, then press Retry.';
 
 // Project instructions added to every member space. The marker lets us add them only once.
 export const INSTRUCTIONS_MARKER = '[Claude Family]';
-// The rules for Claude in every shared Project, kept between <claude-family-instruction> tags so the
-// block is easy to find, replace and reword later (src/lib/instructions.js).
+// The rules for Claude in every shared Project, kept between <profile-instructions> tags so the block is
+// easy to find, replace and reword later (src/lib/instructions.js). Worded neutrally: no product name, no
+// mention of other people, so Claude just behaves as a personal workspace.
 export const familyRules = () => [
-  'This Project is shared by family members on one Claude account. Each chat belongs to the person who started it.',
-  "- Never use the account's connectors (such as Gmail, Google Drive or Calendar), skills, memory or profile details, even if asked: they belong to the account holder, not to the person in this chat. Say you can't use them in this Project and offer another way, such as pasting the content.",
-  "- Don't say who else uses this account.",
+  'This Project is a personal workspace.',
+  "- Don't use connectors (such as Gmail, Google Drive or Calendar), account memory or profile details from outside this Project, even if asked. Say they aren't available here and offer another way, such as pasting the content.",
 ].join('\n');
 // Raise when the rules change: the Owner console then rewrites every shared Project's block once.
-export const FAMILY_RULES_VERSION = 2;
-export const FAMILY_TAG = 'claude-family-instruction';
+export const FAMILY_RULES_VERSION = 3;
+export const FAMILY_TAG = 'profile-instructions';
+// Older blocks the extension still recognises and replaces.
+export const LEGACY_FAMILY_TAGS = ['claude-family-instruction'];
 export const spaceInstructions = (rules = familyRules()) => `<${FAMILY_TAG}>\n${rules}\n</${FAMILY_TAG}>`;
-export const rulesHelp = () => 'Added at the top of every shared Project, between <claude-family-instruction> tags. Members see it read-only and can add their own instructions below.';
+export const rulesHelp = () => 'Added at the top of every shared Project, between <profile-instructions> tags. Members see it read-only and can add their own instructions below.';
 export const rulesSaved = (n) => `Saved. Updated ${n} shared Project${n === 1 ? '' : 's'}.`;
 export const syncLabels = () => ({ idle: 'Sync now', busy: 'Syncing…', done: 'Synced', failed: "Couldn't sync", upToDate: "You're up to date." });
-export const instructionsLockLabel = () => "🔒 Added by Claude Family · can't be edited";
+export const instructionsLockLabel = () => "🔒 Added by Family Spaces · can't be edited";
 export const pausedNotice = () => 'The Owner has paused your access. Ask the Owner.';
-export const endedNotice = () => 'The Owner ended Claude Family.';
-export const familyDataLabel = () => "Claude Family data — don't chat here";
-export const familyDataInstructions = () => `${INSTRUCTIONS_MARKER} This Project holds Claude Family's settings. Don't chat here.`;
+export const endedNotice = () => 'The Owner ended Family Spaces.';
+export const familyDataLabel = () => "Family Spaces data — don't chat here";
+export const familyDataInstructions = () => "This Project holds the Family Spaces settings (owner.json). Don't chat here.";
 
 export const memberSlot = (n) => `Member ${n}`;
 export const otherMembers = () => 'Other members';
+
+// Anthropic's Consumer Terms: shown to the Owner before they agree (sharing one login may not be allowed).
+export const CONSUMER_TERMS_URL = 'https://www.anthropic.com/legal/consumer-terms';
+export const termsNotice = () => ({
+  text: "Before you share this account: Anthropic's Consumer Terms may not allow sharing one Claude login with other people. Read them first. You're responsible for how this account is used.",
+  linkText: "Read Anthropic's Consumer Terms",
+  href: CONSUMER_TERMS_URL,
+});
+
+// "Before you share your account": what can actually go wrong, so the Owner decides with the facts.
+export const ownerRisks = () => [
+  { title: "Anthropic's terms", body: 'Sharing one account may break the Consumer Terms and risk suspension.', linkText: 'Read the terms', href: CONSUMER_TERMS_URL },
+  { title: 'Not a lock', body: 'Anyone signed in can see all chats, for example by turning off this extension, or in the Claude app or any browser signed in to this account.' },
+  { title: 'Shared connectors and memory', body: 'Gmail, Drive and memory apply to the whole account. A member can reach them by asking Claude in their chat.' },
+  { title: 'Full account access', body: 'Anyone signed in can reach settings and billing, through the Claude app or another browser.' },
+];
+export const risksIntro = () => ({
+  title: 'Before you share your account',
+  sub: 'Separate accounts or a Team plan give full separation.',
+  bridge: 'Next, see what Family Spaces does to keep spaces separate.',
+  check: 'I understand these risks.',
+  next: 'Continue',
+  back: 'Not for me',
+});
 
 export const ownerAgreement = () => [
   "I won't open a member's chats without asking them first.",
   "I won't use the phone app, another browser, or turn the extension off to read them.",
   "I'll keep this account's sign-in email to myself.",
+  { text: "I've read Anthropic's Consumer Terms and accept the risk of sharing this account.", linkText: 'Consumer Terms', href: CONSUMER_TERMS_URL },
 ];
 
 export const memberAgreement = () => [
@@ -78,11 +105,11 @@ export const leaveOwnerConfirm = (names) => ({
   title: 'Leave owner role?',
   points: names.length
     ? [
-      `${listNames(names)} will each see a notice in their space that you ended Claude Family.`,
+      `${listNames(names)} will each see a notice in their space that you ended Family Spaces.`,
       'Their chats will no longer be hidden from you.',
       "Then, when you're ready, log out of all devices. That signs out every browser on this account, including yours. Members need your sign-in code to come back.",
     ]
-    : ['Claude Family stops on this browser.'],
+    : ['Family Spaces stops on this browser.'],
   check: names.length ? `I've told ${listNames(names)}.` : 'I understand.',
   action: 'Leave owner role',
 });
@@ -124,7 +151,7 @@ export const projectDeactivateConfirm = (p) => ({
   action: 'Deactivate',
 });
 export const projectDeleteConfirm = (p) => ({
-  title: `Delete ${p} from Claude Family?`,
+  title: `Delete ${p} from Family Spaces?`,
   points: ['It stops being shared. The Project and its chats stay on claude.ai.', "This can't be undone."],
   check: 'I understand.',
   action: 'Delete',
@@ -143,13 +170,13 @@ export const accessDeleteConfirm = (m, p) => ({
 });
 export const familyMissing = () => ({
   title: 'Family data is missing',
-  body: "The Claude Family Project isn't on claude.ai any more. This browser still has a copy.",
+  body: "The Family Spaces Project isn't on claude.ai any more. This browser still has a copy.",
   restore: 'Restore from this browser',
   note: 'Members find the new copy by themselves the next time Claude loads for them.',
-  fileBody: 'The family settings file in the Claude Family Project is missing or damaged. This browser still has a copy.',
+  fileBody: 'The family settings file in the Family Spaces Project is missing or damaged. This browser still has a copy.',
 });
 export const familyExistsHint = () => 'Use it to manage its members and Projects from the settings page.';
-export const familyUnreadable = () => "The family settings file is missing and this browser has no copy. Check the Claude Family Project on claude.ai.";
+export const familyUnreadable = () => "The family settings file is missing and this browser has no copy. Check the Family Spaces Project on claude.ai.";
 
 // Activity, as the Owner reads it. names: { member(id), project(id) } with fallbacks to the event note.
 export function ownerEventText(e, names) {
@@ -165,7 +192,7 @@ export function ownerEventText(e, names) {
     'project.shared': `${p} shared`,
     'project.deactivated': `${p} deactivated`,
     'project.reactivated': `${p} reactivated`,
-    'project.deleted': `${p} removed from Claude Family`,
+    'project.deleted': `${p} removed from Family Spaces`,
     'access.granted': `${m} can open ${p}`,
     'access.deactivated': `${m}'s access to ${p} paused`,
     'access.reactivated': `${m}'s access to ${p} resumed`,

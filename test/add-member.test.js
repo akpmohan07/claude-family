@@ -45,7 +45,7 @@ test('pick path switches memory sharing off, then hands back a working invite', 
   assert.equal(t.added.length, 1);
   assert.deepEqual({ name: t.added[0].name, projectId: t.added[0].projectId, projectName: t.added[0].projectName }, { name: 'Sam', projectId: 'p1', projectName: 'Sam Professional Development' });
   assert.equal(t.box.querySelector('.cf-code').textContent, 'code-for-Sam');
-  assert.match(t.box.textContent, /Install Claude Family before opening Claude, then paste this code\./);
+  assert.match(t.box.textContent, /Install Family Spaces before opening Claude, then paste this code\./);
 });
 
 test('create path names the Project after the member', async () => {
