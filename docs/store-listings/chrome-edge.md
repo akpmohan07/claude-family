@@ -1,4 +1,6 @@
-# Chrome Web Store listing — approved 2026-12-09
+# Chrome Web Store and Edge Add-ons listing — approved 2026-12-09
+
+Edge Add-ons (Partner Center) takes the same zip (`*-chrome.zip`) and the same text. Edge differences: category "Productivity"; search terms (up to 7): family, shared account, profiles, spaces, projects, claude, household.
 
 Source of truth for the dashboard: edit here, then paste. The Chrome long description is plain text
 (no Markdown rendering).

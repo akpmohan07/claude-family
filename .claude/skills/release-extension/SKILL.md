@@ -16,7 +16,7 @@ description: Use when the user asks to "cut a release", "ship v<X.Y.Z>", "releas
 >    secrets named below. Secrets: `CHROME_EXTENSION_ID`, `CHROME_PUBLISHER_ID`,
 >    `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL`, `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` (`npm run submit:init`).
 > 5. First listing: upload the zip from the GitHub release by hand; until `CHROME_EXTENSION_ID` is set the
->    submit step is skipped. Listing text lives in `docs/store-listings/chrome.md` (approved by Mohan first).
+>    submit step is skipped. Listing text lives in `docs/store-listings/chrome-edge.md` (approved by Mohan first).
 >
 > **v1 scope:** Chrome Web Store only. Sections about Edge, Firefox (AMO) and a connected-tier E2E run
 > come from ai-context-bridge; skip them until those listings or test tiers exist here. The store
