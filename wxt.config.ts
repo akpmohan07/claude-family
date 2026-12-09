@@ -8,7 +8,7 @@ export default defineConfig({
   },
   manifest: {
     name: 'Family Spaces for Claude',
-    description: 'Share one claude.ai account as a family: an Owner and Members, each with their own space.',
+    description: 'Give each person their own space on a shared claude.ai account. Members see only their Projects; the owner manages access.',
     // Every permission has a real call site: storage = settings and family role; tabs = open the
     // welcome/settings/logout pages and reach the claude.ai tab that relays API calls.
     permissions: ['storage', 'tabs'],

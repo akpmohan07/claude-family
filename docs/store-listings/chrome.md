@@ -7,30 +7,39 @@ Source of truth for the dashboard: edit here, then paste. The Chrome long descri
 Family Spaces for Claude
 
 ## Short description (manifest `description`, max 132 characters)
-Share one claude.ai account as a family: an Owner and Members, each with their own space.
+Give each person their own space on a shared claude.ai account. Members see only their Projects; the owner manages access.
 
 ## Category
 Productivity
 
 ## Detailed description (plain text)
-Family Spaces gives each person in a household their own space on one shared claude.ai account.
+```
+Family Spaces gives each person in your household their own space on a shared claude.ai account.
 
-★ How it works
-• The Owner shares Projects with each Member.
-• A Member's browser shows only the Projects shared with them.
-• The Owner's view hides Members' chats and asks before opening one.
-• Pause, remove or give access any time; every change is in an activity log.
+When a family shares one plan, everyone's chats and Projects end up in one list. Family Spaces separates them: each member sees only the Projects shared with them, and the account owner keeps members' chats out of view.
 
-★ Before you install — please read
-• It's a curtain, not a lock: anyone signed in can still see every chat in the Claude app, another browser, or by turning the extension off.
-• Connectors (Gmail, Drive…), memory and profile details are account-wide.
-• Sharing one login may conflict with Anthropic's Consumer Terms: https://www.anthropic.com/legal/consumer-terms
-• For fully separate accounts, use individual Claude plans or Claude Team.
+WHY INSTALL IT
+- One plan for the household, with a personal space for each person
+- Less clutter: members see only their own Projects and chats
+- Everyday privacy: the owner is asked "Have you asked them?" before opening a member's chat
+- You stay in control: share Projects, pause or remove access, and see every change in an activity log
 
-★ Privacy
-No server, no analytics. Settings stay in your browser and your own claude.ai account. Open source: https://github.com/akpmohan07/claude-family
+HOW IT WORKS
+1. The owner installs Family Spaces and adds each member, choosing or creating a Project for them.
+2. Each member installs it in their own browser and enters their invite code.
+3. In the member's browser, claude.ai shows only their shared Projects. The owner manages everything from the extension's settings page.
 
-Not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic.
+WHAT TO KNOW BEFORE INSTALLING
+- It's a curtain, not a lock. Anyone signed in to the account can still see all chats in the Claude app, another browser, or by turning the extension off.
+- Connectors (such as Gmail or Google Drive), memory and profile details belong to the whole account.
+- Sharing one login may conflict with Anthropic's Consumer Terms: https://www.anthropic.com/legal/consumer-terms
+- For fully separate accounts, use individual plans or a Team plan.
+
+PRIVACY
+No servers, no analytics, no ads. Settings stay in your browser and in your own claude.ai account. The code is open source: https://github.com/akpmohan07/claude-family
+
+Not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.
+```
 
 ## Single purpose
 Give each member of a household that shares one claude.ai account their own space, with an Owner who manages who can open which Projects.
@@ -49,6 +58,13 @@ Give each member of a household that shares one claude.ai account their own spac
 https://github.com/akpmohan07/claude-family/blob/main/PRIVACY.md
 
 ## Images
-- Icon: public/icons/128.png
+- Store icon: `store-icon-128.png` (96×96 artwork, 16 px transparent padding, per Chrome's image guidelines)
 - Screenshots (1280×800): `screenshots/1-…6-….png` (`npm run screenshots`); claude.ai views taken by hand
-- Small promo tile (440×280): TODO
+- Small promo tile: `promo-small-440x280.jpg` (no alpha)
+- Marquee tile, promo video: not used
+
+## Additional fields
+- Homepage URL: https://github.com/akpmohan07/claude-family
+- Support URL: https://github.com/akpmohan07/claude-family/issues
+- Official URL: none (no owned website)
+- Mature content: No
